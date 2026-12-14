@@ -1,0 +1,46 @@
+# Külyutmaz – PDD Çalıştırma Sırası
+
+Bu proje PDD (Prompt Driven Development) yaklaşımıyla geliştirilir. Uygulamanın tamamı bu klasördeki dokümanlardan üretilir.
+
+## Klasör Yapısı
+
+```
+pdd/
+├── README.md          → bu dosya: adımlar ve çalıştırma sırası
+├── base.md            → projenin amacı, kapsamı, teknolojiler ve sürümler, roller, modüller
+├── rule.md            → tüm projede geçerli kodlama ve mimari kurallar
+├── veritabani.md      → tablolar, ilişkiler, RLS politikaları, tetikleyiciler, başlangıç verisi
+├── kurulum.md         → Adım 0: proje iskeleti
+├── prompt-log.md      → hangi adımın ne zaman, hangi sonuçla çalıştırıldığının kaydı
+└── moduller/
+    └── NN-modul-adi/
+        ├── base.md           → modülün amacı ve kapsamı
+        ├── rule.md           → modüle özel kurallar
+        ├── logic.md          → iş mantığı, veritabanı fonksiyonları, test senaryoları
+        ├── screen.md         → ekranlar, route'lar, durumlar
+        └── authorization.md  → rol bazlı erişim kuralları
+```
+
+## Nasıl Çalıştırılır?
+
+Adımlar **sırasıyla** uygulanır. Her adımda yapay zeka asistanına tablodaki prompt **aynen** verilir. Asistan ilgili dosyaları okuyup adımı uygular ve sonunda değişen dosyaları, varsayımları ve test yöntemini özetler.
+
+| Adım | Prompt | Elle yapılacaklar |
+|---|---|---|
+| 0 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md ve pdd/kurulum.md dosyalarını oku ve kurulum adımını uygula.` | Önce: Supabase projesi ve `.env`. Sonra: `001_schema.sql` dosyasını Supabase SQL Editor'de çalıştır. |
+| 1 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/01-kimlik-dogrulama/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Modül dokümanında belirtilir. |
+| 2 | `… pdd/moduller/02-tespit-motoru/ …` | Modül dokümanında belirtilir. |
+| 3 | `… pdd/moduller/03-analiz/ …` | Modül dokümanında belirtilir. |
+| 4 | `… pdd/moduller/04-ihbar-ve-dogrulama/ …` | Modül dokümanında belirtilir. |
+| 5 | `… pdd/moduller/05-analist/ …` | Modül dokümanında belirtilir. |
+| 6 | `… pdd/moduller/06-dogrulanmis-akis/ …` | Modül dokümanında belirtilir. |
+| 7 | `… pdd/moduller/07-admin/ …` | Modül dokümanında belirtilir. |
+| 8 | `… pdd/moduller/08-aile/ …` | Modül dokümanında belirtilir. |
+| 9 | `… pdd/moduller/09-profil-ve-bildirimler/ …` | Modül dokümanında belirtilir. |
+
+Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir.
+
+## Kurallar
+
+- Bir adımda hata bulunursa önce ilgili doküman düzeltilir, sonra adım yeniden çalıştırılır. Kod doğrudan düzeltilmez.
+- Düzeltme gerektiren her çalıştırma `prompt-log.md` dosyasına kaydedilir.
