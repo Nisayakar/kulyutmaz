@@ -1,0 +1,148 @@
+# Külyutmaz – Proje Tabanı (base.md)
+
+> Bu dosya projenin temelidir. Tüm modül dosyaları (`pdd/moduller/`) bu dosyayı, `pdd/rule.md` ve `pdd/veritabani.md` dosyalarını referans alır. Bu dosyayla çelişen hiçbir kod veya doküman kabul edilmez. Bu dosyada açıkça belirtilmeyen bir teknoloji, paket veya özellik projeye eklenmez.
+
+---
+
+## 1. Proje Kimliği
+
+| Alan | Değer |
+|---|---|
+| Uygulama adı | Külyutmaz |
+| Alt başlık | SMS Dolandırıcılık Tespit ve Uyarı Sistemi |
+| Flutter proje adı | `kulyutmaz` |
+| Android paket adı (applicationId) | `com.kulyutmaz.app` |
+| Hedef platform | Yalnızca Android (iOS, web ve masaüstü hedeflenmez) |
+| Minimum Android sürümü | Android 7.0 (minSdk 24) |
+| Arayüz dili | Türkçe |
+| Backend | Supabase (PostgreSQL veritabanı, Auth, Row Level Security) |
+
+---
+
+## 2. Problem ve Çözüm
+
+**Problem:** Kullanıcılara kurumları (e-Devlet, PTT, kargo firmaları, bankalar) taklit eden sahte SMS'ler gönderilmektedir. Bu mesajlar aciliyet baskısı kurarak kullanıcıyı sahte bir siteye yönlendirir ve kişisel veya finansal bilgilerini çalar.
+
+**Çözüm:** Külyutmaz, gelen SMS'leri cihaz üzerinde kural tabanlı bir tespit motoruyla analiz eder ve riskli mesajlarda kullanıcıyı sebepleriyle birlikte uyarır. Kullanıcılar şüpheli mesajları maskelenmiş olarak sisteme bildirebilir. Aynı dolandırıcılık kampanyası yeterli sayıda farklı kullanıcı tarafından bildirildiğinde sistem onu otomatik olarak doğrular. Belirsiz durumlar ve itirazlar analistler tarafından incelenir. Kullanıcılar doğrulanmış dolandırıcılıklar hakkında aile üyelerini uyarabilir.
+
+---
+
+## 3. Teknolojiler ve Sürümler
+
+### 3.1 Ortam
+
+| Teknoloji | Sürüm |
+|---|---|
+| Flutter | 3.41.9 (stable kanal) |
+| Dart | 3.11.5 |
+| Supabase | Bulut (supabase.com), ücretsiz plan |
+| Veritabanı | PostgreSQL (Supabase içinde) |
+
+### 3.2 Paketler
+
+Projede yalnızca aşağıdaki paketler kullanılır. `pubspec.yaml` dosyasına bu paketler **tam olarak bu sürümlerle** (önünde `^` olmadan) yazılır.
+
+| Paket | Sürüm | Kullanım amacı |
+|---|---|---|
+| `supabase_flutter` | 2.18.5 | Supabase bağlantısı, kimlik doğrulama, veritabanı işlemleri |
+| `flutter_riverpod` | 3.3.2 | Durum (state) yönetimi |
+| `go_router` | 17.5.0 | Sayfa yönlendirme ve rol bazlı sayfa koruması |
+| `flutter_dotenv` | 6.0.2 | Supabase adresi ve anahtarının `.env` dosyasından okunması |
+| `another_telephony` | 0.4.1 | Gelen SMS'lerin dinlenmesi |
+| `flutter_local_notifications` | 22.3.3 | Cihaz üzerinde risk bildirimi gösterilmesi |
+| `permission_handler` | 13.0.2 | SMS ve bildirim izinlerinin istenmesi |
+| `receive_sharing_intent` | 1.9.0 | Android paylaş menüsünden metin alınması |
+| `shared_preferences` | 2.5.6 | Ayarların ve son analizlerin cihazda saklanması |
+| `crypto` | 3.0.8 | Şablon özetinin (SHA-256) hesaplanması |
+| `intl` | 0.20.3 | Tarih ve saatlerin Türkçe biçimlendirilmesi |
+
+Flutter'ın yeni projeye varsayılan olarak eklediği paketler olduğu gibi bırakılır: `cupertino_icons` (1.0.8), geliştirme bağımlılığı olarak `flutter_test` ve `flutter_lints` (6.0.0). Bunların dışında paket eklenmez.
+
+Sürümler, Flutter 3.41.9 / Dart 3.11.5 ortamında `flutter pub add` ile çözümlenip doğrulanmıştır.
+
+---
+
+## 4. Kullanıcı Rolleri
+
+Rollerin ayrıntılı yetkileri her modülün `authorization.md` dosyasında ve `pdd/veritabani.md` dosyasındaki RLS politikalarında tanımlanır.
+
+| Rol | Kod | Sorumluluk |
+|---|---|---|
+| Admin | `admin` | Sistemin genel yönetimi: kullanıcılar ve roller, tespit kuralları, taklit edilen markalar ve resmi alan adları, kategoriler |
+| Analist | `analyst` | Belirsiz bildirimleri ve itirazları inceleyip karar verir, güvenilir alan adı önerir |
+| Kullanıcı | `user` | Mesaj analizi yapar, mesaj bildirir, itiraz eder, aile üyesi ekler ve aileye uyarı gönderir |
+| Aile Üyesi | `family_viewer` | Yalnızca kendisine gönderilen uyarıları ve doğrulanmış dolandırıcılık akışını görüntüler |
+
+- Normal kayıt olan her kullanıcı `user` rolünü alır.
+- Davet koduyla kayıt olan kullanıcı `family_viewer` rolünü alır.
+- `analyst` ve `admin` rolleri yalnızca admin tarafından atanır.
+
+---
+
+## 5. Modüller
+
+Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** geliştirilir. Her modülün klasöründe `base.md`, `rule.md`, `logic.md`, `screen.md` ve `authorization.md` dosyaları bulunur.
+
+| No | Klasör | Kapsam |
+|---|---|---|
+| 01 | `01-kimlik-dogrulama` | Kayıt, giriş, çıkış, şifre sıfırlama, oturum yönetimi, rol bazlı yönlendirme |
+| 02 | `02-tespit-motoru` | Kural tabanlı mesaj analizi, risk puanı, açıklamalar |
+| 03 | `03-analiz` | Manuel analiz, paylaş menüsü, otomatik SMS izleme, yerel risk bildirimi, son analizler |
+| 04 | `04-bildirim-ve-dogrulama` | Kişisel veri maskeleme, mesaj bildirme, şablon eşleştirme, otomatik topluluk doğrulaması |
+| 05 | `05-analist` | İnceleme kuyruğu, analist kararı, itiraz, güvenilir alan adı önerisi |
+| 06 | `06-dogrulanmis-akis` | Doğrulanmış dolandırıcılıkların listesi, arama, filtreleme, detay |
+| 07 | `07-admin` | Kural, marka, alan adı, kategori, kullanıcı ve rol yönetimi, denetim kaydı |
+| 08 | `08-aile` | Davet kodu, aile üyesi kaydı, aileye uyarı gönderme ve görüntüleme |
+| 09 | `09-profil-ve-bildirimler` | Uygulama içi bildirimler, profil, ayarlar |
+
+---
+
+## 6. Temel İlkeler
+
+Bu ilkeler tüm modüller için bağlayıcıdır.
+
+1. **Gizlilik:** SMS içeriği yalnızca kullanıcı "Bildir" butonuna bastığında sunucuya gönderilir. Otomatik analiz tamamen cihaz üzerinde yapılır.
+2. **Kişisel veri maskeleme:** Sunucuya gönderilen mesajda IBAN, TC kimlik numarası, Türkiye telefon numaraları, kart numaraları ve hitap kalıplarından ("Sayın", "Sn.", "Değerli") hemen sonra gelen kelime maskelenir. Ayrıntılar `04-bildirim-ve-dogrulama` modülündedir.
+3. **Açıklanabilir risk:** Uygulama kesin hüküm vermez. 0–100 arası risk puanı ve tetiklenen her kuralın Türkçe açıklamasını gösterir.
+4. **Deterministik tespit:** Tespit motoru kural tabanlıdır, yapay zeka veya makine öğrenmesi kullanmaz. Aynı mesaj ve aynı kural seti her zaman aynı sonucu üretir.
+5. **İnsan onayına bağımlı olmayan sistem:** Bildirimlerin çoğu otomatik puanlama ve topluluk doğrulamasıyla çözülür. Analist yalnızca belirsiz durumları ve itirazları inceler.
+6. **Backend'de yetkilendirme:** Rol bazlı erişim yalnızca arayüzde buton gizleyerek değil, Supabase Row Level Security (RLS) politikalarıyla veritabanı seviyesinde de uygulanır.
+7. **Telefon numaraları listelenmez:** Yanlış suçlama riskine karşı telefon numaraları hiçbir ekranda herkese açık olarak gösterilmez.
+
+---
+
+## 7. Kapsam Dışı
+
+Aşağıdakiler bu projede **yapılmaz**:
+
+- iOS, web ve masaüstü desteği
+- Yapay zeka veya makine öğrenmesi tabanlı tespit
+- Uygulama içi mesajlaşma veya sohbet
+- Firebase Cloud Messaging gibi push bildirim servisleri (cihaz üzerindeki yerel bildirimler ve uygulama içi bildirim listesi kullanılır)
+- Ücretli veya harici API'ler (alan adı yaşı sorgulama vb.)
+- Telefon araması dolandırıcılığı tespiti
+- Google Play Store'a yükleme (teslim, imzalı release APK ile yapılır)
+
+---
+
+## 8. Terimler Sözlüğü
+
+| Terim | Anlamı |
+|---|---|
+| Analiz | Bir mesajın tespit motorundan geçirilip risk puanı ve tetiklenen kuralların hesaplanması |
+| Risk puanı | 0–100 arası, tetiklenen kuralların puanlarından hesaplanan değer |
+| Kural | Tespit motorunun mesajda aradığı tek bir işaret (ör. link kısaltıcı kullanımı) |
+| Taklit alan adı | Resmi bir kurumun alan adına benzeyen ama ona ait olmayan alan adı |
+| Bildirim (report) | Kullanıcının bir mesajı sisteme göndermesi |
+| Şablon / fingerprint | Mesajdaki değişken kısımlar atılarak elde edilen iskelet; aynı kampanyanın farklı varyasyonlarını eşleştirir |
+| Kampanya | Aynı şablona bağlanan bildirimler grubu |
+| Topluluk doğrulaması | Bir kampanyanın yeterli sayıda farklı kullanıcı tarafından bildirilmesiyle otomatik olarak "doğrulanmış" statüsü kazanması |
+| İtiraz | Kullanıcının bir analiz sonucunun yanlış olduğunu bildirmesi |
+| Maskeleme | Kişisel verilerin sunucuya gönderilmeden önce gizlenmesi |
+| Uygulama içi bildirim | Bildirimler ekranında listelenen kayıt; "bildirim (report)" ile karıştırılmamalıdır |
+
+---
+
+## 9. Geliştirme Sırası
+
+Proje, `pdd/README.md` dosyasında belirtilen adımlar sırasıyla uygulanarak geliştirilir. Her adımda yalnızca o adımın dosyalarında tanımlanan işler yapılır, sonraki modüllere ait özellikler önceden eklenmez.
