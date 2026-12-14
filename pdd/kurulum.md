@@ -26,12 +26,18 @@
    - `applicationId` değeri `"com.kulyutmaz.app"` yapılır.
    - `minSdk` değeri `24` yapılır.
    - `namespace` değeri değiştirilmez.
-3. `android/app/src/main/AndroidManifest.xml` dosyasında `android:label` değeri `"Külyutmaz"` yapılır.
-4. `.gitignore` dosyasının sonuna `.env` satırı eklenir.
+3. `android/app/src/main/AndroidManifest.xml` dosyasında:
+   - `android:label` değeri `"Külyutmaz"` yapılır.
+   - `<application>` etiketinden önce `<uses-permission android:name="android.permission.INTERNET" />` satırı eklenir (release APK'nın sunucuya bağlanabilmesi için).
+4. `.gitignore` dosyasında:
+   - Sonuna `.env`, `.idea/` ve `*.iml` satırları eklenir.
+   - `*.lock` satırı varsa altına `!pubspec.lock` satırı eklenir. `pubspec.lock` dosyası repoya dahil edilir, böylece paketlerin tam sürümleri sabitlenir.
 
 ---
 
 ## 3. Paketler
+
+`pubspec.yaml` dosyasındaki şablon yorum satırları silinir ve `description` değeri `"SMS Dolandırıcılık Tespit ve Uyarı Sistemi"` yapılır.
 
 Bu adımda `pubspec.yaml` dosyasına **yalnızca** aşağıdaki paketler, `pdd/base.md` dosyasındaki sürümlerle ve önünde `^` olmadan eklenir:
 
@@ -93,7 +99,7 @@ Sırasıyla:
 1. `WidgetsFlutterBinding.ensureInitialized()` çağrılır.
 2. `.env` dosyası `flutter_dotenv` ile yüklenir.
 3. `intl` paketinin `initializeDateFormatting('tr_TR')` fonksiyonu çağrılır.
-4. `Supabase.initialize` fonksiyonu `Env.supabaseUrl` ve `Env.supabaseAnonKey` ile çağrılır.
+4. `Supabase.initialize` fonksiyonu `url: Env.supabaseUrl` ve `publishableKey: Env.supabaseAnonKey` parametreleriyle çağrılır. (`anonKey` parametresi kullanımdan kaldırıldığı için kullanılmaz. `.env` dosyasındaki `SUPABASE_ANON_KEY` değeri, Supabase panelindeki **Publishable key**'dir.)
 5. `runApp(const ProviderScope(child: KulyutmazApp()))` çalıştırılır.
 
 ### 4.2 `lib/app.dart`
@@ -137,7 +143,7 @@ Sırasıyla:
 ### 4.9 `lib/providers/connection_provider.dart`
 - `supabaseClientProvider`: `Provider<SupabaseClient>`, `Supabase.instance.client` döndürür.
 - `healthRepositoryProvider`: `Provider<HealthRepository>`.
-- `connectionCheckProvider`: `FutureProvider<void>`, `healthRepositoryProvider` üzerinden `checkConnection()` çağırır.
+- `connectionCheckProvider`: `FutureProvider<void>`, `healthRepositoryProvider` üzerinden `checkConnection()` çağırır. Riverpod'un otomatik yeniden deneme özelliği bu provider için kapatılır (`retry: (retryCount, error) => null`); yeniden deneme yalnızca "Tekrar dene" butonuyla yapılır.
 
 ### 4.10 `lib/core/router/app_router.dart`
 - `appRouterProvider`: `Provider<GoRouter>`.
@@ -156,7 +162,7 @@ Geçici başlangıç ekranıdır; Modül 01'de değiştirilecektir.
   - Altında `AppStrings.appName` (`headlineMedium`, kalın)
   - Altında `AppStrings.appSubtitle` (`bodyMedium`)
   - Altında `connectionCheckProvider` sonucu:
-    - Yükleniyor: `LoadingView(message: AppStrings.checkingConnection)`
+    - Yükleniyor: `LoadingView(message: AppStrings.checkingConnection)`. "Tekrar dene"ye basıldığında da yükleniyor durumu gösterilir (`skipLoadingOnRefresh: false`).
     - Başarılı: `Icons.check_circle` ikonu (`AppColors.riskLow`) ve `AppStrings.connectionOk`
     - Hata: `ErrorView`; `onRetry` ile `connectionCheckProvider` yenilenir (`ref.invalidate`).
 
@@ -180,10 +186,10 @@ Geçici başlangıç ekranıdır; Modül 01'de değiştirilecektir.
 ## 6. Kabul Kriterleri
 
 1. `flutter pub get` hatasız çalışır.
-2. `flutter analyze` hiçbir hata veya uyarı vermez.
+2. `flutter analyze` hiçbir hata, uyarı veya bilgi mesajı vermez. Kod `dart format` ile biçimlendirilmiştir.
 3. `flutter test` çalışır ve tarih biçimlendirme testi geçer.
 4. Uygulama Android emülatöründe açılır, "Külyutmaz" başlığı ve "Sunucu bağlantısı başarılı" mesajı görünür.
-5. `.env` dosyası `git status` çıktısında görünmez.
+5. `.env`, `.idea/` ve `*.iml` dosyaları `git status` çıktısında görünmez; `pubspec.lock` görünür.
 
 ---
 
