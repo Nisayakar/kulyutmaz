@@ -23,7 +23,7 @@
 
 **Problem:** Kullanıcılara kurumları (e-Devlet, PTT, kargo firmaları, bankalar) taklit eden sahte SMS'ler gönderilmektedir. Bu mesajlar aciliyet baskısı kurarak kullanıcıyı sahte bir siteye yönlendirir ve kişisel veya finansal bilgilerini çalar.
 
-**Çözüm:** Külyutmaz, gelen SMS'leri cihaz üzerinde kural tabanlı bir tespit motoruyla analiz eder ve riskli mesajlarda kullanıcıyı sebepleriyle birlikte uyarır. Kullanıcılar şüpheli mesajları maskelenmiş olarak sisteme bildirebilir. Aynı dolandırıcılık kampanyası yeterli sayıda farklı kullanıcı tarafından bildirildiğinde sistem onu otomatik olarak doğrular. Belirsiz durumlar ve itirazlar analistler tarafından incelenir. Kullanıcılar doğrulanmış dolandırıcılıklar hakkında aile üyelerini uyarabilir.
+**Çözüm:** Külyutmaz, gelen SMS'leri cihaz üzerinde kural tabanlı bir tespit motoruyla analiz eder ve riskli mesajlarda kullanıcıyı sebepleriyle birlikte uyarır. Kullanıcılar şüpheli mesajları maskelenmiş olarak sisteme ihbar edebilir. Aynı dolandırıcılık kampanyası yeterli sayıda farklı kullanıcı tarafından ihbar edildiğinde sistem onu otomatik olarak doğrular. Belirsiz durumlar ve itirazlar analistler tarafından incelenir. Kullanıcılar doğrulanmış dolandırıcılıklar hakkında aile üyelerini uyarabilir.
 
 ---
 
@@ -69,8 +69,8 @@ Rollerin ayrıntılı yetkileri her modülün `authorization.md` dosyasında ve 
 | Rol | Kod | Sorumluluk |
 |---|---|---|
 | Admin | `admin` | Sistemin genel yönetimi: kullanıcılar ve roller, tespit kuralları, taklit edilen markalar ve resmi alan adları, kategoriler |
-| Analist | `analyst` | Belirsiz bildirimleri ve itirazları inceleyip karar verir, güvenilir alan adı önerir |
-| Kullanıcı | `user` | Mesaj analizi yapar, mesaj bildirir, itiraz eder, aile üyesi ekler ve aileye uyarı gönderir |
+| Analist | `analyst` | Belirsiz ihbarları ve itirazları inceleyip karar verir, güvenilir alan adı önerir |
+| Kullanıcı | `user` | Mesaj analizi yapar, mesaj ihbar eder, itiraz eder, aile üyesi ekler ve aileye uyarı gönderir |
 | Aile Üyesi | `family_viewer` | Yalnızca kendisine gönderilen uyarıları ve doğrulanmış dolandırıcılık akışını görüntüler |
 
 - Normal kayıt olan her kullanıcı `user` rolünü alır.
@@ -88,7 +88,7 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 | 01 | `01-kimlik-dogrulama` | Kayıt, giriş, çıkış, şifre sıfırlama, oturum yönetimi, rol bazlı yönlendirme |
 | 02 | `02-tespit-motoru` | Kural tabanlı mesaj analizi, risk puanı, açıklamalar |
 | 03 | `03-analiz` | Manuel analiz, paylaş menüsü, otomatik SMS izleme, yerel risk bildirimi, son analizler |
-| 04 | `04-bildirim-ve-dogrulama` | Kişisel veri maskeleme, mesaj bildirme, şablon eşleştirme, otomatik topluluk doğrulaması |
+| 04 | `04-ihbar-ve-dogrulama` | Kişisel veri maskeleme, mesaj ihbarı, şablon eşleştirme, otomatik topluluk doğrulaması |
 | 05 | `05-analist` | İnceleme kuyruğu, analist kararı, itiraz, güvenilir alan adı önerisi |
 | 06 | `06-dogrulanmis-akis` | Doğrulanmış dolandırıcılıkların listesi, arama, filtreleme, detay |
 | 07 | `07-admin` | Kural, marka, alan adı, kategori, kullanıcı ve rol yönetimi, denetim kaydı |
@@ -101,11 +101,11 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 
 Bu ilkeler tüm modüller için bağlayıcıdır.
 
-1. **Gizlilik:** SMS içeriği yalnızca kullanıcı "Bildir" butonuna bastığında sunucuya gönderilir. Otomatik analiz tamamen cihaz üzerinde yapılır.
-2. **Kişisel veri maskeleme:** Sunucuya gönderilen mesajda IBAN, TC kimlik numarası, Türkiye telefon numaraları, kart numaraları ve hitap kalıplarından ("Sayın", "Sn.", "Değerli") hemen sonra gelen kelime maskelenir. Ayrıntılar `04-bildirim-ve-dogrulama` modülündedir.
+1. **Gizlilik:** SMS içeriği yalnızca kullanıcı "İhbar Et" butonuna bastığında sunucuya gönderilir. Otomatik analiz tamamen cihaz üzerinde yapılır.
+2. **Kişisel veri maskeleme:** Sunucuya gönderilen mesajda IBAN, TC kimlik numarası, Türkiye telefon numaraları, kart numaraları ve hitap kalıplarından ("Sayın", "Sn.", "Değerli") hemen sonra gelen kelime maskelenir. Ayrıntılar `04-ihbar-ve-dogrulama` modülündedir.
 3. **Açıklanabilir risk:** Uygulama kesin hüküm vermez. 0–100 arası risk puanı ve tetiklenen her kuralın Türkçe açıklamasını gösterir.
 4. **Deterministik tespit:** Tespit motoru kural tabanlıdır, yapay zeka veya makine öğrenmesi kullanmaz. Aynı mesaj ve aynı kural seti her zaman aynı sonucu üretir.
-5. **İnsan onayına bağımlı olmayan sistem:** Bildirimlerin çoğu otomatik puanlama ve topluluk doğrulamasıyla çözülür. Analist yalnızca belirsiz durumları ve itirazları inceler.
+5. **İnsan onayına bağımlı olmayan sistem:** İhbarların çoğu otomatik puanlama ve topluluk doğrulamasıyla çözülür. Analist yalnızca belirsiz durumları ve itirazları inceler.
 6. **Backend'de yetkilendirme:** Rol bazlı erişim yalnızca arayüzde buton gizleyerek değil, Supabase Row Level Security (RLS) politikalarıyla veritabanı seviyesinde de uygulanır.
 7. **Telefon numaraları listelenmez:** Yanlış suçlama riskine karşı telefon numaraları hiçbir ekranda herkese açık olarak gösterilmez.
 
@@ -127,19 +127,22 @@ Aşağıdakiler bu projede **yapılmaz**:
 
 ## 8. Terimler Sözlüğü
 
+Arayüzde Türkçe terimler kullanılır. Kodda ve veritabanında parantez içindeki İngilizce karşılıklar kullanılır.
+
 | Terim | Anlamı |
 |---|---|
 | Analiz | Bir mesajın tespit motorundan geçirilip risk puanı ve tetiklenen kuralların hesaplanması |
-| Risk puanı | 0–100 arası, tetiklenen kuralların puanlarından hesaplanan değer |
+| Risk puanı (risk score) | 0–100 arası, tetiklenen kuralların puanlarından hesaplanan değer |
 | Kural | Tespit motorunun mesajda aradığı tek bir işaret (ör. link kısaltıcı kullanımı) |
 | Taklit alan adı | Resmi bir kurumun alan adına benzeyen ama ona ait olmayan alan adı |
-| Bildirim (report) | Kullanıcının bir mesajı sisteme göndermesi |
+| İhbar (report) | Kullanıcının şüpheli bir mesajı maskelenmiş olarak sisteme göndermesi. Arayüzde "İhbar Et" butonu, kodda ve veritabanında `report` / `reports` adıyla geçer |
 | Şablon / fingerprint | Mesajdaki değişken kısımlar atılarak elde edilen iskelet; aynı kampanyanın farklı varyasyonlarını eşleştirir |
-| Kampanya | Aynı şablona bağlanan bildirimler grubu |
-| Topluluk doğrulaması | Bir kampanyanın yeterli sayıda farklı kullanıcı tarafından bildirilmesiyle otomatik olarak "doğrulanmış" statüsü kazanması |
-| İtiraz | Kullanıcının bir analiz sonucunun yanlış olduğunu bildirmesi |
+| Kampanya (campaign) | Aynı şablona bağlanan ihbarlar grubu |
+| Topluluk doğrulaması | Bir kampanyanın yeterli sayıda farklı kullanıcı tarafından ihbar edilmesiyle otomatik olarak "doğrulanmış" statüsü kazanması |
+| İtiraz (appeal) | Kullanıcının bir analiz sonucunun yanlış olduğunu bildirmesi |
 | Maskeleme | Kişisel verilerin sunucuya gönderilmeden önce gizlenmesi |
-| Uygulama içi bildirim | Bildirimler ekranında listelenen kayıt; "bildirim (report)" ile karıştırılmamalıdır |
+| Bildirim (notification) | Uygulama içi bildirimler ekranında listelenen kayıt (ör. "İtirazın sonuçlandı"). Kodda ve veritabanında `notification` / `notifications` adıyla geçer. "İhbar" ile karıştırılmamalıdır |
+| Yerel bildirim (local notification) | Riskli bir SMS geldiğinde telefonun bildirim çubuğunda gösterilen uyarı. Sunucuya bağlı değildir |
 
 ---
 
