@@ -588,6 +588,15 @@ alter table public.family_alerts enable row level security;
 alter table public.notifications enable row level security;
 alter table public.audit_logs enable row level security;
 
+-- Tablo erişim izinleri (Supabase projesinin ayarlarından bağımsız olarak açıkça verilir).
+-- Hangi satırlara erişilebileceğini aşağıdaki RLS politikaları belirler.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+-- Uygulamanın sunucu bağlantı kontrolü için: anon rolü cities tablosunu sorgulayabilir,
+-- ancak anon için RLS politikası olmadığından hiçbir satır dönmez.
+grant select on public.cities to anon;
+
 -- Sabit listeler ve tespit verileri: herkes okur, yalnızca admin yazar.
 create policy "cities_select" on public.cities for select to authenticated using (true);
 create policy "cities_admin_write" on public.cities for all to authenticated
