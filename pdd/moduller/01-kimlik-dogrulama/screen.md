@@ -2,6 +2,18 @@
 
 Tüm ekranlar `lib/screens/auth/` (giriş öncesi ekranlar) ve `lib/screens/home/` (rol ana sayfaları) klasörlerindedir. Genel arayüz kuralları `pdd/rule.md` Bölüm 6'dadır.
 
+## 0. Ortak Widget'lar (`lib/widgets/`)
+
+Bu modülde aşağıdaki ortak widget'lar oluşturulur ve ekranlar bunları kullanır:
+
+| Widget | Dosya | Görevi |
+|---|---|---|
+| `AppBrandHeader` | `app_brand_header.dart` | Logo (`Icons.shield_outlined`, 72, `AppColors.primary`), uygulama adı (`headlineMedium`, kalın) ve alt başlık (`bodyMedium`), ortalanmış |
+| `EmailField` | `email_field.dart` | `controller` ve `enabled` alır. E-posta klavyesi, otomatik düzeltme ve öneriler kapalı, `prefixIcon: Icons.email_outlined`, doğrulama `Validators.email` |
+| `PasswordField` | `password_field.dart` | `controller`, `label`, `validator` ve isteğe bağlı `helperText` alır. `prefixIcon: Icons.lock_outline`, göster/gizle butonu |
+| `LoadingButton` | `loading_button.dart` | `label`, `onPressed`, `isLoading` alır. Tam genişlikte `FilledButton`; `isLoading` iken devre dışıdır ve içinde 20 piksel `CircularProgressIndicator` (`strokeWidth: 2`) gösterir |
+| `RoleHomeScaffold` | `role_home_scaffold.dart` | Bölüm 5'te tanımlıdır |
+
 Tüm metin alanları `OutlineInputBorder` kenarlığı ve alanın üstünde görünen `labelText` ile gösterilir. Alan etiketleri aşağıda **kalın** yazılmıştır (ör. **E-posta** → `labelText: 'E-posta'`).
 
 ---
@@ -25,7 +37,7 @@ Tüm metin alanları `OutlineInputBorder` kenarlığı ve alanın üstünde gör
 - **Route:** `/login` · **Sınıf:** `LoginScreen` · **Dosya:** `lib/screens/auth/login_screen.dart`
 - **AppBar:** yok
 - **İçerik (kaydırılabilir, 24 piksel kenar boşluğu):**
-  1. Açılış ekranındaki logo, uygulama adı ve alt başlık
+  1. `AppBrandHeader`, ardından 24 piksel boşluk
   2. Başlık: `Giriş yap` (`titleLarge`)
   3. **E-posta** alanı (`prefixIcon: Icons.email_outlined`)
   4. **Şifre** alanı (`prefixIcon: Icons.lock_outline`, göster/gizle butonu)

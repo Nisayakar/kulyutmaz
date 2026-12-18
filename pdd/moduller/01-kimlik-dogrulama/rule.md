@@ -16,10 +16,11 @@ Doğrulama fonksiyonları `lib/core/utils/validators.dart` dosyasında, `Validat
 | | En az 8 karakter | `Şifre en az 8 karakter olmalı.` |
 | | En az bir harf ve en az bir rakam | `Şifre en az bir harf ve bir rakam içermeli.` |
 | `passwordConfirm(String? value, String password)` | `password` ile aynı | `Şifreler eşleşmiyor.` |
+| `loginPassword(String? value)` | Boş olamaz (yalnızca giriş ekranında kullanılır) | `Şifre gerekli.` |
 | `requiredSelection(Object? value)` | `null` olamaz | `Lütfen bir seçim yap.` |
 | `resetCode(String? value)` | Yalnızca rakam, 6 hane | `Kod 6 haneli olmalı.` |
 
-Giriş ekranında şifre alanı yalnızca boş olup olmadığına göre doğrulanır (`Şifre gerekli.`). Uzunluk ve içerik kuralları yalnızca kayıt ve şifre sıfırlama ekranlarında uygulanır.
+Giriş ekranında şifre alanı `loginPassword` ile yalnızca boş olup olmadığına göre doğrulanır. Uzunluk ve içerik kuralları (`password`) yalnızca kayıt ve şifre sıfırlama ekranlarında uygulanır. Harf kontrolü Türkçe harfleri de kabul eder (`\p{L}`, unicode).
 
 ## 2. Hata Mesajları
 
@@ -32,17 +33,24 @@ Supabase kimlik doğrulama hataları (`AuthException`) `code` alanına göre aş
 | Zayıf şifre | `weak_password` | `Şifre yeterince güçlü değil.` |
 | Çok fazla istek | `over_email_send_rate_limit`, `over_request_rate_limit` | `Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.` |
 | Kod hatalı veya süresi dolmuş | `otp_expired`, `invalid_otp` | `Kod hatalı veya süresi dolmuş.` |
-| İnternet yok | `SocketException` | `AppStrings.noInternet` |
+| İnternet yok | `SocketException` veya `AuthRetryableFetchException` | `AppStrings.noInternet` |
 | Diğer | – | `AppStrings.genericError` |
 
-## 3. Arayüz Kuralları
+## 3. Yardımcı Fonksiyonlar
+
+| Dosya | Fonksiyon | Görevi |
+|---|---|---|
+| `lib/core/utils/error_message.dart` | `String errorMessage(Object? error)` | Hata `AppException` ise `message` alanını, değilse `AppStrings.genericError` döndürür. Ekranlar hata metnini her zaman bu fonksiyonla gösterir |
+| `lib/core/utils/snack_bar_helper.dart` | `void showAppSnackBar(ScaffoldMessengerState messenger, String message)` | Önceki `SnackBar`'ı kapatıp yenisini gösterir. `ScaffoldMessengerState`, `await` öncesinde alınır |
+
+## 4. Arayüz Kuralları
 
 - Şifre alanlarında metni göster/gizle butonu bulunur (`Icons.visibility` / `Icons.visibility_off`).
 - E-posta alanı `TextInputType.emailAddress` klavyesini kullanır, otomatik büyük harf ve otomatik düzeltme kapalıdır.
 - Formlar gönderilirken buton devre dışı kalır ve içinde küçük bir yükleniyor göstergesi görünür (`pdd/rule.md` Bölüm 6.3).
 - Çıkış işlemi her zaman onay penceresiyle yapılır.
 
-## 4. Oturum Kuralları
+## 5. Oturum Kuralları
 
 - Oturum Supabase tarafından cihazda saklanır. Uygulama kapatılıp açıldığında kullanıcı yeniden giriş yapmak zorunda kalmaz.
 - Kullanıcının rolü her açılışta ve her girişte veritabanından okunur. Rol bilgisi cihazda saklanmaz.

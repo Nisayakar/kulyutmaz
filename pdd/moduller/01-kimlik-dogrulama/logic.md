@@ -62,7 +62,7 @@ Yapıcıda `SupabaseClient` alır. Tüm metotlar hata durumunda `AppException(ma
 | `Future<void> signUp({required String fullName, required String email, required String password, required int cityId})` | `signUp`; `data` alanında `full_name` (trim edilmiş) ve `city_id` (metin olarak) gönderilir |
 | `Future<void> signOut()` | `signOut` |
 | `Future<void> sendPasswordResetCode(String email)` | `resetPasswordForEmail` |
-| `Future<void> resetPassword({required String email, required String code, required String newPassword})` | Önce `verifyOTP(type: OtpType.recovery, email:, token: code)`, ardından `updateUser(UserAttributes(password: newPassword))` |
+| `Future<void> resetPassword({required String email, required String code, required String newPassword})` | Önce `verifyOTP(type: OtpType.recovery, email:, token: code)`, ardından `updateUser(UserAttributes(password: newPassword))`. `updateUser` başarısız olursa önce `signOut()` çağrılır (bu çağrının hatası yok sayılır), sonra hata fırlatılır (Bölüm 7.4) |
 | `Future<RoleState> fetchRoleState()` | `user_roles` tablosundan giriş yapan kullanıcının satırını `is_active, roles(code)` alanlarıyla okur (`maybeSingle`). Satır yoksa `RoleState(role: null, isActive: false)` döndürür |
 | `Future<UserProfile> fetchProfile()` | `profiles` tablosundan giriş yapan kullanıcının satırını `id, full_name, city_id, cities(name)` alanlarıyla okur |
 
@@ -84,7 +84,9 @@ E-posta adresleri gönderilmeden önce `trim()` ve `toLowerCase()` uygulanır.
 | `city_provider.dart` | `cityRepositoryProvider` | `Provider<CityRepository>` | |
 | | `citiesProvider` | `FutureProvider<List<City>>` | Kayıt ekranındaki şehir listesi |
 
-`authStateProvider`, `roleStateProvider` ve `currentProfileProvider` için Riverpod'un otomatik yeniden deneme özelliği kapatılır (`retry: (retryCount, error) => null`).
+`AuthController` metotları `Future<bool>` döndürür: işlem başarılıysa `true`, hatalıysa `false`. Hata, `authControllerProvider` durumunda (`AsyncError`) tutulur ve ekran mesajı `errorMessage(...)` ile gösterir.
+
+`authStateProvider`, `roleStateProvider`, `currentProfileProvider` ve `citiesProvider` için Riverpod'un otomatik yeniden deneme özelliği kapatılır (`retry: (retryCount, error) => null`).
 
 ## 6. Yönlendirme Kuralları
 
@@ -119,6 +121,8 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 
 `appRouterProvider` içindeki `GoRouter`:
 - `redirect` fonksiyonunda `resolveRedirect` kullanılır.
+- `isLoggedIn` değeri `authRepository.currentUser != null` ile belirlenir.
+- `isRoleLoading` şu durumlarda `true` kabul edilir: rol ilk kez yükleniyorsa (önceki değer yoksa) veya rol okunurken hata olduysa. Rol arka planda yenilenirken (ör. oturum anahtarının yenilenmesi) önceki değer korunur ve yükleniyor sayılmaz; böylece kullanıcı açılış ekranına atılmaz. Hata durumunda kullanıcı `/` ekranında kalır ve orada `ErrorView` görür.
 - `refreshListenable` olarak, `authStateProvider`, `roleStateProvider` ve `passwordResetInProgressProvider` değiştiğinde `notifyListeners()` çağıran bir `ChangeNotifier` kullanılır.
 
 ## 7. Akışlar
@@ -143,7 +147,8 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 1. **Aşama 1:** Kullanıcı e-postasını girer, "Kod gönder"e basar. `sendPasswordResetCode` çağrılır. Başarılıysa `SnackBar`: `Kod e-posta adresine gönderildi.` ve Aşama 2'ye geçilir. Güvenlik nedeniyle e-posta kayıtlı olmasa bile aynı mesaj gösterilir.
 2. **Aşama 2:** Kullanıcı 6 haneli kodu, yeni şifreyi ve şifre tekrarını girer, "Şifreyi güncelle"ye basar. `resetPassword` çağrılır.
 3. Başarılıysa `SnackBar`: `Şifren güncellendi.` ve kullanıcı oturum açmış olarak ana sayfasına yönlendirilir.
-4. Aşama 2'de "Kodu tekrar gönder" butonu bulunur ve Aşama 1'deki isteği tekrarlar.
+4. Kod doğrulanıp (`verifyOTP` başarılı, oturum açılmış) şifre güncellemesi (`updateUser`) başarısız olursa: `AuthRepository.resetPassword` oturumu kapatır (`signOut`, bu çağrının kendi hatası yok sayılır) ve hatayı fırlatır. Kullanıcı şifre sıfırlama ekranının Aşama 2'sinde kalır, hata mesajını görür. Kullanılan kod geçersiz olduğu için "Kodu tekrar gönder" ile yeni kod istemesi gerekir. Kullanıcı hiçbir durumda şifresi değişmeden ana sayfaya yönlendirilmez.
+5. Aşama 2'de "Kodu tekrar gönder" butonu bulunur ve Aşama 1'deki isteği tekrarlar.
 
 ### 7.5 Çıkış
 1. Kullanıcı ana sayfadaki çıkış ikonuna basar.
