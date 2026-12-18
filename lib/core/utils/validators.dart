@@ -1,0 +1,59 @@
+class Validators {
+  Validators._();
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _letterPattern = RegExp(r'\p{L}', unicode: true);
+  static final _digitPattern = RegExp(r'[0-9]');
+  static final _codePattern = RegExp(r'^[0-9]{6}$');
+
+  static String? fullName(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Ad soyad gerekli.';
+    if (text.length < 2 || text.length > 80) {
+      return 'Ad soyad 2 ile 80 karakter arasında olmalı.';
+    }
+    return null;
+  }
+
+  static String? email(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'E-posta gerekli.';
+    if (!_emailPattern.hasMatch(text)) return 'Geçerli bir e-posta adresi gir.';
+    return null;
+  }
+
+  static String? password(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Şifre gerekli.';
+    if (text.length < 8) return 'Şifre en az 8 karakter olmalı.';
+    if (!_letterPattern.hasMatch(text) || !_digitPattern.hasMatch(text)) {
+      return 'Şifre en az bir harf ve bir rakam içermeli.';
+    }
+    return null;
+  }
+
+  /// Giriş ekranı için: yalnızca boş olup olmadığını denetler.
+  static String? loginPassword(String? value) {
+    if ((value?.trim() ?? '').isEmpty) return 'Şifre gerekli.';
+    return null;
+  }
+
+  static String? passwordConfirm(String? value, String password) {
+    if ((value?.trim() ?? '') != password.trim()) {
+      return 'Şifreler eşleşmiyor.';
+    }
+    return null;
+  }
+
+  static String? requiredSelection(Object? value) {
+    if (value == null) return 'Lütfen bir seçim yap.';
+    return null;
+  }
+
+  static String? resetCode(String? value) {
+    if (!_codePattern.hasMatch(value?.trim() ?? '')) {
+      return 'Kod 6 haneli olmalı.';
+    }
+    return null;
+  }
+}

@@ -1,0 +1,92 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kulyutmaz/core/utils/validators.dart';
+
+void main() {
+  group('fullName', () {
+    test('boş değer reddedilir', () {
+      expect(Validators.fullName(null), 'Ad soyad gerekli.');
+      expect(Validators.fullName('   '), 'Ad soyad gerekli.');
+    });
+    test('2-80 karakter dışı reddedilir', () {
+      expect(
+        Validators.fullName('A'),
+        'Ad soyad 2 ile 80 karakter arasında olmalı.',
+      );
+      expect(
+        Validators.fullName('A' * 81),
+        'Ad soyad 2 ile 80 karakter arasında olmalı.',
+      );
+    });
+    test('geçerli değer kabul edilir', () {
+      expect(Validators.fullName(' Ay '), isNull);
+      expect(Validators.fullName('Ayşe Yılmaz'), isNull);
+      expect(Validators.fullName('A' * 80), isNull);
+    });
+  });
+
+  group('email', () {
+    test('boş değer reddedilir', () {
+      expect(Validators.email(''), 'E-posta gerekli.');
+    });
+    test('geçersiz biçim reddedilir', () {
+      expect(Validators.email('abc'), 'Geçerli bir e-posta adresi gir.');
+      expect(Validators.email('a@b'), 'Geçerli bir e-posta adresi gir.');
+    });
+    test('geçerli değer kabul edilir', () {
+      expect(Validators.email(' ayse@ornek.com '), isNull);
+    });
+  });
+
+  group('password', () {
+    test('boş değer reddedilir', () {
+      expect(Validators.password(null), 'Şifre gerekli.');
+    });
+    test('kısa şifre reddedilir', () {
+      expect(Validators.password('abc123'), 'Şifre en az 8 karakter olmalı.');
+    });
+    test('rakamsız veya harfsiz şifre reddedilir', () {
+      const message = 'Şifre en az bir harf ve bir rakam içermeli.';
+      expect(Validators.password('abcdefgh'), message);
+      expect(Validators.password('12345678'), message);
+    });
+    test('geçerli şifre kabul edilir', () {
+      expect(Validators.password('abcd1234'), isNull);
+    });
+  });
+
+  group('loginPassword', () {
+    test('yalnızca boşluğa bakar', () {
+      expect(Validators.loginPassword(''), 'Şifre gerekli.');
+      expect(Validators.loginPassword('a'), isNull);
+    });
+  });
+
+  group('passwordConfirm', () {
+    test('eşleşmeyen reddedilir, eşleşen kabul edilir', () {
+      expect(
+        Validators.passwordConfirm('abcd1234', 'abcd12345'),
+        'Şifreler eşleşmiyor.',
+      );
+      expect(Validators.passwordConfirm('abcd1234', 'abcd1234'), isNull);
+    });
+  });
+
+  group('requiredSelection', () {
+    test('null reddedilir, değer kabul edilir', () {
+      expect(Validators.requiredSelection(null), 'Lütfen bir seçim yap.');
+      expect(Validators.requiredSelection(34), isNull);
+    });
+  });
+
+  group('resetCode', () {
+    test('6 haneli rakam dışı reddedilir', () {
+      expect(Validators.resetCode(''), 'Kod 6 haneli olmalı.');
+      expect(Validators.resetCode('12345'), 'Kod 6 haneli olmalı.');
+      expect(Validators.resetCode('12345a'), 'Kod 6 haneli olmalı.');
+      expect(Validators.resetCode('1234567'), 'Kod 6 haneli olmalı.');
+    });
+    test('geçerli kod kabul edilir', () {
+      expect(Validators.resetCode('123456'), isNull);
+    });
+  });
+}
