@@ -7,6 +7,4 @@ class AppStrings {
   static const noInternet =
       'İnternet bağlantısı yok. Lütfen bağlantını kontrol et.';
   static const retry = 'Tekrar dene';
-  static const checkingConnection = 'Sunucu bağlantısı kontrol ediliyor…';
-  static const connectionOk = 'Sunucu bağlantısı başarılı';
 }

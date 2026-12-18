@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/utils/error_message.dart';
+import '../core/utils/snack_bar_helper.dart';
+import '../providers/auth_provider.dart';
+import 'error_view.dart';
+import 'loading_view.dart';
+
+class RoleHomeScaffold extends ConsumerWidget {
+  const RoleHomeScaffold({super.key, required this.title});
+
+  final String title;
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Çıkış yap'),
+        content: const Text('Hesabından çıkmak istediğine emin misin?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Çıkış yap'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final ok = await ref.read(authControllerProvider.notifier).signOut();
+    if (!ok) {
+      showAppSnackBar(
+        messenger,
+        errorMessage(ref.read(authControllerProvider).error),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(currentProfileProvider);
+    final role = ref.watch(roleStateProvider).value?.role;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Çıkış yap',
+            onPressed: () => _confirmSignOut(context, ref),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: profile.when(
+            skipLoadingOnRefresh: false,
+            loading: () => const LoadingView(),
+            error: (error, _) => ErrorView(
+              message: errorMessage(error),
+              onRetry: () => ref.invalidate(currentProfileProvider),
+            ),
+            data: (data) {
+              if (data == null) return const LoadingView();
+              final cityName = data.cityName;
+              return SingleChildScrollView(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Merhaba, ${data.fullName}',
+                            style: textTheme.titleLarge,
+                          ),
+                          if (role != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                const Icon(Icons.verified_user_outlined),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(role.label)),
+                              ],
+                            ),
+                          ],
+                          if (cityName != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                const Icon(Icons.location_on_outlined),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(cityName)),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

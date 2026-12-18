@@ -1,13 +1,81 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../screens/startup/startup_screen.dart';
+import '../../providers/auth_provider.dart';
+import '../../screens/auth/forgot_password_screen.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/splash_screen.dart';
+import '../../screens/auth/suspended_screen.dart';
+import '../../screens/home/admin_home_screen.dart';
+import '../../screens/home/analyst_home_screen.dart';
+import '../../screens/home/family_home_screen.dart';
+import '../../screens/home/user_home_screen.dart';
+import 'redirect_rules.dart';
 
-final appRouterProvider = Provider<GoRouter>(
-  (ref) => GoRouter(
+class _RouterRefresh extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefresh();
+  ref.listen(authStateProvider, (_, _) => refresh.refresh());
+  ref.listen(roleStateProvider, (_, _) => refresh.refresh());
+  ref.listen(passwordResetInProgressProvider, (_, _) => refresh.refresh());
+
+  final router = GoRouter(
     initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final roleAsync = ref.read(roleStateProvider);
+      final isLoggedIn = ref.read(authRepositoryProvider).currentUser != null;
+      return resolveRedirect(
+        location: state.uri.path,
+        isLoggedIn: isLoggedIn,
+        isRoleLoading:
+            (roleAsync.isLoading && !roleAsync.hasValue) || roleAsync.hasError,
+        roleState: roleAsync.value,
+        isResettingPassword: ref.read(passwordResetInProgressProvider),
+      );
+    },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const StartupScreen()),
+      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => const UserHomeScreen(),
+      ),
+      GoRoute(
+        path: '/analyst',
+        builder: (context, state) => const AnalystHomeScreen(),
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminHomeScreen(),
+      ),
+      GoRoute(
+        path: '/family',
+        builder: (context, state) => const FamilyHomeScreen(),
+      ),
+      GoRoute(
+        path: '/suspended',
+        builder: (context, state) => const SuspendedScreen(),
+      ),
     ],
-  ),
-);
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});
