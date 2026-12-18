@@ -28,7 +28,7 @@ Adımlar **sırasıyla** uygulanır. Her adımda yapay zeka asistanına tablodak
 | Adım | Prompt | Elle yapılacaklar |
 |---|---|---|
 | 0 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md ve pdd/kurulum.md dosyalarını oku ve kurulum adımını uygula.` | Önce: Supabase projesi ve `.env`. Sonra: `001_schema.sql` dosyasını Supabase SQL Editor'de çalıştır. |
-| 1 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/01-kimlik-dogrulama/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Modül dokümanında belirtilir. |
+| 1 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/01-kimlik-dogrulama/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Önce: Supabase e-posta ayarları ve şifre sıfırlama şablonu (`logic.md` Bölüm 1). Sonra: `002_cities_anon_read.sql` dosyasını SQL Editor'de çalıştır. |
 | 2 | `… pdd/moduller/02-tespit-motoru/ …` | Modül dokümanında belirtilir. |
 | 3 | `… pdd/moduller/03-analiz/ …` | Modül dokümanında belirtilir. |
 | 4 | `… pdd/moduller/04-ihbar-ve-dogrulama/ …` | Modül dokümanında belirtilir. |

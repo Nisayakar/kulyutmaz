@@ -11,7 +11,7 @@
 3. Kullanıcıya ait kayıtların birincil anahtarı `uuid` (`gen_random_uuid()`), sabit liste tablolarınınki `smallint` veya `integer`'dır.
 4. Tüm zaman kolonları `timestamptz` türündedir ve varsayılan değeri `now()`'dır.
 5. Durum (status) gibi sabit değer alan kolonlar `check` kısıtıyla sınırlandırılır.
-6. **Her tabloda Row Level Security (RLS) açıktır.** Hiçbir tablo anonim (`anon`) kullanıcıya açık değildir. Tüm politikalar `authenticated` rolü için yazılır.
+6. **Her tabloda Row Level Security (RLS) açıktır.** Tüm politikalar `authenticated` rolü için yazılır. Tek istisna: kayıt ekranındaki şehir listesi için `cities` tablosu anonim (`anon`) kullanıcıya yalnızca okuma için açılır (Modül 01, `002_cities_anon_read.sql`). Başka hiçbir tablo anonim kullanıcıya açık değildir.
 7. Kullanıcıların doğrudan yazamadığı tablolara (ör. `reports`, `notifications`) kayıt yalnızca `security definer` veritabanı fonksiyonlarıyla eklenir.
 8. Kayıt sırasında `full_name` 2–80 karakter olmalıdır. Bu kural veritabanında `check` kısıtıyla da uygulandığı için kayıt formu (Modül 01) aynı kuralı arayüzde doğrular; aksi halde kayıt veritabanında reddedilir.
 9. Bu dosyadaki SQL, Adım 0'da `supabase/migrations/001_schema.sql` dosyasına **değiştirilmeden** kopyalanır ve Supabase SQL Editor'de tek seferde çalıştırılır.
