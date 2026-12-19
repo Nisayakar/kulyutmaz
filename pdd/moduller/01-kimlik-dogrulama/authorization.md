@@ -5,7 +5,7 @@
 | Ekran | Giriş yapmamış | user | analyst | admin | family_viewer | Askıya alınmış |
 |---|---|---|---|---|---|---|
 | `/` Açılış | ↪ `/login` | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ `/suspended` |
-| `/login`, `/register`, `/forgot-password` | ✅ | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ `/suspended` |
+| `/login`, `/register`, `/forgot-password`, `/verify-email` | ✅ | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ ana sayfa | ↪ `/suspended` |
 | `/home` | ↪ `/login` | ✅ | ↪ `/analyst` | ↪ `/admin` | ↪ `/family` | ↪ `/suspended` |
 | `/analyst` | ↪ `/login` | ↪ `/home` | ✅ | ↪ `/admin` | ↪ `/family` | ↪ `/suspended` |
 | `/admin` | ↪ `/login` | ↪ `/home` | ↪ `/analyst` | ✅ | ↪ `/family` | ↪ `/suspended` |
@@ -24,6 +24,7 @@ Bu tablo `logic.md` Bölüm 6'daki `resolveRedirect` fonksiyonuyla uygulanır.
 |---|---|---|
 | Şehir listesini okuma | Herkes (giriş yapmamış dahil) | `cities_select` ve `cities_select_anon` politikaları |
 | Kayıt olma | Giriş yapmamış kullanıcı | Supabase Auth. Rol ataması `handle_new_user` tetikleyicisiyle sunucuda yapılır; uygulama rol göndermez ve gönderemez |
+| E-posta doğrulama | Kayıt olmuş, henüz doğrulamamış kullanıcı | Supabase Auth ("Confirm email" açık). E-postası doğrulanmamış kullanıcı giriş yapamaz ve oturum açamaz; doğrulama kodu yalnızca kullanıcının e-postasına gider |
 | Kendi rolünü okuma | Giriş yapmış herkes | `user_roles_select` politikası: yalnızca `user_id = auth.uid()` olan satır |
 | Kendi profilini okuma | Giriş yapmış herkes | `profiles_select` politikası |
 | Rol değiştirme | Yalnızca admin | `user_roles_admin_update` politikası. Kullanıcı kendi rolünü değiştirmeye çalışırsa veritabanı reddeder |

@@ -5,8 +5,9 @@
 Bu adımdan **önce** Supabase panelinde:
 
 1. **Authentication → Sign In / Providers → Email**
-   - **Confirm email:** kapalı. (Kayıt olan kullanıcı e-posta onayı beklemeden giriş yapar. Ücretsiz planın e-posta gönderim sınırı düşük olduğu için onay e-postası kullanılmaz.)
+   - **Confirm email:** açık. Kayıt olan kullanıcı, e-postasına gönderilen 6 haneli kodu girmeden giriş yapamaz.
    - **Email OTP Length:** `6`
+   - E-postalar projenin kendi SMTP sunucusuyla gönderilir (**Authentication → Emails → SMTP Settings**). Supabase'in varsayılan e-posta servisi yalnızca proje ekibinin adreslerine ve saatte birkaç e-posta gönderebildiği için gerçek kullanıcılar için yeterli değildir.
 2. **Authentication → Emails → Templates → Reset Password**
    - **Subject:** `Külyutmaz şifre sıfırlama kodu`
    - **Body:**
@@ -16,7 +17,16 @@ Bu adımdan **önce** Supabase panelinde:
      <h1>{{ .Token }}</h1>
      <p>Bu kodu uygulamadaki şifre sıfırlama ekranına gir. Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.</p>
      ```
-3. **SQL Editor**'de Bölüm 2'deki SQL çalıştırılır.
+3. **Authentication → Emails → Templates → Confirm signup**
+   - **Subject:** `Külyutmaz e-posta doğrulama kodu`
+   - **Body:**
+     ```html
+     <h2>Külyutmaz</h2>
+     <p>Hesabını doğrulamak için kodun:</p>
+     <h1>{{ .Token }}</h1>
+     <p>Bu kodu uygulamadaki "E-postanı doğrula" ekranına gir. Bu hesabı sen açmadıysan bu e-postayı yok sayabilirsin.</p>
+     ```
+4. **SQL Editor**'de Bölüm 2'deki SQL çalıştırılır.
 
 ## 2. Veritabanı Değişikliği
 
@@ -58,8 +68,10 @@ Yapıcıda `SupabaseClient` alır. Tüm metotlar hata durumunda `AppException(ma
 |---|---|
 | `Stream<AuthState> authStateChanges()` | `client.auth.onAuthStateChange` akışını döndürür |
 | `User? get currentUser` | `client.auth.currentUser` |
-| `Future<void> signIn({required String email, required String password})` | `signInWithPassword` |
-| `Future<void> signUp({required String fullName, required String email, required String password, required int cityId})` | `signUp`; `data` alanında `full_name` (trim edilmiş) ve `city_id` (metin olarak) gönderilir |
+| `Future<void> signIn({required String email, required String password})` | `signInWithPassword`. Hata kodu `email_not_confirmed` ise `EmailNotConfirmedException` fırlatılır (`rule.md` Bölüm 2) |
+| `Future<bool> signUp({required String fullName, required String email, required String password, required int cityId})` | `signUp`; `data` alanında `full_name` (trim edilmiş) ve `city_id` (metin olarak) gönderilir. Yanıtta oturum yoksa (`session == null`, e-posta doğrulaması gerekiyor) `true`, oturum açıldıysa `false` döndürür |
+| `Future<void> verifySignupCode({required String email, required String code})` | `verifyOTP(type: OtpType.signup, email:, token: code)`. Başarılıysa oturum açılır |
+| `Future<void> resendSignupCode(String email)` | `resend(type: OtpType.signup, email:)` |
 | `Future<void> signOut()` | `signOut` |
 | `Future<void> sendPasswordResetCode(String email)` | `resetPasswordForEmail` |
 | `Future<void> resetPassword({required String email, required String code, required String newPassword})` | Önce `verifyOTP(type: OtpType.recovery, email:, token: code)`, ardından `updateUser(UserAttributes(password: newPassword))`. `updateUser` başarısız olursa önce `signOut()` çağrılır (bu çağrının hatası yok sayılır), sonra hata fırlatılır (Bölüm 7.4) |
@@ -80,11 +92,11 @@ E-posta adresleri gönderilmeden önce `trim()` ve `toLowerCase()` uygulanır.
 | | `authStateProvider` | `StreamProvider<AuthState>` | Oturum değişikliklerini dinler |
 | | `roleStateProvider` | `FutureProvider<RoleState?>` | `authStateProvider` değiştiğinde yeniden çalışır. Oturum yoksa `null`, varsa `fetchRoleState()` sonucunu döndürür |
 | | `currentProfileProvider` | `FutureProvider<UserProfile?>` | Oturum yoksa `null`, varsa `fetchProfile()` |
-| | `authControllerProvider` | `AsyncNotifierProvider<AuthController, void>` | `signIn`, `signUp`, `signOut`, `sendPasswordResetCode`, `resetPassword` işlemlerini yürütür; ekranlar yükleniyor ve hata durumunu buradan okur |
+| | `authControllerProvider` | `AsyncNotifierProvider<AuthController, void>` | `signIn`, `signUp`, `verifySignupCode`, `resendSignupCode`, `signOut`, `sendPasswordResetCode`, `resetPassword` işlemlerini yürütür; ekranlar yükleniyor ve hata durumunu buradan okur |
 | `city_provider.dart` | `cityRepositoryProvider` | `Provider<CityRepository>` | |
 | | `citiesProvider` | `FutureProvider<List<City>>` | Kayıt ekranındaki şehir listesi |
 
-`AuthController` metotları `Future<bool>` döndürür: işlem başarılıysa `true`, hatalıysa `false`. Hata, `authControllerProvider` durumunda (`AsyncError`) tutulur ve ekran mesajı `errorMessage(...)` ile gösterir.
+`AuthController` metotları `Future<bool>` döndürür: işlem başarılıysa `true`, hatalıysa `false`. Hata, `authControllerProvider` durumunda (`AsyncError`) tutulur ve ekran mesajı `errorMessage(...)` ile gösterir. İstisna: `AuthController.signUp` `Future<SignUpOutcome?>` döndürür. `SignUpOutcome` aynı dosyada bir enum'dur: `needsVerification` (kod gönderildi), `signedIn` (doğrulama kapalı, oturum açıldı); hata durumunda `null`.
 
 `authStateProvider`, `roleStateProvider`, `currentProfileProvider` ve `citiesProvider` için Riverpod'un otomatik yeniden deneme özelliği kapatılır (`retry: (retryCount, error) => null`).
 
@@ -107,11 +119,11 @@ Fonksiyon `null` döndürürse gidilmek istenen yere izin verilir, bir yol dönd
 | # | Koşul | Sonuç |
 |---|---|---|
 | 0 | `isResettingPassword` doğru ve yol `/forgot-password` | `null` |
-| 1 | Oturum yok ve yol `/login`, `/register` veya `/forgot-password` | `null` |
+| 1 | Oturum yok ve yol `/login`, `/register`, `/forgot-password` veya `/verify-email` | `null` |
 | 2 | Oturum yok | `/login` |
 | 3 | Oturum var ve rol yükleniyor | yol `/` ise `null`, değilse `/` |
 | 4 | Oturum var ve `roleState.isSuspended` | yol `/suspended` ise `null`, değilse `/suspended` |
-| 5 | Oturum var, hesap aktif ve yol `/`, `/login`, `/register`, `/forgot-password` veya `/suspended` | `role.homePath` |
+| 5 | Oturum var, hesap aktif ve yol `/`, `/login`, `/register`, `/forgot-password`, `/verify-email` veya `/suspended` | `role.homePath` |
 | 6 | Oturum var, hesap aktif ve yol rolün izin verilen yolları arasında | `null` |
 | 7 | Diğer tüm durumlar | `role.homePath` |
 
@@ -136,12 +148,21 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 ### 7.2 Giriş
 1. Form doğrulanır.
 2. `signIn` çağrılır. Başarılıysa oturum açılır ve yönlendirme kuralları kullanıcıyı ana sayfasına götürür.
-3. Hata varsa `SnackBar` ile Türkçe mesaj gösterilir, form temizlenmez.
+3. Hata `EmailNotConfirmedException` ise: `resendSignupCode(email)` çağrılır (hatası yok sayılır), `SnackBar`: `E-posta adresin henüz doğrulanmadı. Yeni bir kod gönderdik.` ve kullanıcı `/verify-email?email=...` ekranına götürülür (`context.go`).
+4. Diğer hatalarda `SnackBar` ile Türkçe mesaj gösterilir, form temizlenmez.
 
 ### 7.3 Kayıt
 1. Form doğrulanır.
-2. `signUp` çağrılır. "Confirm email" kapalı olduğu için oturum hemen açılır.
-3. `SnackBar`: `Hesabın oluşturuldu. Hoş geldin!` Yönlendirme kuralları kullanıcıyı `/home`'a götürür.
+2. `signUp` çağrılır.
+3. Sonuç `needsVerification` ise: `SnackBar`: `Doğrulama kodu e-posta adresine gönderildi.` ve kullanıcı `/verify-email?email=...` ekranına götürülür (`context.go`). E-posta adresi `Uri(path: '/verify-email', queryParameters: {'email': email})` ile yola eklenir.
+4. Sonuç `signedIn` ise (Supabase'de "Confirm email" kapalıysa): `SnackBar`: `Hesabın oluşturuldu. Hoş geldin!` Yönlendirme kuralları kullanıcıyı `/home`'a götürür.
+
+### 7.3.1 E-posta doğrulama
+1. Kullanıcı e-postasına gelen 6 haneli kodu girer, "Doğrula"ya basar. `verifySignupCode` çağrılır.
+2. Başarılıysa oturum açılır, `SnackBar`: `E-postan doğrulandı. Hoş geldin!` ve yönlendirme kuralları kullanıcıyı ana sayfasına götürür.
+3. Kod hatalıysa veya süresi dolmuşsa `SnackBar` ile `Kod hatalı veya süresi dolmuş.` gösterilir.
+4. "Kodu tekrar gönder" `resendSignupCode` çağırır; başarılıysa `SnackBar`: `Yeni kod gönderildi.` Buton, ekran açıldıktan ve her gönderimden sonra **60 saniye** devre dışıdır ve kalan süreyi gösterir (`Kodu tekrar gönder (45)`). Supabase aynı adrese 60 saniyeden sık e-posta göndermez.
+5. Yoldaki `email` parametresi yoksa veya boşsa kullanıcı `/login`'e yönlendirilir (route'un kendi `redirect` fonksiyonuyla).
 
 ### 7.4 Şifre sıfırlama
 1. **Aşama 1:** Kullanıcı e-postasını girer, "Kod gönder"e basar. `sendPasswordResetCode` çağrılır. Başarılıysa `SnackBar`: `Kod e-posta adresine gönderildi.` ve Aşama 2'ye geçilir. Güvenlik nedeniyle e-posta kayıtlı olmasa bile aynı mesaj gösterilir.
@@ -164,4 +185,5 @@ Testler `test/` klasöründe yazılır ve Supabase'e bağlanmaz.
 | `validators_test.dart` | Bölüm 1'deki her kural için en az bir geçerli ve bir geçersiz değer (ör. `abc` geçersiz e-posta, `abcdefgh` rakamsız şifre, `abcd1234` geçerli şifre, ` Ay ` → 2 karakter, geçerli) |
 | `app_role_test.dart` | `fromCode` dört kodu doğru role çevirir; bilinmeyen kod ve `null` için `null` döner; her rolün `homePath` değeri doğrudur |
 | `auth_error_mapper_test.dart` | `rule.md` Bölüm 2'deki her hata kodu doğru mesaja çevrilir; bilinmeyen kod `genericError` döner |
-| `redirect_rules_test.dart` | Bölüm 6'daki 8 kuralın (0–7) her biri için en az bir senaryo; ayrıca `user` rolündeki kullanıcının `/admin` yoluna gitmek istediğinde `/home`'a yönlendirilmesi |
+| `redirect_rules_test.dart` | Bölüm 6'daki 8 kuralın (0–7) her biri için en az bir senaryo; ayrıca `user` rolündeki kullanıcının `/admin` yoluna gitmek istediğinde `/home`'a yönlendirilmesi; oturumu olmayan kullanıcı `/verify-email`'e erişir, oturumu olan kullanıcı `/verify-email`'den ana sayfasına yönlendirilir |
+| `auth_error_mapper_test.dart` (ek) | `email_not_confirmed` kodu Bölüm 2'deki mesaja çevrilir |

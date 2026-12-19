@@ -10,7 +10,7 @@ Bu modülde yapılacaklar:
 
 1. Açılış ekranı: oturum ve rol bilgisi okunurken gösterilir, ardından kullanıcı doğru ekrana yönlendirilir.
 2. Giriş: e-posta ve şifre ile.
-3. Kayıt: ad soyad, e-posta, şehir ve şifre ile. Kayıt olan kullanıcı `user` rolünü alır (veritabanındaki `handle_new_user` tetikleyicisi).
+3. Kayıt: ad soyad, e-posta, şehir ve şifre ile. Kayıt olan kullanıcı `user` rolünü alır (veritabanındaki `handle_new_user` tetikleyicisi). Hesap, e-postaya gönderilen 6 haneli kodla doğrulanmadan kullanılamaz.
 4. Şifre sıfırlama: e-postaya gönderilen doğrulama koduyla yeni şifre belirleme.
 5. Çıkış.
 6. Rol bazlı yönlendirme: her rol yalnızca kendi ana sayfasına ve izin verilen ekranlara erişir.
@@ -39,6 +39,7 @@ Bu modülde yapılacaklar:
 | Açılış | `/` |
 | Giriş | `/login` |
 | Kayıt | `/register` |
+| E-posta doğrulama | `/verify-email` |
 | Şifre sıfırlama | `/forgot-password` |
 | Kullanıcı ana sayfası | `/home` |
 | Analist ana sayfası | `/analyst` |

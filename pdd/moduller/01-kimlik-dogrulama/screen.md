@@ -65,6 +65,21 @@ Tüm metin alanları `OutlineInputBorder` kenarlığı ve alanın üstünde gör
 
 ---
 
+## 3.1 E-posta Doğrulama Ekranı
+
+- **Route:** `/verify-email?email=...` · **Sınıf:** `VerifyEmailScreen` (parametre `String email`) · **Dosya:** `lib/screens/auth/verify_email_screen.dart`
+- **AppBar:** başlık `E-postanı doğrula`, geri butonu `/login`'e döner
+- **İçerik (kaydırılabilir, 24 piksel kenar boşluğu):**
+  1. Ortalanmış `Icons.mark_email_unread_outlined` (64 boyut, `colorScheme.primary`)
+  2. 16 piksel boşluk, `Son bir adım kaldı` (`titleLarge`, ortalanmış)
+  3. 8 piksel boşluk, `{email} adresine 6 haneli bir doğrulama kodu gönderdik. Kodu aşağıya gir.` (`bodyMedium`, ortalanmış, `onSurfaceVariant`)
+  4. 24 piksel boşluk, **Doğrulama kodu** alanı: `TextInputType.number`, en fazla 6 karakter, `prefixIcon: Icons.pin_outlined`, doğrulama `Validators.resetCode`
+  5. 16 piksel boşluk, `LoadingButton`: `Doğrula`
+  6. 8 piksel boşluk, ortalanmış `TextButton`: `Kodu tekrar gönder` (60 saniyelik bekleme sırasında devre dışı ve `Kodu tekrar gönder (N)` biçiminde, `logic.md` Bölüm 7.3.1)
+  7. Ortalanmış `bodySmall` (`onSurfaceVariant`): `Kod gelmediyse gereksiz (spam) klasörünü kontrol et.`
+
+---
+
 ## 4. Şifre Sıfırlama Ekranı
 
 - **Route:** `/forgot-password` · **Sınıf:** `ForgotPasswordScreen` · **Dosya:** `lib/screens/auth/forgot_password_screen.dart`

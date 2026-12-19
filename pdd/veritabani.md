@@ -764,3 +764,10 @@ Demo ve test için her rolden bir hesap bulunur. Hesaplar uygulamadan kayıt olu
 | analyst | `analist@kulyutmaz.test` |
 | user | `kullanici@kulyutmaz.test` |
 | family_viewer | `aile@kulyutmaz.test` (Modül 08'deki davet koduyla) |
+
+E-posta doğrulaması açık olduğu için (Modül 01) `.test` uzantılı adreslere doğrulama kodu gitmez. Bu hesaplar uygulamadan kayıt olunduktan sonra SQL Editor'de elle doğrulanır:
+
+```sql
+update auth.users set email_confirmed_at = now()
+where email like '%@kulyutmaz.test' and email_confirmed_at is null;
+```

@@ -18,7 +18,7 @@ Doğrulama fonksiyonları `lib/core/utils/validators.dart` dosyasında, `Validat
 | `passwordConfirm(String? value, String password)` | `password` ile aynı | `Şifreler eşleşmiyor.` |
 | `loginPassword(String? value)` | Boş olamaz (yalnızca giriş ekranında kullanılır) | `Şifre gerekli.` |
 | `requiredSelection(Object? value)` | `null` olamaz | `Lütfen bir seçim yap.` |
-| `resetCode(String? value)` | Yalnızca rakam, 6 hane | `Kod 6 haneli olmalı.` |
+| `resetCode(String? value)` | Yalnızca rakam, 6 hane. Şifre sıfırlama ve e-posta doğrulama ekranlarında kullanılır | `Kod 6 haneli olmalı.` |
 
 Giriş ekranında şifre alanı `loginPassword` ile yalnızca boş olup olmadığına göre doğrulanır. Uzunluk ve içerik kuralları (`password`) yalnızca kayıt ve şifre sıfırlama ekranlarında uygulanır. Harf kontrolü Türkçe harfleri de kabul eder (`\p{L}`, unicode).
 
@@ -33,8 +33,11 @@ Supabase kimlik doğrulama hataları (`AuthException`) `code` alanına göre aş
 | Zayıf şifre | `weak_password` | `Şifre yeterince güçlü değil.` |
 | Çok fazla istek | `over_email_send_rate_limit`, `over_request_rate_limit` | `Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.` |
 | Kod hatalı veya süresi dolmuş | `otp_expired`, `invalid_otp` | `Kod hatalı veya süresi dolmuş.` |
+| E-posta doğrulanmamış | `email_not_confirmed` | `E-posta adresin henüz doğrulanmadı.` |
 | İnternet yok | `SocketException` veya `AuthRetryableFetchException` | `AppStrings.noInternet` |
 | Diğer | – | `AppStrings.genericError` |
+
+`AuthRepository.signIn`, `email_not_confirmed` hatasında `AppException` yerine onun alt sınıfı olan `EmailNotConfirmedException` fırlatır (`lib/core/errors/app_exception.dart` dosyasında, mesajı tablodaki metin). Giriş ekranı bu sınıfa bakarak kullanıcıyı e-posta doğrulama ekranına götürür (`logic.md` Bölüm 7.2).
 
 ## 3. Yardımcı Fonksiyonlar
 
