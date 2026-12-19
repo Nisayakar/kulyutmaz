@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_strings.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/risk_colors.dart';
 import '../../core/utils/error_message.dart';
 import '../../models/detection_rule.dart';
 import '../../models/risk_level.dart';
 import '../../models/rule_set.dart';
 import '../../providers/rule_set_provider.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
@@ -77,10 +78,7 @@ class HowItWorksScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.shield_outlined,
-                        color: AppColors.primary,
-                      ),
+                      const AppLogo(size: 40),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -144,7 +142,10 @@ class HowItWorksScreen extends ConsumerWidget {
           isNegative ? '−${rule.weight.abs()}' : '+${rule.weight}',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: isNegative ? AppColors.riskLow : AppColors.riskHigh,
+            color: riskLevelColor(
+              context,
+              isNegative ? RiskLevel.low : RiskLevel.high,
+            ),
           ),
         ),
       ),

@@ -78,7 +78,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         decoration: const InputDecoration(
           labelText: 'Şehir',
           prefixIcon: Icon(Icons.location_city_outlined),
-          border: OutlineInputBorder(),
         ),
         items: [
           for (final city in list)
@@ -117,7 +116,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Ad soyad',
                     prefixIcon: Icon(Icons.person_outline),
-                    border: OutlineInputBorder(),
                   ),
                   validator: Validators.fullName,
                 ),

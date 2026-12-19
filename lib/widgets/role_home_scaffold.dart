@@ -7,6 +7,8 @@ import '../core/utils/error_message.dart';
 import '../core/utils/snack_bar_helper.dart';
 import '../providers/auth_provider.dart';
 import 'error_view.dart';
+import 'hero_card.dart';
+import 'icon_badge.dart';
 import 'loading_view.dart';
 
 class RoleHomeScaffold extends ConsumerWidget {
@@ -48,6 +50,8 @@ class RoleHomeScaffold extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider);
     final role = ref.watch(roleStateProvider).value?.role;
     final textTheme = Theme.of(context).textTheme;
+    final detailColor = Colors.white.withValues(alpha: 0.9);
+    final detailStyle = TextStyle(color: detailColor);
 
     return Scaffold(
       appBar: AppBar(
@@ -77,44 +81,56 @@ class RoleHomeScaffold extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Merhaba, ${data.fullName}',
-                              style: textTheme.titleLarge,
+                    HeroCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Merhaba, ${data.fullName}',
+                            style: textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
                             ),
-                            if (role != null) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  const Icon(Icons.verified_user_outlined),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: Text(role.label)),
-                                ],
-                              ),
-                            ],
-                            if (cityName != null) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  const Icon(Icons.location_on_outlined),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: Text(cityName)),
-                                ],
-                              ),
-                            ],
+                          ),
+                          if (role != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.verified_user_outlined,
+                                  color: detailColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(role.label, style: detailStyle),
+                                ),
+                              ],
+                            ),
                           ],
-                        ),
+                          if (cityName != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  color: detailColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(cityName, style: detailStyle),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.fact_check_outlined),
+                        leading: const IconBadge(
+                          icon: Icons.fact_check_outlined,
+                        ),
                         title: const Text(AppStrings.howItWorksTitle),
                         subtitle: const Text(AppStrings.howItWorksSubtitle),
                         trailing: const Icon(Icons.chevron_right),

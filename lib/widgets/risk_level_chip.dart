@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
+import '../core/theme/risk_colors.dart';
 import '../models/risk_level.dart';
 
 class RiskLevelChip extends StatelessWidget {
@@ -10,11 +10,7 @@ class RiskLevelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (level) {
-      RiskLevel.low => AppColors.riskLow,
-      RiskLevel.medium => AppColors.riskMedium,
-      RiskLevel.high => AppColors.riskHigh,
-    };
+    final color = riskLevelColor(context, level);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

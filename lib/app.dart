@@ -14,6 +14,8 @@ class KulyutmazApp extends ConsumerWidget {
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       routerConfig: ref.watch(appRouterProvider),
     );
   }

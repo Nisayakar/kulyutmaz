@@ -113,7 +113,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             decoration: const InputDecoration(
               labelText: 'Kod',
               prefixIcon: Icon(Icons.pin_outlined),
-              border: OutlineInputBorder(),
             ),
             validator: Validators.resetCode,
           ),

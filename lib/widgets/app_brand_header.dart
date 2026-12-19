@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
-import '../core/theme/app_colors.dart';
+import 'app_logo.dart';
 
 class AppBrandHeader extends StatelessWidget {
-  const AppBrandHeader({super.key});
+  const AppBrandHeader({super.key, this.logoSize = 96});
+
+  final double logoSize;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.shield_outlined, size: 72, color: AppColors.primary),
+        AppLogo(size: logoSize),
         const SizedBox(height: 16),
         Text(
           AppStrings.appName,
@@ -25,7 +28,9 @@ class AppBrandHeader extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           AppStrings.appSubtitle,
-          style: textTheme.bodyMedium,
+          style: textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
           textAlign: TextAlign.center,
         ),
       ],

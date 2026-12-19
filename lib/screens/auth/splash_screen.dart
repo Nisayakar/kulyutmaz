@@ -21,7 +21,7 @@ class SplashScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const AppBrandHeader(),
+                const AppBrandHeader(logoSize: 120),
                 const SizedBox(height: 32),
                 if (roleState.hasError)
                   ErrorView(

@@ -20,7 +20,6 @@ class EmailField extends StatelessWidget {
       decoration: const InputDecoration(
         labelText: 'E-posta',
         prefixIcon: Icon(Icons.email_outlined),
-        border: OutlineInputBorder(),
       ),
       validator: Validators.email,
     );
