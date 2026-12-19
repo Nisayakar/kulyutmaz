@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/role_state.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
+import 'analysis_provider.dart';
+import 'sms_protection_provider.dart';
 import 'supabase_provider.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -82,7 +84,27 @@ class AuthController extends AsyncNotifier<void> {
   Future<bool> resendSignupCode(String email) =>
       _run(() => _repository.resendSignupCode(email));
 
-  Future<bool> signOut() => _run(_repository.signOut);
+  Future<bool> signOut() async {
+    final ok = await _run(_repository.signOut);
+    if (ok) await _clearDeviceData();
+    return ok;
+  }
+
+  /// Telefonu başka biri kullanabileceği için cihazdaki veriler silinir.
+  Future<void> _clearDeviceData() async {
+    try {
+      await ref.read(analysisHistoryStoreProvider).clear();
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    try {
+      await ref.read(smsSettingsStoreProvider).setEnabled(false);
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    ref.invalidate(analysisHistoryProvider);
+    ref.invalidate(smsProtectionProvider);
+  }
 
   Future<bool> sendPasswordResetCode(String email) =>
       _run(() => _repository.sendPasswordResetCode(email));
