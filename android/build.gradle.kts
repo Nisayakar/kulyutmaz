@@ -15,6 +15,15 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+// Bu iki eklenti Kotlin'i Android Gradle Plugin 9'un kendisinin derlemesini bekler.
+// Proje AGP 8 kullandığı için Kotlin eklentisi onlara burada uygulanır.
+subprojects {
+    if (name == "permission_handler_android" || name == "receive_sharing_intent") {
+        pluginManager.withPlugin("com.android.library") {
+            pluginManager.apply("org.jetbrains.kotlin.android")
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }
