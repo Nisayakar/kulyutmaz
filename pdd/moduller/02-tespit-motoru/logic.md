@@ -249,7 +249,7 @@ Tüm hatalar `mapDatabaseError` ile `AppException`'a çevrilip fırlatılır (`r
 4. Değilse `fresh = await repository.fetchRuleSet()`, `await cache.save(fresh)`, `fresh` döner.
 5. 2. veya 4. adımda hata olursa: `cached` varsa `cached` döner (internet yokken son kural seti kullanılır), yoksa hata yeniden fırlatılır.
 
-`ruleSetProvider` için otomatik yeniden deneme kapatılır (`retry: (retryCount, error) => null`). Yenileme, ekranda `ref.refresh(ruleSetProvider.future)` ile yapılır.
+`ruleSetProvider` için otomatik yeniden deneme kapatılır (`retry: (retryCount, error) => null`). Provider `autoDispose` değildir: sürüm kontrolü uygulama açıkken bir kez yapılır. Sonradan değişen kurallar, ekran aşağı çekilerek yenilendiğinde (`ref.refresh(ruleSetProvider.future)`) veya uygulama yeniden açıldığında iner.
 
 ## 9. Yönlendirme Değişikliği
 

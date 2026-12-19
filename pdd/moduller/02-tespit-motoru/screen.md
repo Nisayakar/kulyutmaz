@@ -22,12 +22,12 @@ Bu modülün ekranı `lib/screens/detection/` klasöründedir. Genel arayüz kur
   - Hata: `ErrorView`, mesaj `errorMessage(error)`, `onRetry` ile `ruleSetProvider` yenilenir (`ref.invalidate`)
   - Etkin kural yok: `EmptyView(message: 'Henüz etkin bir kural yok.', icon: Icons.rule)`
   - Veri: aşağıdaki içerik
-- **İçerik:** `RefreshIndicator` içinde `ListView` (16 piksel kenar boşluğu). Aşağı çekince `ref.refresh(ruleSetProvider.future)` çağrılır.
+- **İçerik:** `RefreshIndicator` içinde `ListView` (16 piksel kenar boşluğu). Aşağı çekince `ref.refresh(ruleSetProvider.future)` çağrılır. Bu çağrının hatası yakalanır, uygulama çökmez; hata varsa ekran hata durumunu gösterir.
   1. **Giriş kartı** (`Card`, 16 piksel iç boşluk):
      - Üstte `Icons.shield_outlined` (`AppColors.primary`) ve yanında `Mesajların cihazında incelenir` (`titleMedium`).
      - Altında (`bodyMedium`): `Külyutmaz bir mesajı aşağıdaki kurallarla inceler. Her kural mesajda bir işaret arar ve puan ekler ya da düşürür. Toplam puan 0 ile 100 arasındadır. Mesajın, sen "İhbar Et" demedikçe hiçbir yere gönderilmez.`
   2. 24 piksel boşluk, başlık `Risk seviyeleri` (`titleMedium`), 8 piksel boşluk.
-  3. Üç satır (her biri `Row`: solda `RiskLevelChip`, sağında aralık metni `bodyMedium`), satırlar arası 8 piksel:
+  3. Üç satır (her biri `Row`: solda `RiskLevelChip`, 12 piksel boşluk, sağında aralık metni `bodyMedium`), satırlar arası 8 piksel:
      - `RiskLevelChip(level: RiskLevel.low)` · `0–39 puan`
      - `RiskLevelChip(level: RiskLevel.medium)` · `40–69 puan`
      - `RiskLevelChip(level: RiskLevel.high)` · `70–100 puan`
@@ -35,7 +35,7 @@ Bu modülün ekranı `lib/screens/detection/` klasöründedir. Genel arayüz kur
   5. Etkin kuralların her biri için bir `Card` içinde `ListTile`. Sıra: puana göre büyükten küçüğe, eşitlikte `id`'ye göre küçükten büyüğe.
      - `title`: kural adı (`name`)
      - `subtitle`: kural açıklaması (`description`)
-     - `trailing`: puan metni (`titleMedium`, kalın). Pozitif puanlar `+40` biçiminde ve `AppColors.riskHigh` renginde, negatif puanlar `−30` biçiminde ve `AppColors.riskLow` renginde (`rule.md` Bölüm 6).
+     - `trailing`: puan metni (`titleMedium`, kalın). 0 ve pozitif puanlar `+40` (0 için `+0`) biçiminde ve `AppColors.riskHigh` renginde, negatif puanlar `−30` biçiminde ve `AppColors.riskLow` renginde (`rule.md` Bölüm 6).
   6. 16 piksel boşluk, ortalanmış `Kural seti sürümü: {version}` (`bodySmall`).
 
 ---

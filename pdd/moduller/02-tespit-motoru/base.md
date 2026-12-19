@@ -68,5 +68,5 @@ Ekranların ayrıntıları `screen.md`, iş kuralları `logic.md`, erişim kural
 - `flutter analyze` hata ve uyarı vermez, `flutter test` tüm testleri geçer.
 - Test setindeki 27 mesajın hepsi `logic.md` Bölüm 10.3'teki puanı, seviyeyi ve kural kodlarını üretir.
 - Ana sayfadaki "Tespit nasıl çalışır?" kartı ekranı açar. Ekranda 10 kural, puanları ve "Kural seti sürümü: 2" görünür.
-- Uygulama internet yokken açıldığında "Tespit nasıl çalışır?" ekranı son indirilen kuralları gösterir.
+- Kural seti bir kez indirildikten sonra internet bağlantısı koparsa "Tespit nasıl çalışır?" ekranı (yenilendiğinde de) son indirilen kuralları gösterir. Uygulamanın internetsiz **açılması** bu modülün kapsamında değildir: Modül 01'e göre rol her açılışta veritabanından okunur.
 - Hiçbir dosyada kural puanı veya anahtar kelime elle yazılmaz (testlerdeki yardımcı dosya hariç, `rule.md` Bölüm 2).
