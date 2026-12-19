@@ -108,20 +108,13 @@ Bir dosyada yalnızca bir genel (public) sınıf bulunur ve dosya adı sınıf a
 
 ## 6. Arayüz
 
-### 6.1 Tema
+### 6.1 Tema ve Görsel Kimlik
 
-- Material 3 kullanılır (`useMaterial3: true`).
-- Renkler yalnızca `lib/core/theme/app_colors.dart` dosyasından alınır. Ekranlarda renk kodu doğrudan yazılmaz.
-
-| Renk adı | Kod | Kullanım |
-|---|---|---|
-| `primary` | `#1E3A8A` | Ana renk (tema `ColorScheme.fromSeed` ile bu renkten üretilir) |
-| `riskLow` | `#2E7D32` | Düşük risk (0–39) |
-| `riskMedium` | `#EF6C00` | Belirsiz risk (40–69) |
-| `riskHigh` | `#C62828` | Yüksek risk (70–100) |
-
-- Yazı tipi Flutter'ın varsayılan yazı tipidir. Harici yazı tipi eklenmez.
-- Uygulama yalnızca açık temada çalışır.
+- Logo, ikonlar, renkler, yazı tipi ve açık/koyu tema `pdd/tasarim.md` dosyasında tanımlıdır. Tasarım adımından sonraki tüm ekranlar bu kurallara uyar.
+- Material 3 kullanılır. Uygulama telefonun açık/koyu mod ayarını izler (`ThemeMode.system`). Her ekran iki temada da okunur olmalıdır.
+- Ekranlarda renk kodu doğrudan yazılmaz. Renkler `Theme.of(context).colorScheme` üzerinden, risk renkleri `riskLevelColor(context, level)` fonksiyonuyla alınır. Marka renkleri `lib/core/theme/app_colors.dart` dosyasındadır.
+- Yazı tipi Poppins'tir (`assets/fonts/`). Başka yazı tipi eklenmez.
+- Kartlardaki `ListTile`'ların sol ikonu `IconBadge` ile gösterilir.
 
 ### 6.2 Ekran durumları
 

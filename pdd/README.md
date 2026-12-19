@@ -11,6 +11,7 @@ pdd/
 ├── rule.md            → tüm projede geçerli kodlama ve mimari kurallar
 ├── veritabani.md      → tablolar, ilişkiler, RLS politikaları, tetikleyiciler, başlangıç verisi
 ├── kurulum.md         → Adım 0: proje iskeleti
+├── tasarim.md         → Adım T: logo, ikonlar, renkler, açık ve koyu tema
 ├── prompt-log.md      → hangi adımın ne zaman, hangi sonuçla çalıştırıldığının kaydı
 └── moduller/
     └── NN-modul-adi/
@@ -23,14 +24,15 @@ pdd/
 
 ## Nasıl Çalıştırılır?
 
-Adımlar **sırasıyla** uygulanır. Her adımda yapay zeka asistanına tablodaki prompt **aynen** verilir. Asistan ilgili dosyaları okuyup adımı uygular ve sonunda değişen dosyaları, varsayımları ve test yöntemini özetler.
+Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 arasındadır). Her adımda yapay zeka asistanına tablodaki prompt **aynen** verilir. Asistan ilgili dosyaları okuyup adımı uygular ve sonunda değişen dosyaları, varsayımları ve test yöntemini özetler.
 
 | Adım | Prompt | Elle yapılacaklar |
 |---|---|---|
 | 0 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md ve pdd/kurulum.md dosyalarını oku ve kurulum adımını uygula.` | Önce: Supabase projesi ve `.env`. Sonra: `001_schema.sql` dosyasını Supabase SQL Editor'de çalıştır. |
 | 1 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/01-kimlik-dogrulama/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Önce: Supabase e-posta ayarları ve şifre sıfırlama şablonu (`logic.md` Bölüm 1). Sonra: `002_cities_anon_read.sql` dosyasını SQL Editor'de çalıştır. |
 | 2 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/02-tespit-motoru/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `003_detection_rules.sql` dosyasını SQL Editor'de çalıştır. |
-| 3 | `… pdd/moduller/03-analiz/ …` | Modül dokümanında belirtilir. |
+| T | `pdd/base.md, pdd/rule.md ve pdd/tasarim.md dosyalarını oku ve tasarım adımını uygula.` | Önce: `assets/` klasöründeki hazır logo, ikon ve yazı tipi dosyaları repoda olmalı. Sonra: uygulamayı yeniden derle. |
+| 3 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/03-analiz/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: uygulamayı yeniden derle; Xiaomi gibi telefonlarda "Otomatik başlatma" iznini aç (`base.md` Bölüm 7). |
 | 4 | `… pdd/moduller/04-ihbar-ve-dogrulama/ …` | Modül dokümanında belirtilir. |
 | 5 | `… pdd/moduller/05-analist/ …` | Modül dokümanında belirtilir. |
 | 6 | `… pdd/moduller/06-dogrulanmis-akis/ …` | Modül dokümanında belirtilir. |
