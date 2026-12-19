@@ -53,6 +53,8 @@ Uygulama açılırken Flutter yüklenene kadar, temaya uygun zemin üzerinde log
 
 `android/app/src/main/res/values-night/colors.xml`: aynı içerik, renk `#0B1020`.
 
+`assets/branding/logo.png` dosyası `android/app/src/main/res/drawable-nodpi/splash_logo.png` adıyla kopyalanır. Açılış ekranında `@mipmap/ic_launcher` kullanılmaz: Android 8 ve sonrasında bu ikon uyarlanabilir (XML) ikondur ve `<bitmap>` içinde kullanılırsa uygulama açılırken çöker.
+
 `android/app/src/main/res/drawable/launch_background.xml` ve `drawable-v21/launch_background.xml` (ikisi aynı):
 
 ```xml
@@ -60,7 +62,7 @@ Uygulama açılırken Flutter yüklenene kadar, temaya uygun zemin üzerinde log
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_background" />
     <item>
-        <bitmap android:gravity="center" android:src="@mipmap/ic_launcher" />
+        <bitmap android:gravity="center" android:src="@drawable/splash_logo" />
     </item>
 </layer-list>
 ```
@@ -152,7 +154,7 @@ Color riskLevelColor(BuildContext context, RiskLevel level)
 |---|---|
 | `appBarTheme` | Zemin rengi, `elevation: 0`, `scrolledUnderElevation: 0`, `surfaceTintColor: Colors.transparent`, `centerTitle: false`, başlık 20 punto Bold |
 | `cardTheme` | Kart rengi, `elevation: 0`, `margin: EdgeInsets.zero`, kenar yuvarlaklığı 20, kenarlık `outlineVariant` (1 piksel) |
-| `filledButtonTheme` | `minimumSize: Size.fromHeight(52)`, kenar yuvarlaklığı 16, yazı 16 punto Medium |
+| `filledButtonTheme` | `minimumSize: Size(64, 52)`, kenar yuvarlaklığı 16, yazı 16 punto Medium. Genişlik temada verilmez; böylece onay pencerelerindeki butonlar yan yana durur. Tam genişlik gereken yerde (`LoadingButton`) buton `SizedBox(width: double.infinity)` içine alınır |
 | `outlinedButtonTheme`, `textButtonTheme` | Kenar yuvarlaklığı 16 |
 | `inputDecorationTheme` | `filled: true`, dolgu kart rengi, `OutlineInputBorder` kenar yuvarlaklığı 14, `contentPadding: EdgeInsets.all(16)` |
 | `listTileTheme` | `contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4)`, kenar yuvarlaklığı 20 |
@@ -174,8 +176,10 @@ Color riskLevelColor(BuildContext context, RiskLevel level)
 
 | Dosya | Değişiklik |
 |---|---|
-| `lib/widgets/app_brand_header.dart` | `Icons.shield_outlined` yerine `AppLogo(size: 96)`. Uygulama adı `headlineMedium` Bold, alt başlık `bodyMedium` ve `onSurfaceVariant` renginde |
-| `lib/screens/auth/splash_screen.dart` | İkon yerine `AppLogo(size: 120)` |
+| `lib/widgets/app_brand_header.dart` | `double logoSize` parametresi (varsayılan 96). `Icons.shield_outlined` yerine `AppLogo(size: logoSize)`. Uygulama adı `headlineMedium` Bold, alt başlık `bodyMedium` ve `onSurfaceVariant` renginde |
+| `lib/screens/auth/splash_screen.dart` | `AppBrandHeader(logoSize: 120)` |
+| `lib/widgets/loading_button.dart` | `FilledButton`, `SizedBox(width: double.infinity)` içine alınır |
+| `lib/widgets/email_field.dart`, `password_field.dart`, `lib/screens/auth/register_screen.dart`, `forgot_password_screen.dart` | Alanlardaki `border: OutlineInputBorder()` satırları kaldırılır; kenarlık ve 14 piksel yuvarlaklık temadan gelir |
 | `lib/widgets/role_home_scaffold.dart` | Karşılama kartı `Card` yerine `HeroCard` olur. İçerik aynıdır: `Merhaba, {fullName}` (`titleLarge` Bold), rol ve şehir satırları (beyaz, `alpha: 0.9`). "Tespit nasıl çalışır?" kartının `leading` ikonu `IconBadge(icon: Icons.fact_check_outlined)` olur |
 | `lib/widgets/risk_level_chip.dart` | Renkler `riskLevelColor(context, level)` ile alınır |
 | `lib/screens/detection/how_it_works_screen.dart` | Puan renkleri `riskLevelColor(context, RiskLevel.high)` (pozitif) ve `riskLevelColor(context, RiskLevel.low)` (negatif). Giriş kartındaki ikon `AppLogo(size: 40)` olur |
