@@ -80,6 +80,20 @@ subprojects {
 }
 ```
 
+### 1.6 Bildirim ikonunun korunması (`android/app/src/main/res/raw/keep.xml`)
+
+Release derlemesinde kaynak küçültme (resource shrinking) açıktır. `flutter_local_notifications` ikonu kodda değil, çalışma anında adıyla (`@drawable/ic_notification`) aradığı için küçültücü ikonu kullanılmıyor sanıp siler. Sonuç: release sürümünde `invalid_icon` hatası, arka planda gelen SMS'ler hiç işlenmez. Küçültme kapatılmadan, şu yeni dosya eklenir:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim eklentisi ikonu adıyla arar; kaynak küçültme bu kullanımı
+     göremediği için release sürümünde ikonu silmemesi istenir. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />
+```
+
+ProGuard/R8 sınıf kuralı eklenmez: `another_telephony` alıcısı paketin kendi kuralıyla korunur ve release sürümünde SMS alımı bu haliyle çalışır.
+
 ## 2. Modeller (`lib/models/`)
 
 | Dosya | Sınıf | Alanlar |
