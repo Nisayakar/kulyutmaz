@@ -42,20 +42,36 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final cityId = _cityId;
     if (cityId == null) return;
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await ref
+    final email = _emailController.text.trim();
+    final outcome = await ref
         .read(authControllerProvider.notifier)
         .signUp(
           fullName: _nameController.text,
-          email: _emailController.text,
+          email: email,
           password: _passwordController.text,
           cityId: cityId,
         );
-    showAppSnackBar(
-      messenger,
-      ok
-          ? 'Hesabın oluşturuldu. Hoş geldin!'
-          : errorMessage(ref.read(authControllerProvider).error),
-    );
+    switch (outcome) {
+      case SignUpOutcome.needsVerification:
+        showAppSnackBar(
+          messenger,
+          'Doğrulama kodu e-posta adresine gönderildi.',
+        );
+        if (!mounted) return;
+        context.go(
+          Uri(
+            path: '/verify-email',
+            queryParameters: {'email': email},
+          ).toString(),
+        );
+      case SignUpOutcome.signedIn:
+        showAppSnackBar(messenger, 'Hesabın oluşturuldu. Hoş geldin!');
+      case null:
+        showAppSnackBar(
+          messenger,
+          errorMessage(ref.read(authControllerProvider).error),
+        );
+    }
   }
 
   Widget _cityField(AsyncValue<List<City>> cities) {

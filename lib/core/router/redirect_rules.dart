@@ -3,7 +3,12 @@ import '../../models/role_state.dart';
 /// Aktif hesabı olan her rolün erişebildiği yollar.
 const commonPaths = ['/how-it-works'];
 
-const _guestPaths = {'/login', '/register', '/forgot-password'};
+const _guestPaths = {
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/verify-email',
+};
 
 String? resolveRedirect({
   required String location,

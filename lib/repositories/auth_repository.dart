@@ -16,24 +16,52 @@ class AuthRepository {
   User? get currentUser => _client.auth.currentUser;
 
   Future<void> signIn({required String email, required String password}) =>
-      _guard(
-        () => _client.auth.signInWithPassword(
-          email: _normalize(email),
-          password: password,
-        ),
-      );
+      _guard(() async {
+        try {
+          await _client.auth.signInWithPassword(
+            email: _normalize(email),
+            password: password,
+          );
+        } on AuthException catch (error) {
+          if (error.code == 'email_not_confirmed') {
+            throw EmailNotConfirmedException(mapAuthError(error));
+          }
+          rethrow;
+        }
+      });
 
-  Future<void> signUp({
+  /// Hesap e-posta doğrulaması bekliyorsa `true`, oturum açıldıysa `false`.
+  Future<bool> signUp({
     required String fullName,
     required String email,
     required String password,
     required int cityId,
-  }) => _guard(
-    () => _client.auth.signUp(
+  }) => _guard(() async {
+    final response = await _client.auth.signUp(
       email: _normalize(email),
       password: password,
       data: {'full_name': fullName.trim(), 'city_id': cityId.toString()},
+    );
+    // Doğrulama açıkken Supabase kayıtlı e-postada hata döndürmez.
+    if (response.user?.identities?.isEmpty ?? false) {
+      throw const AppException('Bu e-posta adresiyle zaten bir hesap var.');
+    }
+    return response.session == null;
+  });
+
+  Future<void> verifySignupCode({
+    required String email,
+    required String code,
+  }) => _guard(
+    () => _client.auth.verifyOTP(
+      type: OtpType.signup,
+      email: _normalize(email),
+      token: code.trim(),
     ),
+  );
+
+  Future<void> resendSignupCode(String email) => _guard(
+    () => _client.auth.resend(type: OtpType.signup, email: _normalize(email)),
   );
 
   Future<void> signOut() => _guard(() => _client.auth.signOut());

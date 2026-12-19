@@ -22,8 +22,13 @@ void main() {
     expect(redirect('/forgot-password', isResettingPassword: true), isNull);
   });
 
-  test('1: oturum yokken giriş, kayıt ve şifre sıfırlama izinlidir', () {
-    for (final path in ['/login', '/register', '/forgot-password']) {
+  test('1: oturum yokken giriş öncesi ekranlar izinlidir', () {
+    for (final path in [
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/verify-email',
+    ]) {
       expect(redirect(path, isLoggedIn: false, roleState: null), isNull);
     }
   });
@@ -52,6 +57,7 @@ void main() {
       '/login',
       '/register',
       '/forgot-password',
+      '/verify-email',
       '/suspended',
     ]) {
       expect(redirect(path), '/home');

@@ -24,6 +24,10 @@ void main() {
     expect(map('invalid_otp'), 'Kod hatalı veya süresi dolmuş.');
   });
 
+  test('email_not_confirmed kodu Türkçe mesaja çevrilir', () {
+    expect(map('email_not_confirmed'), 'E-posta adresin henüz doğrulanmadı.');
+  });
+
   test('SocketException internet yok mesajına çevrilir', () {
     expect(
       mapAuthError(const SocketException('offline')),

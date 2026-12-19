@@ -23,6 +23,8 @@ String mapAuthError(Object error) {
       case 'otp_expired':
       case 'invalid_otp':
         return 'Kod hatalı veya süresi dolmuş.';
+      case 'email_not_confirmed':
+        return 'E-posta adresin henüz doğrulanmadı.';
     }
   }
   return AppStrings.genericError;

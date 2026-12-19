@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/errors/app_exception.dart';
 import '../../core/utils/error_message.dart';
 import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
@@ -33,18 +34,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await ref
-        .read(authControllerProvider.notifier)
-        .signIn(
-          email: _emailController.text,
-          password: _passwordController.text,
-        );
-    if (!ok) {
-      showAppSnackBar(
-        messenger,
-        errorMessage(ref.read(authControllerProvider).error),
-      );
+    final controller = ref.read(authControllerProvider.notifier);
+    final email = _emailController.text.trim();
+    final ok = await controller.signIn(
+      email: email,
+      password: _passwordController.text,
+    );
+    if (ok) return;
+    final error = ref.read(authControllerProvider).error;
+    if (error is! EmailNotConfirmedException) {
+      showAppSnackBar(messenger, errorMessage(error));
+      return;
     }
+    // Yeni kod gönderilemese de kullanıcı doğrulama ekranına geçer.
+    await controller.resendSignupCode(email);
+    showAppSnackBar(
+      messenger,
+      'E-posta adresin henüz doğrulanmadı. Yeni bir kod gönderdik.',
+    );
+    if (!mounted) return;
+    context.go(
+      Uri(path: '/verify-email', queryParameters: {'email': email}).toString(),
+    );
   }
 
   @override

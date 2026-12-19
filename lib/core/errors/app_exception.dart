@@ -6,3 +6,8 @@ class AppException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Giriş sırasında hesabın e-postası henüz doğrulanmamışsa fırlatılır.
+class EmailNotConfirmedException extends AppException {
+  const EmailNotConfirmedException(super.message);
+}

@@ -8,6 +8,7 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/auth/suspended_screen.dart';
+import '../../screens/auth/verify_email_screen.dart';
 import '../../screens/detection/how_it_works_screen.dart';
 import '../../screens/home/admin_home_screen.dart';
 import '../../screens/home/analyst_home_screen.dart';
@@ -46,6 +47,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/verify-email',
+        redirect: (context, state) =>
+            (state.uri.queryParameters['email'] ?? '').isEmpty
+            ? '/login'
+            : null,
+        builder: (context, state) =>
+            VerifyEmailScreen(email: state.uri.queryParameters['email']!),
       ),
       GoRoute(
         path: '/forgot-password',

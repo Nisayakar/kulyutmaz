@@ -41,6 +41,9 @@ final passwordResetInProgressProvider =
       PasswordResetInProgress.new,
     );
 
+/// Kayıt işleminin başarılı sonucu.
+enum SignUpOutcome { needsVerification, signedIn }
+
 class AuthController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
@@ -50,19 +53,34 @@ class AuthController extends AsyncNotifier<void> {
   Future<bool> signIn({required String email, required String password}) =>
       _run(() => _repository.signIn(email: email, password: password));
 
-  Future<bool> signUp({
+  Future<SignUpOutcome?> signUp({
     required String fullName,
     required String email,
     required String password,
     required int cityId,
-  }) => _run(
-    () => _repository.signUp(
-      fullName: fullName,
-      email: email,
-      password: password,
-      cityId: cityId,
-    ),
-  );
+  }) async {
+    var needsVerification = false;
+    final ok = await _run(() async {
+      needsVerification = await _repository.signUp(
+        fullName: fullName,
+        email: email,
+        password: password,
+        cityId: cityId,
+      );
+    });
+    if (!ok) return null;
+    return needsVerification
+        ? SignUpOutcome.needsVerification
+        : SignUpOutcome.signedIn;
+  }
+
+  Future<bool> verifySignupCode({
+    required String email,
+    required String code,
+  }) => _run(() => _repository.verifySignupCode(email: email, code: code));
+
+  Future<bool> resendSignupCode(String email) =>
+      _run(() => _repository.resendSignupCode(email));
 
   Future<bool> signOut() => _run(_repository.signOut);
 
