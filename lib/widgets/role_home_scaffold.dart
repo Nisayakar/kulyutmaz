@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../core/constants/app_strings.dart';
 import '../core/utils/error_message.dart';
 import '../core/utils/snack_bar_helper.dart';
 import '../providers/auth_provider.dart';
@@ -72,42 +74,54 @@ class RoleHomeScaffold extends ConsumerWidget {
               if (data == null) return const LoadingView();
               final cityName = data.cityName;
               return SingleChildScrollView(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Merhaba, ${data.fullName}',
-                            style: textTheme.titleLarge,
-                          ),
-                          if (role != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.verified_user_outlined),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text(role.label)),
-                              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Merhaba, ${data.fullName}',
+                              style: textTheme.titleLarge,
                             ),
+                            if (role != null) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  const Icon(Icons.verified_user_outlined),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(role.label)),
+                                ],
+                              ),
+                            ],
+                            if (cityName != null) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  const Icon(Icons.location_on_outlined),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(cityName)),
+                                ],
+                              ),
+                            ],
                           ],
-                          if (cityName != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.location_on_outlined),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text(cityName)),
-                              ],
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.fact_check_outlined),
+                        title: const Text(AppStrings.howItWorksTitle),
+                        subtitle: const Text(AppStrings.howItWorksSubtitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/how-it-works'),
+                      ),
+                    ),
+                  ],
                 ),
               );
             },

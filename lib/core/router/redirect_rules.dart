@@ -1,5 +1,8 @@
 import '../../models/role_state.dart';
 
+/// Aktif hesabı olan her rolün erişebildiği yollar.
+const commonPaths = ['/how-it-works'];
+
 const _guestPaths = {'/login', '/register', '/forgot-password'};
 
 String? resolveRedirect({
@@ -31,6 +34,11 @@ String? resolveRedirect({
       _guestPaths.contains(location)) {
     return home;
   }
-  if (location == home || location.startsWith('$home/')) return null;
+  final allowedPaths = [home, ...commonPaths];
+  if (allowedPaths.any(
+    (path) => location == path || location.startsWith('$path/'),
+  )) {
+    return null;
+  }
   return home;
 }

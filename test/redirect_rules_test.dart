@@ -75,4 +75,20 @@ void main() {
     const family = RoleState(role: AppRole.familyViewer, isActive: true);
     expect(redirect('/home', roleState: family), '/family');
   });
+
+  test('ortak yol: her rol /how-it-works yoluna erişir', () {
+    for (final role in AppRole.values) {
+      final state = RoleState(role: role, isActive: true);
+      expect(redirect('/how-it-works', roleState: state), isNull);
+    }
+  });
+
+  test('ortak yol: askıya alınmış ve oturumsuz kullanıcı erişemez', () {
+    const suspended = RoleState(role: AppRole.user, isActive: false);
+    expect(redirect('/how-it-works', roleState: suspended), '/suspended');
+    expect(
+      redirect('/how-it-works', isLoggedIn: false, roleState: null),
+      '/login',
+    );
+  });
 }
