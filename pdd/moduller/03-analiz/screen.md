@@ -36,7 +36,7 @@ Bu modülün ekranları `lib/screens/analysis/` klasöründedir. Genel arayüz k
 
 `UserHomeScreen` bir `ConsumerStatefulWidget` olur:
 
-- İlk çizimden sonra (`addPostFrameCallback`) ve `ref.listen` ile her değişiklikte iki provider kontrol edilir:
+- İlk çizimden sonra (`addPostFrameCallback`) ve her değişiklikte iki provider kontrol edilir. Değişiklikler `ref.listen` ile değil, `initState` içinde `ProviderScope.containerOf(context, listen: false).listen(...)` ile dinlenir: Riverpod, üstünde başka bir ekran açık olan ekranın `ref.listen` dinleyicisini duraklatır; oysa sonuç ekranı açıkken gelen paylaşım veya bildirim dokunuşu da karşılanmalıdır. Abonelikler `dispose` içinde kapatılır:
   - `pendingSharedTextProvider`: değer varsa `take()` ile alınır ve `runAnalysisAndOpenResult(context, ref, text: ..., source: AnalysisSource.share)` çağrılır.
   - `pendingResultIdProvider`: değer varsa `take()` ile alınır ve `context.push('/home/result/$id')`.
 - Aynı anda ikisi de varsa önce paylaşılan metin işlenir.
@@ -122,7 +122,7 @@ Future<void> runAnalysisAndOpenResult(
 ```
 
 1. `ScaffoldMessenger` önceden alınır.
-2. `ruleSet = await ref.read(ruleSetProvider.future)`.
+2. `ruleSetProvider` hata durumundaysa (kural seti daha önce indirilemediyse) önce `ref.invalidate(ruleSetProvider)` ile yeniden denenir. Sonra `ruleSet = await ref.read(ruleSetProvider.future)`.
 3. `record = await ref.read(analysisRunnerProvider).run(text: text, source: source, ruleSet: ruleSet)`.
 4. `ref.invalidate(analysisHistoryProvider)`.
 5. `context.mounted` ise `context.push('/home/result/${record.id}')`.

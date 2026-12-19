@@ -13,6 +13,12 @@
 
 `READ_SMS` ve `SEND_SMS` eklenmez: uygulama SMS kutusunu okumaz ve SMS göndermez, yalnızca yeni gelen SMS'i alır.
 
+`another_telephony` paketi kendi manifestiyle yaklaşık konum iznini de ekler. Uygulama konum kullanmadığı için bu izin birleştirilmiş manifestten çıkarılır. `<manifest>` etiketine `xmlns:tools="http://schemas.android.com/tools"` eklenir ve izinlerin altına şu satır yazılır:
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+```
+
 ### 1.2 Paylaş menüsü
 
 `MainActivity` etiketinde `android:launchMode` değeri `singleTask` yapılır (paylaşım her seferinde yeni bir uygulama kopyası açmasın diye). Aynı `<activity>` içine, mevcut `MAIN/LAUNCHER` filtresinin altına eklenir:
@@ -56,7 +62,23 @@ dependencies {
 }
 ```
 
-`minSdk = 24`, `applicationId` ve diğer ayarlar değişmez.
+`android { }` bloğunda `compileSdk = flutter.compileSdkVersion` satırı `compileSdk = 37` olur: `permission_handler` ve `receive_sharing_intent` paketlerinin Android tarafı 37 ile derlenmeyi ister. `minSdk = 24`, `applicationId` ve diğer ayarlar değişmez.
+
+### 1.5 Kotlin eklentisi (`android/build.gradle.kts`)
+
+`permission_handler_android` ve `receive_sharing_intent` paketleri Kotlin kodlarının Android Gradle Plugin 9 tarafından derlenmesini bekler; proje Android Gradle Plugin 8 kullanır. Paket sürümleri değiştirilmeden, var olan `subprojects { project.evaluationDependsOn(":app") }` bloğunun **önüne** şu blok eklenir:
+
+```kotlin
+// Bu iki eklenti Kotlin'i Android Gradle Plugin 9'un kendisinin derlemesini bekler.
+// Proje AGP 8 kullandığı için Kotlin eklentisi onlara burada uygulanır.
+subprojects {
+    if (name == "permission_handler_android" || name == "receive_sharing_intent") {
+        pluginManager.withPlugin("com.android.library") {
+            pluginManager.apply("org.jetbrains.kotlin.android")
+        }
+    }
+}
+```
 
 ## 2. Modeller (`lib/models/`)
 
@@ -80,7 +102,7 @@ String prepareMessageText(String text)
 ```
 
 1. Baştaki ve sondaki boşluklar silinir (`trim`).
-2. Sonuç `maxMessageLength` (2000) karakterden uzunsa ilk 2000 karakter alınır.
+2. Sonuç `maxMessageLength` (2000) karakterden uzunsa ilk 2000 karakter alınır. Kesme noktası bir emojinin (iki parçalı karakterin) ortasına denk gelirse o karakter tamamen atılır; metin bozuk karakterle bitmez.
 
 `Validators.messageText(String? value)` (Modül 01'deki `Validators` sınıfına eklenir):
 
@@ -228,6 +250,8 @@ Mesajın metni bildirime yazılmaz (`rule.md` Bölüm 1).
 2. `launchResultId()` `null` değilse `pendingResultIdProvider` ayarlanır (uygulama bildirime dokunularak açıldı).
 3. `sharedTextServiceProvider` ile `textStream()` dinlenir; her metin `pendingSharedTextProvider`'a yazılır. Abonelik `dispose` içinde iptal edilir.
 4. `initialText()` `null` değilse `pendingSharedTextProvider`'a yazılır (uygulama paylaş menüsüyle açıldı).
+
+5. `AppLifecycleListener` ile uygulama ön plana döndüğünde (`onResume`) `analysisHistoryProvider` geçersiz kılınır. Böylece uygulama arka plandayken gelen SMS'ler son analizler listesinde görünür. Dinleyici `dispose` içinde kapatılır.
 
 `build` metodu Adım 0'daki `MaterialApp.router` yapısını aynen döndürür.
 
