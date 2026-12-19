@@ -93,7 +93,7 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 | 06 | `06-dogrulanmis-akis` | Doğrulanmış dolandırıcılıkların listesi, arama, filtreleme, detay |
 | 07 | `07-admin` | Kural, marka, alan adı, kategori, kullanıcı ve rol yönetimi, denetim kaydı |
 | 08 | `08-aile` | Davet kodu, aile üyesi kaydı, aileye uyarı gönderme ve görüntüleme |
-| 09 | `09-profil-ve-bildirimler` | Uygulama içi bildirimler, profil, ayarlar |
+| 09 | `09-profil-ve-bildirimler` | Uygulama içi bildirimler, profil, ayarlar (tema seçimi: sistem / açık / koyu, bildirim eşiği) |
 
 ---
 
