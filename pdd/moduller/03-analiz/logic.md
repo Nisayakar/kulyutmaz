@@ -278,7 +278,7 @@ Bu adımlardaki hatalar yakalanır ve yok sayılır; çıkışın sonucunu deği
 | `analysisHistoryStoreProvider` | `Provider<AnalysisHistoryStore>` | |
 | `analysisRunnerProvider` | `Provider<AnalysisRunner>` | Store ve `detectionEngineProvider` ile |
 | `analysisHistoryProvider` | `FutureProvider<List<AnalysisRecord>>` | `store.loadAll()` |
-| `analysisRecordProvider` | `FutureProvider.family<AnalysisRecord?, String>` | `store.findById(id)` |
+| `analysisRecordProvider` | `FutureProvider.autoDispose.family<AnalysisRecord?, String>` | `store.findById(id)`. `autoDispose`: sonuç ekranı kapanınca bellekten silinir, böylece geçmiş temizlendikten sonra eski kayıt gösterilmez |
 | `pendingSharedTextProvider`, `pendingResultIdProvider` | `NotifierProvider<PendingValueNotifier, String?>` | Bölüm 9.1 |
 
 `lib/providers/sms_protection_provider.dart`:
@@ -298,7 +298,9 @@ Tüm `FutureProvider` ve `AsyncNotifierProvider`'larda otomatik yeniden deneme k
 
 `build()`:
 1. `enabled = await settings.isEnabled()`, `granted = await permissions.isSmsGranted()`.
-2. İkisi de doğruysa `monitor.start(onProcessed: () => ref.invalidate(analysisHistoryProvider))` ve `true`.
+2. İkisi de doğruysa `monitor.start(onProcessed: ref.read(_historyRefreshProvider))` ve `true`.
+
+`_historyRefreshProvider` aynı dosyada tanımlı, dosyaya özel bir provider'dır: `Provider<void Function()>((ref) => () => ref.invalidate(analysisHistoryProvider))`. Neden: SMS dinleme bir kez başlar ve uygulama boyunca sürer; `SmsProtectionNotifier` ise çıkışta geçersiz kılınıp yeniden oluşturulur. Geri çağırma notifier'ın `ref`'ini kullansaydı çıkıştan sonra geçersiz bir `ref`'e dokunurdu. Bu provider hiç izlemediği için yeniden oluşturulmaz ve `ref`'i hep geçerli kalır.
 3. Ayar açık ama izin geri alınmışsa ayar kapatılır (`setEnabled(false)`) ve `false`.
 4. Diğer durumda `false`.
 
@@ -307,7 +309,7 @@ Tüm `FutureProvider` ve `AsyncNotifierProvider`'larda otomatik yeniden deneme k
 1. `status = await permissions.requestSms()`.
 2. `status.isPermanentlyDenied` ise `smsPermanentlyDenied`; başka bir şekilde verilmediyse `smsDenied` döner (durum değişmez).
 3. `notificationsGranted = await permissions.requestNotification()`.
-4. `settings.setEnabled(true)`, `monitor.start(...)`, durum `AsyncData(true)`.
+4. `settings.setEnabled(true)`, `monitor.start(onProcessed: ref.read(_historyRefreshProvider))`, durum `AsyncData(true)`.
 5. `notificationsGranted` ise `enabled`, değilse `enabledWithoutNotifications` döner.
 
 `Future<void> disable()`: `settings.setEnabled(false)`, durum `AsyncData(false)`. Dinleme sürer ama `SmsProcessor` ayar kapalı olduğu için SMS'i işlemez.
