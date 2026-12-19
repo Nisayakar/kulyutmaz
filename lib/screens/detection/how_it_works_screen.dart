@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/risk_colors.dart';
+import '../../core/utils/points_formatter.dart';
 import '../../core/utils/error_message.dart';
 import '../../models/detection_rule.dart';
 import '../../models/risk_level.dart';
@@ -139,7 +140,7 @@ class HowItWorksScreen extends ConsumerWidget {
         title: Text(rule.name),
         subtitle: Text(rule.description),
         trailing: Text(
-          isNegative ? '−${rule.weight.abs()}' : '+${rule.weight}',
+          formatPoints(rule.weight),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: riskLevelColor(

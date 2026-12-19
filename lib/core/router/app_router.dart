@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../screens/analysis/analysis_history_screen.dart';
+import '../../screens/analysis/analysis_result_screen.dart';
+import '../../screens/analysis/analyze_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
@@ -64,6 +67,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home',
         builder: (context, state) => const UserHomeScreen(),
+      ),
+      GoRoute(
+        path: '/home/analyze',
+        builder: (context, state) => const AnalyzeScreen(),
+      ),
+      GoRoute(
+        path: '/home/result/:id',
+        builder: (context, state) =>
+            AnalysisResultScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/home/history',
+        builder: (context, state) => const AnalysisHistoryScreen(),
       ),
       GoRoute(
         path: '/analyst',

@@ -12,9 +12,16 @@ import 'icon_badge.dart';
 import 'loading_view.dart';
 
 class RoleHomeScaffold extends ConsumerWidget {
-  const RoleHomeScaffold({super.key, required this.title});
+  const RoleHomeScaffold({
+    super.key,
+    required this.title,
+    this.children = const [],
+  });
 
   final String title;
+
+  /// Karşılama kartının altında gösterilen role özel kartlar.
+  final List<Widget> children;
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -125,6 +132,10 @@ class RoleHomeScaffold extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    for (final child in children) ...[
+                      const SizedBox(height: 16),
+                      child,
+                    ],
                     const SizedBox(height: 16),
                     Card(
                       child: ListTile(
