@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../core/constants/app_strings.dart';
-import '../core/errors/app_exception.dart';
+import '../core/utils/database_error_mapper.dart';
 import '../models/city.dart';
 
 class CityRepository {
@@ -18,10 +15,8 @@ class CityRepository {
           .select('id, name')
           .order('name', ascending: true);
       return rows.map(City.fromJson).toList();
-    } on SocketException {
-      throw const AppException(AppStrings.noInternet);
-    } catch (_) {
-      throw const AppException(AppStrings.genericError);
+    } catch (error) {
+      throw mapDatabaseError(error);
     }
   }
 }
