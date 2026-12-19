@@ -1,3 +1,6 @@
+import '../constants/analysis_constants.dart';
+import '../constants/app_strings.dart';
+
 class Validators {
   Validators._();
 
@@ -47,6 +50,13 @@ class Validators {
 
   static String? requiredSelection(Object? value) {
     if (value == null) return 'Lütfen bir seçim yap.';
+    return null;
+  }
+
+  static String? messageText(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return AppStrings.emptyMessage;
+    if (text.length > maxMessageLength) return AppStrings.messageTooLong;
     return null;
   }
 
