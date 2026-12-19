@@ -69,7 +69,7 @@ Yapıcıda `SupabaseClient` alır. Tüm metotlar hata durumunda `AppException(ma
 | `Stream<AuthState> authStateChanges()` | `client.auth.onAuthStateChange` akışını döndürür |
 | `User? get currentUser` | `client.auth.currentUser` |
 | `Future<void> signIn({required String email, required String password})` | `signInWithPassword`. Hata kodu `email_not_confirmed` ise `EmailNotConfirmedException` fırlatılır (`rule.md` Bölüm 2) |
-| `Future<bool> signUp({required String fullName, required String email, required String password, required int cityId})` | `signUp`; `data` alanında `full_name` (trim edilmiş) ve `city_id` (metin olarak) gönderilir. Yanıtta oturum yoksa (`session == null`, e-posta doğrulaması gerekiyor) `true`, oturum açıldıysa `false` döndürür |
+| `Future<bool> signUp({required String fullName, required String email, required String password, required int cityId})` | `signUp`; `data` alanında `full_name` (trim edilmiş) ve `city_id` (metin olarak) gönderilir. Yanıttaki kullanıcının `identities` listesi boşsa, e-posta zaten kayıtlı demektir (Supabase doğrulama açıkken bu durumda hata döndürmez ve e-posta göndermez): `AppException('Bu e-posta adresiyle zaten bir hesap var.')` fırlatılır. Aksi halde yanıtta oturum yoksa (`session == null`, e-posta doğrulaması gerekiyor) `true`, oturum açıldıysa `false` döndürür |
 | `Future<void> verifySignupCode({required String email, required String code})` | `verifyOTP(type: OtpType.signup, email:, token: code)`. Başarılıysa oturum açılır |
 | `Future<void> resendSignupCode(String email)` | `resend(type: OtpType.signup, email:)` |
 | `Future<void> signOut()` | `signOut` |
@@ -154,14 +154,14 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 ### 7.3 Kayıt
 1. Form doğrulanır.
 2. `signUp` çağrılır.
-3. Sonuç `needsVerification` ise: `SnackBar`: `Doğrulama kodu e-posta adresine gönderildi.` ve kullanıcı `/verify-email?email=...` ekranına götürülür (`context.go`). E-posta adresi `Uri(path: '/verify-email', queryParameters: {'email': email})` ile yola eklenir.
+3. Sonuç `needsVerification` ise: `SnackBar`: `Doğrulama kodu e-posta adresine gönderildi.` ve kullanıcı `/verify-email?email=...` ekranına götürülür (`context.go`). E-posta adresi baştaki ve sondaki boşluklar silinerek `Uri(path: '/verify-email', queryParameters: {'email': email})` ile yola eklenir; doğrulama ekranındaki metinde de bu hali gösterilir.
 4. Sonuç `signedIn` ise (Supabase'de "Confirm email" kapalıysa): `SnackBar`: `Hesabın oluşturuldu. Hoş geldin!` Yönlendirme kuralları kullanıcıyı `/home`'a götürür.
 
 ### 7.3.1 E-posta doğrulama
 1. Kullanıcı e-postasına gelen 6 haneli kodu girer, "Doğrula"ya basar. `verifySignupCode` çağrılır.
 2. Başarılıysa oturum açılır, `SnackBar`: `E-postan doğrulandı. Hoş geldin!` ve yönlendirme kuralları kullanıcıyı ana sayfasına götürür.
 3. Kod hatalıysa veya süresi dolmuşsa `SnackBar` ile `Kod hatalı veya süresi dolmuş.` gösterilir.
-4. "Kodu tekrar gönder" `resendSignupCode` çağırır; başarılıysa `SnackBar`: `Yeni kod gönderildi.` Buton, ekran açıldıktan ve her gönderimden sonra **60 saniye** devre dışıdır ve kalan süreyi gösterir (`Kodu tekrar gönder (45)`). Supabase aynı adrese 60 saniyeden sık e-posta göndermez.
+4. "Kodu tekrar gönder" `resendSignupCode` çağırır; başarılıysa `SnackBar`: `Yeni kod gönderildi.` Buton, ekran açıldıktan ve her **başarılı** gönderimden sonra **60 saniye** devre dışıdır ve kalan süreyi gösterir (`Kodu tekrar gönder (45)`). Gönderim hata verirse sayaç başlamaz, buton açık kalır. Supabase aynı adrese 60 saniyeden sık e-posta göndermez.
 5. Yoldaki `email` parametresi yoksa veya boşsa kullanıcı `/login`'e yönlendirilir (route'un kendi `redirect` fonksiyonuyla).
 
 ### 7.4 Şifre sıfırlama
@@ -187,3 +187,5 @@ Testler `test/` klasöründe yazılır ve Supabase'e bağlanmaz.
 | `auth_error_mapper_test.dart` | `rule.md` Bölüm 2'deki her hata kodu doğru mesaja çevrilir; bilinmeyen kod `genericError` döner |
 | `redirect_rules_test.dart` | Bölüm 6'daki 8 kuralın (0–7) her biri için en az bir senaryo; ayrıca `user` rolündeki kullanıcının `/admin` yoluna gitmek istediğinde `/home`'a yönlendirilmesi; oturumu olmayan kullanıcı `/verify-email`'e erişir, oturumu olan kullanıcı `/verify-email`'den ana sayfasına yönlendirilir |
 | `auth_error_mapper_test.dart` (ek) | `email_not_confirmed` kodu Bölüm 2'deki mesaja çevrilir |
+
+Kayıtlı e-postayla tekrar kayıt (`identities` boş) Supabase'e bağlı olduğu için birim testiyle değil, cihazda elle denenir.
