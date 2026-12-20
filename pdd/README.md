@@ -33,7 +33,7 @@ Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 aras
 | 2 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/02-tespit-motoru/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `003_detection_rules.sql` dosyasını SQL Editor'de çalıştır. |
 | T | `pdd/base.md, pdd/rule.md ve pdd/tasarim.md dosyalarını oku ve tasarım adımını uygula.` | Önce: `assets/` klasöründeki hazır logo, ikon ve yazı tipi dosyaları repoda olmalı. Sonra: uygulamayı yeniden derle. |
 | 3 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/03-analiz/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: uygulamayı yeniden derle; Xiaomi gibi telefonlarda "Otomatik başlatma" iznini aç (`base.md` Bölüm 7). |
-| 4 | `… pdd/moduller/04-ihbar-ve-dogrulama/ …` | Modül dokümanında belirtilir. |
+| 4 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/04-ihbar-ve-dogrulama/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `004_reports.sql` dosyasını SQL Editor'de çalıştır; topluluk doğrulamasını denemek için üç `user` hesabı hazırla (`base.md` Bölüm 7). |
 | 5 | `… pdd/moduller/05-analist/ …` | Modül dokümanında belirtilir. |
 | 6 | `… pdd/moduller/06-dogrulanmis-akis/ …` | Modül dokümanında belirtilir. |
 | 7 | `… pdd/moduller/07-admin/ …` | Modül dokümanında belirtilir. |
