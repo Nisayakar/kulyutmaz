@@ -24,4 +24,9 @@ void main() {
       ], expected);
     });
   }
+
+  test('linkin metindeki konumu', () {
+    final link = extractLinks('Takip: https://ptt.gov.tr/x').single;
+    expect((link.start, link.end), (7, 27));
+  });
 }

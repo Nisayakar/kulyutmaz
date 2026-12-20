@@ -34,6 +34,25 @@ void main() {
     }
   });
 
+  test('reportedAt yalnızca doluysa JSON\'a yazılır', () {
+    final record = AnalysisRecord(
+      id: '1',
+      analyzedAt: DateTime(2026, 12, 19),
+      source: AnalysisSource.manual,
+      text: 'mesaj',
+      result: const DetectionEngine().analyze('mesaj', buildTestRuleSet()),
+    );
+    expect(record.toJson().containsKey('reported_at'), isFalse);
+    expect(AnalysisRecord.fromJson(record.toJson()).reportedAt, isNull);
+
+    final at = DateTime(2026, 12, 20, 11, 45);
+    final restored = AnalysisRecord.fromJson(
+      jsonDecode(jsonEncode(record.withReportedAt(at).toJson()))
+          as Map<String, dynamic>,
+    );
+    expect(restored.reportedAt, at);
+  });
+
   test('AnalysisSource.fromCode', () {
     expect(AnalysisSource.fromCode('manual'), AnalysisSource.manual);
     expect(AnalysisSource.fromCode('share'), AnalysisSource.share);

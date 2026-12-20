@@ -44,6 +44,28 @@ void main() {
     expect(await store.loadAll(), isEmpty);
   });
 
+  test('markRecordReported yalnızca eşleşen kaydı işaretler', () {
+    final at = DateTime(2026, 12, 20);
+    final marked = markRecordReported([record(1), record(2)], '2', at);
+    expect([for (final item in marked) item.id], ['1', '2']);
+    expect(marked.first.reportedAt, isNull);
+    expect(marked.last.reportedAt, at);
+
+    final unknown = markRecordReported([record(1)], '9', at);
+    expect(unknown.single.id, '1');
+    expect(unknown.single.reportedAt, isNull);
+
+    final again = markRecordReported(marked, '2', DateTime(2027));
+    expect(again.last.reportedAt, at);
+  });
+
+  test('markReported kalıcı olarak işaretler', () async {
+    await store.add(record(1));
+    final at = DateTime(2026, 12, 20, 9);
+    await store.markReported('1', at);
+    expect((await store.findById('1'))?.reportedAt, at);
+  });
+
   test('bozuk JSON silinir', () async {
     SharedPreferences.setMockInitialValues({'analysis_history': '{bozuk'});
     expect(await store.loadAll(), isEmpty);
