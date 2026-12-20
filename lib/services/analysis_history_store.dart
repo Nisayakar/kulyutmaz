@@ -11,6 +11,18 @@ List<AnalysisRecord> addToHistory(
   AnalysisRecord record,
 ) => [record, ...current].take(maxHistoryEntries).toList();
 
+/// Henüz ihbar edilmemiş eşleşen kaydı ihbar edildi olarak işaretler.
+List<AnalysisRecord> markRecordReported(
+  List<AnalysisRecord> current,
+  String id,
+  DateTime at,
+) => [
+  for (final record in current)
+    record.id == id && record.reportedAt == null
+        ? record.withReportedAt(at)
+        : record,
+];
+
 /// Analiz geçmişini yalnızca cihazda saklar.
 class AnalysisHistoryStore {
   static const _key = 'analysis_history';
@@ -34,8 +46,13 @@ class AnalysisHistoryStore {
   Future<AnalysisRecord?> findById(String id) async =>
       (await loadAll()).where((record) => record.id == id).firstOrNull;
 
-  Future<void> add(AnalysisRecord record) async {
-    final records = addToHistory(await loadAll(), record);
+  Future<void> add(AnalysisRecord record) async =>
+      _save(addToHistory(await loadAll(), record));
+
+  Future<void> markReported(String id, DateTime at) async =>
+      _save(markRecordReported(await loadAll(), id, at));
+
+  Future<void> _save(List<AnalysisRecord> records) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(
       _key,

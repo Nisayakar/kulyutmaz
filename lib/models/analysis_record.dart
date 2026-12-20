@@ -8,6 +8,7 @@ class AnalysisRecord {
     required this.source,
     required this.text,
     required this.result,
+    this.reportedAt,
   });
 
   factory AnalysisRecord.fromJson(Map<String, dynamic> json) => AnalysisRecord(
@@ -16,6 +17,7 @@ class AnalysisRecord {
     source: AnalysisSource.fromCode(json['source'] as String),
     text: json['text'] as String,
     result: AnalysisResult.fromJson(json['result'] as Map<String, dynamic>),
+    reportedAt: DateTime.tryParse(json['reported_at'] as String? ?? ''),
   );
 
   final String id;
@@ -23,6 +25,16 @@ class AnalysisRecord {
   final AnalysisSource source;
   final String text;
   final AnalysisResult result;
+  final DateTime? reportedAt;
+
+  AnalysisRecord withReportedAt(DateTime at) => AnalysisRecord(
+    id: id,
+    analyzedAt: analyzedAt,
+    source: source,
+    text: text,
+    result: result,
+    reportedAt: at,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -30,5 +42,6 @@ class AnalysisRecord {
     'source': source.code,
     'text': text,
     'result': result.toJson(),
+    if (reportedAt != null) 'reported_at': reportedAt!.toIso8601String(),
   };
 }
