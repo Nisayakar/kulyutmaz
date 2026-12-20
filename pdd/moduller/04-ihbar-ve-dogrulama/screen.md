@@ -59,7 +59,7 @@ Ekranın geri kalanı değişmez.
 
 1. `Gönderilecek mesaj` (`titleMedium`), 8 piksel boşluk, `Card` (16 piksel iç boşluk) içinde `MaskedText(text: draft.maskedText)`.
 2. 12 piksel boşluk:
-   - `draft.maskedCount > 0` ise: `Row`: `Icon(Icons.shield_outlined)` (`riskLevelColor(context, RiskLevel.low)`), 8 piksel boşluk, `'${draft.maskedCount} kişisel bilgi gizlendi'` (`bodyMedium`). 8 piksel boşluk, `Wrap` (aralık 8) içinde `MaskType` sırasıyla, sayısı olan her tür için `Chip(label: Text('${type.label} · $count'))`.
+   - `draft.maskedCount > 0` ise: `Row`: `Icon(Icons.shield_outlined)` (`riskLevelColor(context, RiskLevel.low)`), 8 piksel boşluk, `'${draft.maskedCount} kişisel bilgi gizlendi'` (`bodyMedium`). 8 piksel boşluk, `Wrap` (`spacing: 8`, `runSpacing: 8`) içinde `MaskType` sırasıyla, sayısı olan her tür için `Chip(label: Text('${type.label} · $count'))`.
    - Değilse: `Row`: `Icon(Icons.info_outline)`, 8 piksel boşluk, `Mesajda gizlenecek kişisel bilgi bulunamadı.` (`bodyMedium`).
 3. 24 piksel boşluk, `Neler gönderilir?` (`titleMedium`), 8 piksel boşluk, `Card` içinde üç `ListTile` (`dense: true`):
    - `leading` `Icons.check`, `title` `Gönderilir: maskelenmiş mesaj, risk puanı ve tetiklenen kurallar.`

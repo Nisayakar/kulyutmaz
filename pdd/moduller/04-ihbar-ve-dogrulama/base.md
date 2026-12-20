@@ -56,7 +56,7 @@ Ekranların ayrıntıları `screen.md`, iş kuralları `logic.md`, erişim kural
 |---|---|
 | `pubspec.yaml` | `crypto: 3.0.8` eklenir (`pdd/base.md` Bölüm 3.2'de listelidir, bu modülde ilk kez kullanılır) |
 | `lib/core/utils/link_extractor.dart` | `ExtractedLink` sınıfına `int start` ve `int end` alanları eklenir (`logic.md` Bölüm 2.1). Başka davranış değişmez |
-| `lib/core/errors/app_exception.dart` | `AlreadyReportedException` alt sınıfı eklenir (`rule.md` Bölüm 5) |
+| `lib/core/errors/app_exception.dart` | `AlreadyReportedException` alt sınıfı eklenir (`rule.md` Bölüm 6) |
 | `lib/models/analysis_record.dart` | İsteğe bağlı `DateTime? reportedAt` alanı (`logic.md` Bölüm 5.1) |
 | `lib/services/analysis_history_store.dart` | `markReported` metodu ve `markRecordReported` yardımcı fonksiyonu (`logic.md` Bölüm 5.2) |
 | `lib/screens/analysis/analysis_result_screen.dart` | "İhbar Et" düğmesi veya "İhbar edildi" kartı (`screen.md` Bölüm 2) |
