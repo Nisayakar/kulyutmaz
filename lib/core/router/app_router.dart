@@ -17,6 +17,8 @@ import '../../screens/home/admin_home_screen.dart';
 import '../../screens/home/analyst_home_screen.dart';
 import '../../screens/home/family_home_screen.dart';
 import '../../screens/home/user_home_screen.dart';
+import '../../screens/report/my_reports_screen.dart';
+import '../../screens/report/report_preview_screen.dart';
 import 'redirect_rules.dart';
 
 class _RouterRefresh extends ChangeNotifier {
@@ -80,6 +82,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home/history',
         builder: (context, state) => const AnalysisHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/home/report/:id',
+        builder: (context, state) =>
+            ReportPreviewScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/home/reports',
+        builder: (context, state) => const MyReportsScreen(),
       ),
       GoRoute(
         path: '/analyst',

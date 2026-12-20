@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/risk_colors.dart';
@@ -8,6 +9,7 @@ import '../../core/utils/error_message.dart';
 import '../../models/analysis_record.dart';
 import '../../models/risk_level.dart';
 import '../../providers/analysis_provider.dart';
+import '../../services/report_draft.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
@@ -42,6 +44,49 @@ class AnalysisResultScreen extends ConsumerWidget {
             ),
       ),
     );
+  }
+
+  List<Widget> _reportSection(BuildContext context, AnalysisRecord record) {
+    final theme = Theme.of(context);
+    final reportedAt = record.reportedAt;
+
+    if (canReport(record)) {
+      return [
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text(AppStrings.reportButton),
+            onPressed: () => context.push('/home/report/${record.id}'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          AppStrings.reportButtonHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ];
+    }
+    if (reportedAt == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      Card(
+        child: ListTile(
+          leading: Icon(
+            Icons.check_circle_outline,
+            color: riskLevelColor(context, RiskLevel.low),
+          ),
+          title: const Text(AppStrings.reportedTitle),
+          subtitle: Text(formatDateTime(reportedAt)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/home/reports'),
+        ),
+      ),
+    ];
   }
 
   Widget _content(BuildContext context, AnalysisRecord record) {
@@ -87,6 +132,7 @@ class AnalysisResultScreen extends ConsumerWidget {
             ),
           ),
         ),
+        ..._reportSection(context, record),
         const SizedBox(height: 24),
         Text(AppStrings.whyTitle, style: textTheme.titleMedium),
         const SizedBox(height: 8),

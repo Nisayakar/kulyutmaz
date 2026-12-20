@@ -98,6 +98,15 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             onTap: () => context.push('/home/history'),
           ),
         ),
+        Card(
+          child: ListTile(
+            leading: const IconBadge(icon: Icons.flag_outlined),
+            title: const Text(AppStrings.myReportsTitle),
+            subtitle: const Text(AppStrings.myReportsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/home/reports'),
+          ),
+        ),
       ],
     );
   }
