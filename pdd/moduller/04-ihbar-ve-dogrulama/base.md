@@ -54,6 +54,7 @@ Ekranların ayrıntıları `screen.md`, iş kuralları `logic.md`, erişim kural
 
 | Dosya | Değişiklik |
 |---|---|
+| `pubspec.yaml` | `crypto: 3.0.8` eklenir (`pdd/base.md` Bölüm 3.2'de listelidir, bu modülde ilk kez kullanılır) |
 | `lib/core/utils/link_extractor.dart` | `ExtractedLink` sınıfına `int start` ve `int end` alanları eklenir (`logic.md` Bölüm 2.1). Başka davranış değişmez |
 | `lib/core/errors/app_exception.dart` | `AlreadyReportedException` alt sınıfı eklenir (`rule.md` Bölüm 5) |
 | `lib/models/analysis_record.dart` | İsteğe bağlı `DateTime? reportedAt` alanı (`logic.md` Bölüm 5.1) |

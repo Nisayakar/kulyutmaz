@@ -14,7 +14,7 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 
 - Maskelenen bilgiler ve yerlerine yazılan işaretler sabittir: `[IBAN]`, `[KART]`, `[TCKN]`, `[TELEFON]`, `[İSİM]` (`logic.md` Bölüm 2).
 - Linkler (`extractLinks` ile bulunan) **maskelenmez**: alan adı, kampanyayı tanımanın ve tespitin temelidir.
-- Hitap kalıbından ("Sayın", "Sn.", "Değerli") sonraki kelime maskelenir. Bu kelimeden hemen sonra büyük harfle başlayan bir kelime daha geliyorsa (soyadı) o da aynı `[İSİM]` işaretine dahil edilir.
+- Hitap kalıbından ("Sayın", "Sn.", "Değerli") sonraki kelime maskelenir. Bu kelimeden hemen sonra büyük harfle başlayan **en fazla iki** kelime daha geliyorsa (ikinci ad, soyadı) onlar da aynı `[İSİM]` işaretine dahil edilir: "Sayın Ahmet Can Yılmaz" ve "Sayın Müşterimiz Ahmet Yılmaz" → "Sayın [İSİM]". Böylece soyadı açıkta kalmaz ve şablon kişiye özel olmaz.
 - Maskeleme kişisel veri sızdırmamak için **fazla maskelemeyi** kabul eder: telefon numarasına benzeyen bir sipariş numarası da `[TELEFON]` olabilir.
 
 ## 3. Şablon ve Kampanya

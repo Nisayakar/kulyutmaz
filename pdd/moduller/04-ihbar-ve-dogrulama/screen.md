@@ -80,6 +80,11 @@ Hata olursa:
 - `AlreadyReportedException`: 3. adımdaki provider'lar geçersiz kılınır, SnackBar ile `errorMessage(error)` gösterilir ve `context.pop()`.
 - Diğer hatalar: SnackBar ile `errorMessage(error)`; ekranda kalınır, düğme tekrar etkin olur.
 
+Ek kurallar:
+- Provider'lar, ekran gönderme sırasında kapanmış olabileceği için `ref` ile değil `ProviderScope.containerOf(context, listen: false)` ile geçersiz kılınır.
+- `context.pop()` yalnızca ekran hâlâ açıksa ve en üstteyse (`ModalRoute.of(context)?.isCurrent`) çağrılır. Kullanıcı gönderme sırasında geri döndüyse ihbar yine tamamlanır ama alttaki ekran kapatılmaz.
+- Gönderme sürerken kayıt "ihbar edildi" olsa bile içerik değişmez; ekran kapanırken "Bu mesajı zaten ihbar ettin." görünümü bir an belirmez.
+
 `reportOutcomeMessage` tablosu:
 
 | Durum | Mesaj |
@@ -102,7 +107,7 @@ Hata olursa:
 | Durum | Gösterilen |
 |---|---|
 | Yükleniyor | `LoadingView` |
-| Hata | `ErrorView`, mesaj `errorMessage(error)`, `onRetry` ile `ref.invalidate(myReportsProvider)` |
+| Hata | `ErrorView`, mesaj `errorMessage(error)`, `onRetry` ile `ref.invalidate(myReportsProvider)`. "Tekrar dene"ye basılınca yükleniyor göstergesi görünür (`skipLoadingOnRefresh: false` hata durumunda) |
 | Boş | `EmptyView(message: 'Henüz ihbar göndermedin. Riskli bir mesajın sonuç ekranından ihbar edebilirsin.', icon: Icons.flag_outlined)` |
 
 Veri durumunda `RefreshIndicator` (aşağı çekince `ref.refresh(myReportsProvider.future)`, hatası yakalanır) içinde `ListView` (16 piksel kenar boşluğu). Her ihbar için `Card` içinde `ListTile`:

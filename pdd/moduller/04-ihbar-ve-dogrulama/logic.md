@@ -203,7 +203,7 @@ enum MaskType {
 | 2 | `card` | `r'(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)'` |
 | 3 | `nationalId` | `r'(?<!\d)[1-9]\d{10}(?!\d)'` |
 | 4 | `phone` | `r'(?<!\d)(?:(?:\+\|00)?90[ -]?)?(?:\(?0\)?[ -]?)?\(?[2-5]\d{2}\)?[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}(?!\d)'` |
-| 5 | `name` | `r'(?<!\p{L})(Sayın\|SAYIN\|Sn\.\|SN\.\|Değerli\|DEĞERLİ)(\s*)[^\s,.!?:;]+(?:\s+\p{Lu}[^\s,.!?:;]*)?'`, `unicode: true` |
+| 5 | `name` | `r'(?<!\p{L})(Sayın\|SAYIN\|Sn\.\|SN\.\|Değerli\|DEĞERLİ)(\s*)[^\s,.!?:;]+(?:\s+\p{Lu}[^\s,.!?:;]*){0,2}'`, `unicode: true` |
 
    (Tablodaki `\|` karakterleri Markdown kaçışıdır; kodda düz `|` yazılır.)
 
@@ -237,7 +237,7 @@ Maskeleme işaretleri de sadeleşir: `[İSİM]` → `[isim]`, `[TELEFON]` → `[
 
 1. `mask = maskPersonalData(record.text)`.
 2. `maskedText = prepareMessageText(mask.text)` (Modül 03; maskeleme metni uzatırsa 2000 karakterde güvenle keser).
-3. `skeleton = buildSkeleton(maskedText)`.
+3. `skeleton = prepareMessageText(buildSkeleton(maskedText))`. `<sayi>` ve `<link>` işaretleri şablonu mesajdan uzun yapabilir; sunucunun 2000 karakter sınırı aşılmasın diye şablon da kesilir. Özet kesilmiş şablondan hesaplanır.
 4. `params`:
 
 | Anahtar | Değer |
@@ -372,6 +372,8 @@ Testler `test/` klasöründe yazılır, Supabase'e ve telefona bağlanmaz. Kural
 | `Borcunuzu TR12 0006 1005 1978 6457 8413 26 hesabına yatırın. TC: 12345678901, kart 4543 1234 5678 9012, tel +90 532 123 45 67` | `Borcunuzu [IBAN] hesabına yatırın. TC: [TCKN], kart [KART], tel [TELEFON]` | `iban`, `nationalId`, `card`, `phone` 1'er |
 | `Bilgi için 05321234567 arayın. Kod: 482913. Tutar 2.450 TL. Takip 1234567` | `Bilgi için [TELEFON] arayın. Kod: 482913. Tutar 2.450 TL. Takip 1234567` | `phone` 1 |
 | `SAYIN AHMET YILMAZ, HESABINIZ ASKIYA ALINDI` | `SAYIN [İSİM], HESABINIZ ASKIYA ALINDI` | `name` 1 |
+| `Sayın Ahmet Can Yılmaz, kargonuz yolda.` | `Sayın [İSİM], kargonuz yolda.` | `name` 1 |
+| `Sayın Müşterimiz Ahmet Yılmaz, borcunuz var.` | `Sayın [İSİM], borcunuz var.` | `name` 1 |
 | `IBAN: TR120006100519786457841326 ve link https://site.xyz/12345678901` | `IBAN: [IBAN] ve link https://site.xyz/12345678901` (linkteki sayı maskelenmez) | `iban` 1 |
 | Test setinin 1. mesajı | Aynı metin | Boş, `total` 0 |
 | Demo A | Bölüm 9.1'deki maskelenmiş metin | `name` 1, `phone` 1, `total` 2 |
@@ -396,7 +398,7 @@ Ek senaryolar:
 | Dosya | Senaryolar |
 |---|---|
 | `link_extractor_test.dart` (ek) | `Takip: https://ptt.gov.tr/x` metninde linkin `start` 7, `end` 27 |
-| `report_draft_test.dart` | Demo A'nın analiz kaydı (kaynak `manual`): `p_masked_text` Bölüm 9.1'deki metin, `p_skeleton` Bölüm 9.1'deki şablon, `p_fingerprint_hash` = `fingerprintHash(p_skeleton)`, `p_primary_domain` `ptt-kargo-takip.xyz`, `p_risk_score` ve `p_risk_level` kaydın sonucuyla aynı, `p_source` `manual`, `p_brand_id` 2, `p_category_id` 1, `p_rule_hits` uzunluğu kaydın `hits` uzunluğuna eşit ve her öğede `rule_id` ve `points` var; `maskedCount` 2. `canReport`: Demo A kaydı `true`; test setinin 24. mesajının kaydı `false`; `reportedAt` dolu kayıt `false` |
+| `report_draft_test.dart` | Demo A'nın analiz kaydı (kaynak `manual`): `p_masked_text` Bölüm 9.1'deki metin, `p_skeleton` Bölüm 9.1'deki şablon, `p_fingerprint_hash` = `fingerprintHash(p_skeleton)`, `p_primary_domain` `ptt-kargo-takip.xyz`, `p_risk_score` ve `p_risk_level` kaydın sonucuyla aynı, `p_source` `manual`, `p_brand_id` 2, `p_category_id` 1, `p_rule_hits` uzunluğu kaydın `hits` uzunluğuna eşit ve her öğede `rule_id` ve `points` var; `maskedCount` 2. Uzun şablon: `'1; ' * 600` metninin kaydında `p_skeleton` 2000 karakterdir ve `p_fingerprint_hash` bu kesilmiş şablonun özetidir. `canReport`: Demo A kaydı `true`; test setinin 24. mesajının kaydı `false`; `reportedAt` dolu kayıt `false` |
 | `report_models_test.dart` | `CampaignStatus.fromCode`: üç kod çevrilir, bilinmeyen ve `null` → `pending`. `ReportOutcome.fromJson` tüm alanları okur. `MyReport.fromJson`: tam bir satır tüm alanları doğru okur ve kuralları puana göre büyükten küçüğe sıralar; `campaign` `null` olan satırda `status` `pending`, `uniqueReporterCount` 1; `risk_level` bilinmeyen satırda seviye puandan hesaplanır |
 | `report_error_test.dart` | `mapReportError`: `PostgrestException(message: 'already_reported')` → `AlreadyReportedException`, mesaj `Bu mesajı zaten ihbar ettin.`; `rate_limited` ve `not_allowed` → `rule.md` Bölüm 6'daki mesajlar; `invalid_fingerprint` → `genericError`; `SocketException` → `noInternet`; `AppException` aynen döner |
 | `analysis_history_store_test.dart` (ek) | `markRecordReported` yalnızca eşleşen kaydı işaretler, sıra değişmez; olmayan `id` listeyi değiştirmez; zaten işaretli kaydın tarihi değişmez. `markReported` sonrası `findById` kaydı `reportedAt` dolu döndürür |
