@@ -93,4 +93,58 @@ class AppStrings {
   static const riskChannelName = 'Riskli mesaj uyarıları';
   static const riskChannelDescription =
       "Dolandırıcılık işareti taşıyan SMS'ler için uyarılar";
+
+  static const reportButton = 'İhbar Et';
+  static const reportButtonHint =
+      'Mesaj, kişisel bilgilerin gizlenerek gönderilir. Göndermeden önce göreceksin.';
+  static const reportedTitle = 'İhbar edildi';
+  static const reportPreviewTitle = 'İhbar et';
+  static const reportMessageTitle = 'Gönderilecek mesaj';
+  static const maskedCountSuffix = 'kişisel bilgi gizlendi';
+  static const nothingMasked = 'Mesajda gizlenecek kişisel bilgi bulunamadı.';
+  static const whatIsSentTitle = 'Neler gönderilir?';
+  static const sentInfo =
+      'Gönderilir: maskelenmiş mesaj, risk puanı ve tetiklenen kurallar.';
+  static const notSentInfo =
+      'Gönderilmez: mesajı gönderen numara ve gizlenen kişisel bilgiler.';
+  static const communityInfo =
+      'Aynı mesajı başka kullanıcılar da ihbar ederse dolandırıcılık topluluk tarafından doğrulanır.';
+  static const send = 'Gönder';
+  static const lowRiskNotReportable = 'Düşük riskli mesajlar ihbar edilemez.';
+  static const alreadyReported = 'Bu mesajı zaten ihbar ettin.';
+  static const reportRateLimited =
+      'Bugün çok fazla ihbar gönderdin. Yarın tekrar dene.';
+  static const notAllowed = 'Bu işlem için yetkin yok.';
+  static const reportSentNewlyVerified =
+      'İhbarın gönderildi. Bu kampanya artık doğrulanmış bir dolandırıcılık.';
+  static const reportSentVerified =
+      'İhbarın gönderildi. Bu mesaj zaten doğrulanmış bir dolandırıcılık.';
+  static const reportSentSafe =
+      'İhbarın gönderildi. Bu mesaj daha önce incelenip güvenli bulunmuştu.';
+  static const reportSentPending = 'İhbarın gönderildi. Teşekkürler!';
+  static const myReportsTitle = 'İhbarlarım';
+  static const myReportsSubtitle = 'Gönderdiğin ihbarlar ve durumları';
+  static const myReportsEmpty =
+      'Henüz ihbar göndermedin. Riskli bir mesajın sonuç ekranından ihbar edebilirsin.';
+  static const reporterCountSuffix = 'kişi ihbar etti';
+  static const sentMessageTitle = 'Gönderilen mesaj';
+  static const triggeredRulesTitle = 'Tetiklenen kurallar';
+  static const noRuleInfo = 'Kural bilgisi yok.';
+  static const reportDateLabel = 'İhbar tarihi';
+  static const campaignPending = 'Bekliyor';
+  static const campaignVerified = 'Doğrulandı';
+  static const campaignSafe = 'Güvenli';
+  static const campaignPendingExplanation =
+      'Bu kampanya henüz sonuçlanmadı. Yeterli sayıda farklı kullanıcı ihbar ettiğinde ya da bir analist incelediğinde sonuçlanacak.';
+  static const campaignAnalystVerifiedExplanation =
+      'Bu kampanya bir analist tarafından dolandırıcılık olarak doğrulandı.';
+  static const campaignCommunityVerifiedExplanation =
+      'Bu kampanya, farklı kullanıcıların ihbarlarıyla dolandırıcılık olarak doğrulandı.';
+  static const campaignSafeExplanation =
+      'Bu kampanya bir analist tarafından incelendi ve güvenli bulundu.';
+  static const maskIban = 'IBAN';
+  static const maskCard = 'Kart numarası';
+  static const maskNationalId = 'TC kimlik no';
+  static const maskPhone = 'Telefon';
+  static const maskName = 'İsim';
 }

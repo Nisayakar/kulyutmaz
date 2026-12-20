@@ -11,3 +11,8 @@ class AppException implements Exception {
 class EmailNotConfirmedException extends AppException {
   const EmailNotConfirmedException(super.message);
 }
+
+/// Kullanıcı aynı kampanyayı daha önce ihbar etmişse fırlatılır.
+class AlreadyReportedException extends AppException {
+  const AlreadyReportedException(super.message);
+}

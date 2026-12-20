@@ -4,11 +4,17 @@ class ExtractedLink {
     required this.host,
     required this.isHttp,
     required this.isIp,
+    required this.start,
+    required this.end,
   });
 
   final String host;
   final bool isHttp;
   final bool isIp;
+
+  /// Linkin metindeki başlangıç ve bitiş konumu.
+  final int start;
+  final int end;
 }
 
 /// Şemasız yazılmış alan adlarını tanımak için; puanlamada kullanılmaz.
@@ -84,7 +90,15 @@ List<ExtractedLink> extractLinks(
         continue;
       }
     }
-    links.add(ExtractedLink(host: host, isHttp: scheme == 'http', isIp: isIp));
+    links.add(
+      ExtractedLink(
+        host: host,
+        isHttp: scheme == 'http',
+        isIp: isIp,
+        start: match.start,
+        end: match.end,
+      ),
+    );
   }
   return links;
 }
