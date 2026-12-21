@@ -133,7 +133,7 @@ Sayılar yüklenirken veya hatada `subtitle` gösterilmez. Analist bir alt ekran
 - **Karar:** düğmeye basılınca karar penceresi (Bölüm 8) açılır:
   - Dolandırıcılık: başlık `Dolandırıcılık olarak işaretle`, metin `Kampanya doğrulanmış dolandırıcılık olur ve ihbar edenlere bildirim gider.`
   - Güvenli: başlık `Güvenli olarak işaretle`, metin `Kampanya güvenli olur, topluluk ihbarlarıyla tekrar doğrulanmaz ve ihbar edenlere bildirim gider.`
-  - Onaylanırsa `reviewCampaign(id, 'scam' | 'safe', note)`; işlem sürerken iki düğme de devre dışı. Başarıda `invalidateAnalystData`, SnackBar `Karar kaydedildi.`, ekran en üstteyse `context.pop()`. Hata: SnackBar `errorMessage(error)`.
+  - Onaylanırsa `reviewCampaign(id, 'scam' | 'safe', note)`; işlem sürerken iki düğme de devre dışı ve veri yeniden yüklenirken yükleniyor göstergesi gösterilmez (`skipLoadingOnReload` işlem süresince `true`; İtiraz incelemesi ekranında da aynı). Başarıda `invalidateAnalystData`, SnackBar `Karar kaydedildi.`, ekran en üstteyse `context.pop()`. Hata: SnackBar `errorMessage(error)`.
 
 ---
 
