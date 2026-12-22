@@ -19,6 +19,8 @@ import '../../screens/auth/splash_screen.dart';
 import '../../screens/auth/suspended_screen.dart';
 import '../../screens/auth/verify_email_screen.dart';
 import '../../screens/detection/how_it_works_screen.dart';
+import '../../screens/feed/feed_detail_screen.dart';
+import '../../screens/feed/feed_screen.dart';
 import '../../screens/home/admin_home_screen.dart';
 import '../../screens/home/analyst_home_screen.dart';
 import '../../screens/home/family_home_screen.dart';
@@ -106,6 +108,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/home/feed',
+        builder: (context, state) => const FeedScreen(basePath: '/home'),
+      ),
+      GoRoute(
+        path: '/home/feed/:id',
+        builder: (context, state) =>
+            FeedDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/analyst',
         builder: (context, state) => const AnalystHomeScreen(),
       ),
@@ -138,6 +149,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/family',
         builder: (context, state) => const FamilyHomeScreen(),
+      ),
+      GoRoute(
+        path: '/family/feed',
+        builder: (context, state) => const FeedScreen(basePath: '/family'),
+      ),
+      GoRoute(
+        path: '/family/feed/:id',
+        builder: (context, state) =>
+            FeedDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/how-it-works',

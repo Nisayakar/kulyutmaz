@@ -9,12 +9,15 @@ import '../../core/utils/error_message.dart';
 import '../../models/analysis_record.dart';
 import '../../models/risk_level.dart';
 import '../../providers/analysis_provider.dart';
+import '../../providers/feed_provider.dart';
+import '../../services/feed_params.dart';
 import '../../services/report_draft.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/risk_level_chip.dart';
 import '../../widgets/rule_hit_tile.dart';
+import '../feed/feed_messages.dart';
 
 class AnalysisResultScreen extends ConsumerWidget {
   const AnalysisResultScreen({super.key, required this.id});
@@ -40,7 +43,7 @@ class AnalysisResultScreen extends ConsumerWidget {
                       message: AppStrings.resultNotFound,
                       icon: Icons.search_off,
                     )
-                  : _content(context, record),
+                  : _content(context, ref, record),
             ),
       ),
     );
@@ -122,7 +125,38 @@ class AnalysisResultScreen extends ConsumerWidget {
     ];
   }
 
-  Widget _content(BuildContext context, AnalysisRecord record) {
+  List<Widget> _matchSection(
+    BuildContext context,
+    WidgetRef ref,
+    AnalysisRecord record,
+  ) {
+    final match = ref
+        .watch(verifiedMatchProvider(recordFingerprint(record)))
+        .value;
+    if (match == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      Card(
+        child: ListTile(
+          leading: Icon(
+            Icons.gpp_bad_outlined,
+            color: riskLevelColor(context, RiskLevel.high),
+          ),
+          title: Text(
+            AppStrings.feedMatchTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          subtitle: Text(verifiedMatchSubtitle(match)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/home/feed/${match.id}'),
+        ),
+      ),
+    ];
+  }
+
+  Widget _content(BuildContext context, WidgetRef ref, AnalysisRecord record) {
     final textTheme = Theme.of(context).textTheme;
     final result = record.result;
     final verdict = switch (result.level) {
@@ -165,6 +199,7 @@ class AnalysisResultScreen extends ConsumerWidget {
             ),
           ),
         ),
+        ..._matchSection(context, ref, record),
         ..._reportSection(context, record),
         ..._appealSection(context, record),
         const SizedBox(height: 24),

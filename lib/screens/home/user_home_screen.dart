@@ -11,6 +11,7 @@ import '../../widgets/icon_badge.dart';
 import '../../widgets/role_home_scaffold.dart';
 import '../../widgets/sms_protection_card.dart';
 import '../analysis/analysis_actions.dart';
+import '../feed/feed_home_card.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
   const UserHomeScreen({super.key});
@@ -107,6 +108,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             onTap: () => context.push('/home/reports'),
           ),
         ),
+        const FeedHomeCard(basePath: '/home'),
       ],
     );
   }
