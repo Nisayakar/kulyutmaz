@@ -90,7 +90,7 @@ Akış ekranında `onTap` → `context.push('$basePath/feed/${campaign.id}')`.
 `RefreshIndicator` (`onRefresh` → `ref.refresh(feedDetailProvider(id).future)`) içinde `ListView` (16 piksel kenar boşluğu):
 
 1. **Özet kartı** (`Card`, 16 piksel iç boşluk, `Column` sola hizalı):
-   - `Row`: `StatusChip(label: 'Doğrulanmış dolandırıcılık', tone: RiskLevel.high)`, `Spacer`, `ScoreBadge(score, level)`.
+   - `Row`: `Expanded` içinde `Align(alignment: Alignment.centerLeft, child: StatusChip(label: 'Doğrulanmış dolandırıcılık', tone: RiskLevel.high))`, 12 piksel, `ScoreBadge(score, level)`. `Spacer` ve `Flexible` kullanılmaz: etiket tüm boş genişliği alır ve 360 dp ekranda da tek satırda kalır.
    - 12 piksel boşluk, `brandName ?? 'Bilinmeyen kurum'` (`titleLarge`); `categoryName` doluysa altında `bodyMedium`.
    - 12 piksel boşluk, `feedVerificationText(verifiedBy, uniqueReporterCount)` (`bodyMedium`).
    - 8 piksel boşluk, alt alta `bodySmall` satırlar: `'${uniqueReporterCount} kişi ihbar etti (${reportCount} ihbar)'`, `'İlk görülme: ${formatDateTime(firstSeenAt)}'`, `'Son görülme: ${formatDateTime(lastSeenAt)}'`, `verifiedAt` doluysa `'Doğrulanma: ${formatDateTime(verifiedAt)}'`.
