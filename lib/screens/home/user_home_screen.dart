@@ -102,7 +102,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
           child: ListTile(
             leading: const IconBadge(icon: Icons.flag_outlined),
             title: const Text(AppStrings.myReportsTitle),
-            subtitle: const Text(AppStrings.myReportsSubtitle),
+            subtitle: const Text(AppStrings.myReportsSubtitleWithAppeals),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/home/reports'),
           ),

@@ -6,6 +6,12 @@ import '../../providers/auth_provider.dart';
 import '../../screens/analysis/analysis_history_screen.dart';
 import '../../screens/analysis/analysis_result_screen.dart';
 import '../../screens/analysis/analyze_screen.dart';
+import '../../screens/analyst/appeal_queue_screen.dart';
+import '../../screens/analyst/appeal_review_screen.dart';
+import '../../screens/analyst/campaign_queue_screen.dart';
+import '../../screens/analyst/campaign_review_screen.dart';
+import '../../screens/analyst/my_suggestions_screen.dart';
+import '../../screens/appeal/appeal_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
@@ -89,12 +95,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ReportPreviewScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/home/appeal/:id',
+        builder: (context, state) =>
+            AppealScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/home/reports',
-        builder: (context, state) => const MyReportsScreen(),
+        builder: (context, state) => MyReportsScreen(
+          initialTab: state.uri.queryParameters['tab'] == 'appeals' ? 1 : 0,
+        ),
       ),
       GoRoute(
         path: '/analyst',
         builder: (context, state) => const AnalystHomeScreen(),
+      ),
+      GoRoute(
+        path: '/analyst/queue',
+        builder: (context, state) => const CampaignQueueScreen(),
+      ),
+      GoRoute(
+        path: '/analyst/campaign/:id',
+        builder: (context, state) =>
+            CampaignReviewScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/analyst/appeals',
+        builder: (context, state) => const AppealQueueScreen(),
+      ),
+      GoRoute(
+        path: '/analyst/appeal/:id',
+        builder: (context, state) =>
+            AppealReviewScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/analyst/suggestions',
+        builder: (context, state) => const MySuggestionsScreen(),
       ),
       GoRoute(
         path: '/admin',
