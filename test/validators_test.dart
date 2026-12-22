@@ -89,4 +89,42 @@ void main() {
       expect(Validators.resetCode('123456'), isNull);
     });
   });
+
+  group('appealReason', () {
+    test('boş, kısa ve uzun reddedilir', () {
+      expect(Validators.appealReason(null), 'İtiraz nedeni boş olamaz.');
+      expect(Validators.appealReason('   '), 'İtiraz nedeni boş olamaz.');
+      expect(
+        Validators.appealReason('abcd'),
+        'İtiraz nedeni en az 5 karakter olmalı.',
+      );
+      expect(
+        Validators.appealReason('a' * 501),
+        'İtiraz nedeni en fazla 500 karakter olabilir.',
+      );
+    });
+    test('geçerli neden kabul edilir', () {
+      expect(Validators.appealReason('  abcde  '), isNull);
+      expect(Validators.appealReason('a' * 500), isNull);
+    });
+  });
+
+  group('domain', () {
+    test('boş reddedilir', () {
+      expect(Validators.domain(' '), 'Alan adı boş olamaz.');
+    });
+    test('geçersiz alan adları reddedilir', () {
+      for (final value in ['ornek', '-ornek.com', 'ornek..com', 'ornek.c']) {
+        expect(
+          Validators.domain(value),
+          'Geçerli bir alan adı gir (ör. ornek.com.tr).',
+          reason: value,
+        );
+      }
+    });
+    test('geçerli alan adları kabul edilir', () {
+      expect(Validators.domain('obs.inonu.edu.tr'), isNull);
+      expect(Validators.domain('OBS.Inonu.EDU.tr'), isNull);
+    });
+  });
 }

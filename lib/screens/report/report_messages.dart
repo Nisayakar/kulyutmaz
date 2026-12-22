@@ -1,4 +1,5 @@
 import '../../core/constants/app_strings.dart';
+import '../../models/appeal_status.dart';
 import '../../models/campaign_status.dart';
 import '../../models/report_outcome.dart';
 
@@ -20,3 +21,9 @@ String campaignStatusExplanation(CampaignStatus status, String? verifiedBy) =>
             : AppStrings.campaignCommunityVerifiedExplanation,
       CampaignStatus.safe => AppStrings.campaignSafeExplanation,
     };
+
+String appealStatusExplanation(AppealStatus status) => switch (status) {
+  AppealStatus.open => AppStrings.appealOpenExplanation,
+  AppealStatus.accepted => AppStrings.appealAcceptedExplanation,
+  AppealStatus.rejected => AppStrings.appealRejectedExplanation,
+};

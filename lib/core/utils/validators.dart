@@ -8,6 +8,9 @@ class Validators {
   static final _letterPattern = RegExp(r'\p{L}', unicode: true);
   static final _digitPattern = RegExp(r'[0-9]');
   static final _codePattern = RegExp(r'^[0-9]{6}$');
+  static final _domainPattern = RegExp(
+    r'^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$',
+  );
 
   static String? fullName(String? value) {
     final text = value?.trim() ?? '';
@@ -63,6 +66,23 @@ class Validators {
   static String? resetCode(String? value) {
     if (!_codePattern.hasMatch(value?.trim() ?? '')) {
       return 'Kod 6 haneli olmalı.';
+    }
+    return null;
+  }
+
+  static String? appealReason(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return AppStrings.appealReasonEmpty;
+    if (text.length < 5) return AppStrings.appealReasonTooShort;
+    if (text.length > 500) return AppStrings.appealReasonTooLong;
+    return null;
+  }
+
+  static String? domain(String? value) {
+    final text = value?.trim().toLowerCase() ?? '';
+    if (text.isEmpty) return AppStrings.domainEmpty;
+    if (text.length > 253 || !_domainPattern.hasMatch(text)) {
+      return AppStrings.domainInvalid;
     }
     return null;
   }

@@ -16,3 +16,8 @@ class EmailNotConfirmedException extends AppException {
 class AlreadyReportedException extends AppException {
   const AlreadyReportedException(super.message);
 }
+
+/// Kullanıcı aynı mesaja zaten açık bir itiraz göndermişse fırlatılır.
+class AlreadyAppealedException extends AppException {
+  const AlreadyAppealedException(super.message);
+}

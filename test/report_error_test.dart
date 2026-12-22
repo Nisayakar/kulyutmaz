@@ -21,7 +21,7 @@ void main() {
   test('sunucu hata kodları', () {
     expect(
       _message('rate_limited'),
-      'Bugün çok fazla ihbar gönderdin. Yarın tekrar dene.',
+      'Bugün çok fazla istek gönderdin. Yarın tekrar dene.',
     );
     expect(_message('not_allowed'), 'Bu işlem için yetkin yok.');
     expect(_message('invalid_fingerprint'), AppStrings.genericError);

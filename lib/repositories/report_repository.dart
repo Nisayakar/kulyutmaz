@@ -2,23 +2,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/errors/app_exception.dart';
-import '../core/utils/database_error_mapper.dart';
+import '../core/utils/rpc_error_mapper.dart';
 import '../models/my_report.dart';
 import '../models/report_outcome.dart';
 
-AppException mapReportError(Object error) {
-  if (error is PostgrestException) {
-    switch (error.message) {
-      case 'already_reported':
-        return const AlreadyReportedException(AppStrings.alreadyReported);
-      case 'rate_limited':
-        return const AppException(AppStrings.reportRateLimited);
-      case 'not_allowed':
-        return const AppException(AppStrings.notAllowed);
-    }
-  }
-  return mapDatabaseError(error);
-}
+AppException mapReportError(Object error) => mapRpcError(error);
 
 class ReportRepository {
   const ReportRepository(this._client);

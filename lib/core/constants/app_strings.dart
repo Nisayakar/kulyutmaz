@@ -112,8 +112,8 @@ class AppStrings {
   static const send = 'Gönder';
   static const lowRiskNotReportable = 'Düşük riskli mesajlar ihbar edilemez.';
   static const alreadyReported = 'Bu mesajı zaten ihbar ettin.';
-  static const reportRateLimited =
-      'Bugün çok fazla ihbar gönderdin. Yarın tekrar dene.';
+  static const rateLimited =
+      'Bugün çok fazla istek gönderdin. Yarın tekrar dene.';
   static const notAllowed = 'Bu işlem için yetkin yok.';
   static const reportSentNewlyVerified =
       'İhbarın gönderildi. Bu kampanya artık doğrulanmış bir dolandırıcılık.';
@@ -123,7 +123,6 @@ class AppStrings {
       'İhbarın gönderildi. Bu mesaj daha önce incelenip güvenli bulunmuştu.';
   static const reportSentPending = 'İhbarın gönderildi. Teşekkürler!';
   static const myReportsTitle = 'İhbarlarım';
-  static const myReportsSubtitle = 'Gönderdiğin ihbarlar ve durumları';
   static const myReportsEmpty =
       'Henüz ihbar göndermedin. Riskli bir mesajın sonuç ekranından ihbar edebilirsin.';
   static const reporterCountSuffix = 'kişi ihbar etti';
@@ -147,4 +146,126 @@ class AppStrings {
   static const maskNationalId = 'TC kimlik no';
   static const maskPhone = 'Telefon';
   static const maskName = 'İsim';
+
+  static const alreadyAppealed = 'Bu mesaja zaten itiraz ettin.';
+  static const alreadyResolved =
+      'Bu itiraz başka bir analist tarafından sonuçlandırılmış.';
+  static const notFound = 'Kayıt bulunamadı.';
+
+  static const appealButton = 'Yanlış alarm mı? İtiraz et';
+  static const appealedTitle = 'İtiraz edildi';
+  static const appealTitle = 'İtiraz et';
+  static const appealIntro =
+      'Bu mesajın dolandırıcılık olmadığını düşünüyorsan bir analist inceleyecek. '
+      'Mesaj, kişisel bilgilerin gizlenerek gönderilir.';
+  static const appealMessageTitle = 'Gönderilecek mesaj';
+  static const appealReasonLabel = 'İtiraz nedeni';
+  static const appealReasonHint =
+      'Örn. Bu mesaj gerçekten okulumdan geldi, linki tanıyorum.';
+  static const appealReasonHelper =
+      'Kişisel bilgi (telefon, IBAN, TC kimlik) yazma.';
+  static const appealSubmit = 'İtirazı gönder';
+  static const appealSent = 'İtirazın gönderildi. Bir analist inceleyecek.';
+  static const appealOnReportedMessage =
+      'İhbar ettiğin bir mesaja itiraz edemezsin.';
+  static const appealLowRisk =
+      'Düşük riskli mesajlar zaten güvenli kabul edilir.';
+  static const appealReasonEmpty = 'İtiraz nedeni boş olamaz.';
+  static const appealReasonTooShort = 'İtiraz nedeni en az 5 karakter olmalı.';
+  static const appealReasonTooLong =
+      'İtiraz nedeni en fazla 500 karakter olabilir.';
+  static const domainEmpty = 'Alan adı boş olamaz.';
+  static const domainInvalid = 'Geçerli bir alan adı gir (ör. ornek.com.tr).';
+
+  static const myReportsTab = 'İhbarlar';
+  static const myAppealsTab = 'İtirazlar';
+  static const myAppealsEmpty = 'Henüz itiraz göndermedin.';
+  static const myReportsSubtitleWithAppeals =
+      'İhbarların, itirazların ve durumları';
+  static const appealStatusOpen = 'İnceleniyor';
+  static const appealStatusAccepted = 'Kabul edildi';
+  static const appealStatusRejected = 'Reddedildi';
+  static const appealOpenExplanation =
+      'İtirazın bir analist tarafından inceleniyor.';
+  static const appealAcceptedExplanation =
+      'İtirazın kabul edildi: mesaj güvenli bulundu.';
+  static const appealRejectedExplanation =
+      'İtirazın reddedildi: mesaj dolandırıcılık işaretleri taşıyor. '
+      'Linke tıklama ve bilgi verme.';
+  static const appealReasonTitle = 'İtiraz nedeni';
+  static const analystNoteTitle = 'Analist notu';
+  static const appealDateLabel = 'İtiraz tarihi';
+  static const appealResolvedLabel = 'Sonuçlanma';
+
+  static const suggestionPending = 'Bekliyor';
+  static const suggestionApproved = 'Onaylandı';
+  static const suggestionRejected = 'Reddedildi';
+
+  static const analystPanelTitle = 'Analist Paneli';
+  static const queueTitle = 'İnceleme kuyruğu';
+  static const reportWord = 'ihbar';
+  static const queueEmpty = 'Bekleyen kampanya yok.';
+  static const queueNoSample = 'Örnek metin yok';
+  static const queueNoLink = 'Link yok';
+  static const queueCountSuffix = 'kampanya bekliyor';
+  static const queueCountNone = 'Bekleyen kampanya yok';
+  static const reporterCountShort = 'kişi ihbar etti';
+  static const appealQueueTitle = 'İtirazlar';
+  static const appealQueueEmpty = 'Açık itiraz yok.';
+  static const appealQueueCountSuffix = 'açık itiraz';
+  static const appealQueueCountNone = 'Açık itiraz yok';
+  static const appealReasonPrefix = 'Neden';
+  static const suggestionsTitle = 'Alan adı önerilerim';
+  static const suggestionsSubtitle = 'Önerdiğin güvenilir alan adları';
+  static const suggestionsEmpty =
+      'Henüz alan adı önermedin. Bir itirazı kabul ederken önerebilirsin.';
+  static const noBrand = 'Marka yok';
+
+  static const campaignReviewTitle = 'Kampanya incelemesi';
+  static const campaignNotFound = 'Kampanya bulunamadı.';
+  static const averageRisk = 'Ortalama risk';
+  static const domainLabel = 'Alan adı';
+  static const brandLabel = 'Marka';
+  static const categoryLabel = 'Kategori';
+  static const firstSeenLabel = 'İlk görülme';
+  static const lastSeenLabel = 'Son görülme';
+  static const decisionLabel = 'Karar';
+  static const decisionCommunity = 'Topluluk';
+  static const decisionAnalyst = 'Analist';
+  static const sampleReportsTitle = 'Örnek ihbarlar';
+  static const pastDecisionsTitle = 'Geçmiş kararlar';
+  static const decisionScam = 'Dolandırıcılık';
+  static const decisionSafe = 'Güvenli';
+  static const scamDialogTitle = 'Dolandırıcılık olarak işaretle';
+  static const scamDialogMessage =
+      'Kampanya doğrulanmış dolandırıcılık olur ve ihbar edenlere bildirim gider.';
+  static const safeDialogTitle = 'Güvenli olarak işaretle';
+  static const safeDialogMessage =
+      'Kampanya güvenli olur, topluluk ihbarlarıyla tekrar doğrulanmaz ve '
+      'ihbar edenlere bildirim gider.';
+  static const confirm = 'Onayla';
+  static const decisionSaved = 'Karar kaydedildi.';
+
+  static const appealReviewTitle = 'İtiraz incelemesi';
+  static const appealNotFound = 'İtiraz bulunamadı.';
+  static const messageTitle = 'Mesaj';
+  static const linkedCampaignTitle = 'Bağlı kampanya';
+  static const noDomain = 'Alan adı yok';
+  static const noLinkedCampaign = 'Bu mesaj daha önce ihbar edilmemiş.';
+  static const accept = 'Kabul et';
+  static const reject = 'Reddet';
+  static const acceptDialogTitle = 'İtirazı kabul et';
+  static const acceptDialogMessage =
+      'Mesaj güvenli kabul edilir. Bağlı bir kampanya varsa o da güvenli '
+      'olarak işaretlenir.';
+  static const rejectDialogTitle = 'İtirazı reddet';
+  static const rejectDialogMessage =
+      'Mesajın dolandırıcılık işaretleri taşıdığı onaylanır. Kampanyanın '
+      'durumu değişmez.';
+  static const appealResolved = 'İtiraz sonuçlandırıldı.';
+  static const appealResolvedWithSuggestion =
+      'İtiraz sonuçlandırıldı. Alan adı önerin admin onayına gönderildi.';
+
+  static const noteLabel = 'Not (isteğe bağlı)';
+  static const suggestDomainLabel = 'Alan adını güvenilir olarak öner';
 }
