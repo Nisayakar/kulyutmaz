@@ -268,4 +268,58 @@ class AppStrings {
 
   static const noteLabel = 'Not (isteğe bağlı)';
   static const suggestDomainLabel = 'Alan adını güvenilir olarak öner';
+
+  static const feedTitle = 'Doğrulanmış dolandırıcılıklar';
+  static const feedHomeSubtitleDefault =
+      'Topluluğun doğruladığı mesajları incele';
+  static const feedRecentSubtitlePrefix = 'Son 7 günde';
+  static const feedRecentSubtitleSuffix = 'yeni kampanya';
+  static const feedSortTooltip = 'Sırala';
+  static const feedSearchHint = 'Kurum, alan adı veya kelime ara';
+  static const feedClearTooltip = 'Temizle';
+  static const feedAllCategories = 'Tümü';
+  static const feedAllTime = 'Tüm zamanlar';
+  static const feedLast7Days = 'Son 7 gün';
+  static const feedLast30Days = 'Son 30 gün';
+  static const feedEmptyFiltered =
+      'Aramana uygun doğrulanmış dolandırıcılık bulunamadı.';
+  static const feedEmpty = 'Henüz doğrulanmış dolandırıcılık yok.';
+  static const feedUnknownBrand = 'Bilinmeyen kurum';
+  static const feedNoSample = 'Örnek mesaj yok.';
+  static const feedNoLink = 'Link yok';
+  static const feedReportersSuffix = 'kişi ihbar etti';
+  static const feedLastSeenPrefix = 'Son görülme';
+  static const feedByAnalyst = 'Analist';
+  static const feedByCommunity = 'Topluluk';
+  static const feedVerifiedByAnalystText =
+      'Bir analist tarafından dolandırıcılık olarak doğrulandı.';
+  static const feedVerifiedByCommunitySuffix =
+      'farklı kullanıcının ihbarıyla doğrulandı.';
+  static const feedMatchAnalystSubtitle =
+      'Bir analist doğruladı · Ayrıntıları gör';
+  static const feedMatchCommunitySuffix = 'kişi ihbar etti · Ayrıntıları gör';
+
+  static const feedDetailTitle = 'Kampanya ayrıntısı';
+  static const feedDetailGone = 'Bu kampanya artık doğrulanmış listede değil.';
+  static const feedVerifiedChip = 'Doğrulanmış dolandırıcılık';
+  static const feedReportCountOpen = 'ihbar';
+  static const feedFirstSeen = 'İlk görülme';
+  static const feedLastSeen = 'Son görülme';
+  static const feedVerifiedAt = 'Doğrulanma';
+  static const feedSampleTitle = 'Örnek mesaj';
+  static const feedMaskedNote = 'Kişisel bilgiler gizlenmiştir.';
+  static const feedFakeDomainTitle = 'Sahte alan adı';
+  static const feedFakeDomainSubtitle = 'Bu adrese girme ve bilgi verme.';
+  static const feedOfficialDomainsTitle = 'Kurumun resmi adresi';
+  static const feedWhyTitle = 'Neden dolandırıcılık?';
+  static const feedAdviceTitle = 'Ne yapmalısın?';
+  static const feedAdvice = [
+    'Linke tıklama, mesajdaki numarayı arama.',
+    'Kart bilgisi, şifre veya doğrulama kodu paylaşma.',
+    'Borç, ceza veya kargo iddiasını kurumun resmi uygulamasından ya da '
+        'sitesinden kontrol et.',
+    'Bu mesajı aldıysan sil; yakınların da almış olabilir, onları uyar.',
+  ];
+
+  static const feedMatchTitle = 'Bu mesaj doğrulanmış bir dolandırıcılık';
 }
