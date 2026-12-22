@@ -23,6 +23,18 @@ List<AnalysisRecord> markRecordReported(
         : record,
 ];
 
+/// Henüz itiraz edilmemiş eşleşen kaydı itiraz edildi olarak işaretler.
+List<AnalysisRecord> markRecordAppealed(
+  List<AnalysisRecord> current,
+  String id,
+  DateTime at,
+) => [
+  for (final record in current)
+    record.id == id && record.appealedAt == null
+        ? record.withAppealedAt(at)
+        : record,
+];
+
 /// Analiz geçmişini yalnızca cihazda saklar.
 class AnalysisHistoryStore {
   static const _key = 'analysis_history';
@@ -51,6 +63,9 @@ class AnalysisHistoryStore {
 
   Future<void> markReported(String id, DateTime at) async =>
       _save(markRecordReported(await loadAll(), id, at));
+
+  Future<void> markAppealed(String id, DateTime at) async =>
+      _save(markRecordAppealed(await loadAll(), id, at));
 
   Future<void> _save(List<AnalysisRecord> records) async {
     final preferences = await SharedPreferences.getInstance();

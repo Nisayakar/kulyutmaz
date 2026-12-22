@@ -66,6 +66,28 @@ void main() {
     expect((await store.findById('1'))?.reportedAt, at);
   });
 
+  test('markRecordAppealed yalnızca eşleşen kaydı işaretler', () {
+    final at = DateTime(2026, 12, 20);
+    final reported = record(2).withReportedAt(DateTime(2026, 12, 19));
+    final marked = markRecordAppealed([record(1), reported], '2', at);
+    expect(marked.first.appealedAt, isNull);
+    expect(marked.last.appealedAt, at);
+    expect(marked.last.reportedAt, DateTime(2026, 12, 19));
+
+    final unknown = markRecordAppealed([record(1)], '9', at);
+    expect(unknown.single.appealedAt, isNull);
+
+    final again = markRecordAppealed(marked, '2', DateTime(2027));
+    expect(again.last.appealedAt, at);
+  });
+
+  test('markAppealed kalıcı olarak işaretler', () async {
+    await store.add(record(1));
+    final at = DateTime(2026, 12, 20, 9);
+    await store.markAppealed('1', at);
+    expect((await store.findById('1'))?.appealedAt, at);
+  });
+
   test('bozuk JSON silinir', () async {
     SharedPreferences.setMockInitialValues({'analysis_history': '{bozuk'});
     expect(await store.loadAll(), isEmpty);

@@ -49,5 +49,12 @@ ReportDraft buildReportDraft(AnalysisRecord record) {
   );
 }
 
-bool canReport(AnalysisRecord record) =>
-    record.reportedAt == null && record.result.level != RiskLevel.low;
+/// Bir mesaj ya ihbar edilir ya da itiraz edilir.
+bool _isActionable(AnalysisRecord record) =>
+    record.reportedAt == null &&
+    record.appealedAt == null &&
+    record.result.level != RiskLevel.low;
+
+bool canReport(AnalysisRecord record) => _isActionable(record);
+
+bool canAppeal(AnalysisRecord record) => _isActionable(record);

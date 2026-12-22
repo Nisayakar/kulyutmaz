@@ -89,6 +89,39 @@ class AnalysisResultScreen extends ConsumerWidget {
     ];
   }
 
+  List<Widget> _appealSection(BuildContext context, AnalysisRecord record) {
+    final appealedAt = record.appealedAt;
+
+    if (canAppeal(record)) {
+      return [
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            icon: const Icon(Icons.feedback_outlined),
+            label: const Text(AppStrings.appealButton),
+            onPressed: () => context.push('/home/appeal/${record.id}'),
+          ),
+        ),
+      ];
+    }
+    if (appealedAt == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      Card(
+        child: ListTile(
+          leading: Icon(
+            Icons.feedback_outlined,
+            color: riskLevelColor(context, RiskLevel.medium),
+          ),
+          title: const Text(AppStrings.appealedTitle),
+          subtitle: Text(formatDateTime(appealedAt)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/home/reports?tab=appeals'),
+        ),
+      ),
+    ];
+  }
+
   Widget _content(BuildContext context, AnalysisRecord record) {
     final textTheme = Theme.of(context).textTheme;
     final result = record.result;
@@ -133,6 +166,7 @@ class AnalysisResultScreen extends ConsumerWidget {
           ),
         ),
         ..._reportSection(context, record),
+        ..._appealSection(context, record),
         const SizedBox(height: 24),
         Text(AppStrings.whyTitle, style: textTheme.titleMedium),
         const SizedBox(height: 8),

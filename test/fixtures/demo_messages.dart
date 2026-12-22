@@ -11,3 +11,7 @@ const demoAMasked =
 
 const demoSkeleton =
     'sayin [isim] ptt kargonuz teslim edilemedi <sayi> saat icinde adresinizi guncelleyin <link> bilgi [telefon]';
+
+/// Modül 05: gerçek bir kurumdan gelen ama orta risk bulunan ("yanlış alarm") mesaj.
+const demoAppeal =
+    'İnönü Üniversitesi: Harç ücreti için son gün yarın. Ödenmeyen kayıtlar iptal edilecektir. Ödeme: http://obs.inonu.edu.tr/harc';

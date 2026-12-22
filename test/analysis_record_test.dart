@@ -53,6 +53,36 @@ void main() {
     expect(restored.reportedAt, at);
   });
 
+  test('appealedAt JSON gidiş dönüşü ve diğer işaretle birlikte korunur', () {
+    final record = AnalysisRecord(
+      id: '1',
+      analyzedAt: DateTime(2026, 12, 19),
+      source: AnalysisSource.manual,
+      text: 'mesaj',
+      result: const DetectionEngine().analyze('mesaj', buildTestRuleSet()),
+    );
+    expect(record.toJson().containsKey('appealed_at'), isFalse);
+    expect(AnalysisRecord.fromJson(record.toJson()).appealedAt, isNull);
+
+    final appealAt = DateTime(2026, 12, 20, 11, 45);
+    final reportAt = DateTime(2026, 12, 21, 8);
+    final restored = AnalysisRecord.fromJson(
+      jsonDecode(jsonEncode(record.withAppealedAt(appealAt).toJson()))
+          as Map<String, dynamic>,
+    );
+    expect(restored.appealedAt, appealAt);
+    expect(restored.reportedAt, isNull);
+
+    expect(
+      record.withAppealedAt(appealAt).withReportedAt(reportAt).appealedAt,
+      appealAt,
+    );
+    expect(
+      record.withReportedAt(reportAt).withAppealedAt(appealAt).reportedAt,
+      reportAt,
+    );
+  });
+
   test('AnalysisSource.fromCode', () {
     expect(AnalysisSource.fromCode('manual'), AnalysisSource.manual);
     expect(AnalysisSource.fromCode('share'), AnalysisSource.share);

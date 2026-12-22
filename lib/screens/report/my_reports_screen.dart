@@ -11,34 +11,56 @@ import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/score_badge.dart';
+import 'my_appeals_tab.dart';
 import 'report_detail_sheet.dart';
 
 class MyReportsScreen extends ConsumerWidget {
-  const MyReportsScreen({super.key});
+  const MyReportsScreen({super.key, this.initialTab = 0});
+
+  /// 0: ihbarlar, 1: itirazlar.
+  final int initialTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reports = ref.watch(myReportsProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.myReportsTitle)),
-      body: SafeArea(
-        child: reports.when(
-          // "Tekrar dene" sonrası yükleniyor göstergesi görünür.
-          skipLoadingOnRefresh: !reports.hasError,
-          loading: () => const LoadingView(),
-          error: (error, _) => ErrorView(
-            message: errorMessage(error),
-            onRetry: () => ref.invalidate(myReportsProvider),
+    return DefaultTabController(
+      length: 2,
+      initialIndex: initialTab,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(AppStrings.myReportsTitle),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: AppStrings.myReportsTab),
+              Tab(text: AppStrings.myAppealsTab),
+            ],
           ),
-          data: (items) => items.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.myReportsEmpty,
-                  icon: Icons.flag_outlined,
-                )
-              : _list(ref, items),
+        ),
+        body: SafeArea(
+          child: TabBarView(
+            children: [_reportsTab(ref, reports), const MyAppealsTab()],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _reportsTab(WidgetRef ref, AsyncValue<List<MyReport>> reports) {
+    return reports.when(
+      // "Tekrar dene" sonrası yükleniyor göstergesi görünür.
+      skipLoadingOnRefresh: !reports.hasError,
+      loading: () => const LoadingView(),
+      error: (error, _) => ErrorView(
+        message: errorMessage(error),
+        onRetry: () => ref.invalidate(myReportsProvider),
+      ),
+      data: (items) => items.isEmpty
+          ? const EmptyView(
+              message: AppStrings.myReportsEmpty,
+              icon: Icons.flag_outlined,
+            )
+          : _list(ref, items),
     );
   }
 
