@@ -3,6 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../screens/admin/admin_audit_screen.dart';
+import '../../screens/admin/admin_brand_edit_screen.dart';
+import '../../screens/admin/admin_brands_screen.dart';
+import '../../screens/admin/admin_categories_screen.dart';
+import '../../screens/admin/admin_rule_edit_screen.dart';
+import '../../screens/admin/admin_rules_screen.dart';
+import '../../screens/admin/admin_suggestions_screen.dart';
+import '../../screens/admin/admin_user_detail_screen.dart';
+import '../../screens/admin/admin_users_screen.dart';
 import '../../screens/analysis/analysis_history_screen.dart';
 import '../../screens/analysis/analysis_result_screen.dart';
 import '../../screens/analysis/analyze_screen.dart';
@@ -145,6 +154,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin',
         builder: (context, state) => const AdminHomeScreen(),
+      ),
+      GoRoute(
+        path: '/admin/users',
+        builder: (context, state) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: '/admin/user/:id',
+        builder: (context, state) =>
+            AdminUserDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/admin/suggestions',
+        builder: (context, state) => const AdminSuggestionsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/rules',
+        builder: (context, state) => const AdminRulesScreen(),
+      ),
+      GoRoute(
+        path: '/admin/rule/:id',
+        builder: (context, state) =>
+            AdminRuleEditScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/admin/brands',
+        builder: (context, state) => const AdminBrandsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/brand/:id',
+        builder: (context, state) =>
+            AdminBrandEditScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/admin/categories',
+        builder: (context, state) => const AdminCategoriesScreen(),
+      ),
+      GoRoute(
+        path: '/admin/audit',
+        builder: (context, state) => const AdminAuditScreen(),
       ),
       GoRoute(
         path: '/family',
