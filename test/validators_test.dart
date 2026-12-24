@@ -127,4 +127,51 @@ void main() {
       expect(Validators.domain('OBS.Inonu.EDU.tr'), isNull);
     });
   });
+
+  group('admin doğrulayıcıları', () {
+    test('brandName 2-60', () {
+      const error = 'Marka adı 2–60 karakter olmalı.';
+      expect(Validators.brandName(' a '), error);
+      expect(Validators.brandName('a' * 61), error);
+      expect(Validators.brandName('ab'), isNull);
+      expect(Validators.brandName('a' * 60), isNull);
+    });
+    test('categoryName 2-40', () {
+      const error = 'Kategori adı 2–40 karakter olmalı.';
+      expect(Validators.categoryName(null), error);
+      expect(Validators.categoryName('a' * 41), error);
+      expect(Validators.categoryName('ab'), isNull);
+      expect(Validators.categoryName('a' * 40), isNull);
+    });
+    test('categoryDescription en fazla 200', () {
+      expect(Validators.categoryDescription(''), isNull);
+      expect(Validators.categoryDescription('a' * 200), isNull);
+      expect(
+        Validators.categoryDescription('a' * 201),
+        'Açıklama en fazla 200 karakter olabilir.',
+      );
+    });
+    test('ruleName 2-60', () {
+      const error = 'Kural adı 2–60 karakter olmalı.';
+      expect(Validators.ruleName('a'), error);
+      expect(Validators.ruleName('a' * 61), error);
+      expect(Validators.ruleName('ab'), isNull);
+      expect(Validators.ruleName('a' * 60), isNull);
+    });
+    test('ruleDescription 10-300', () {
+      const error = 'Açıklama 10–300 karakter olmalı.';
+      expect(Validators.ruleDescription('a' * 9), error);
+      expect(Validators.ruleDescription('a' * 301), error);
+      expect(Validators.ruleDescription('a' * 10), isNull);
+      expect(Validators.ruleDescription('a' * 300), isNull);
+    });
+    test('ruleWeight -100 ile 100 arası', () {
+      const error = 'Puan −100 ile 100 arasında bir tam sayı olmalı.';
+      expect(Validators.ruleWeight('-100'), isNull);
+      expect(Validators.ruleWeight('100'), isNull);
+      for (final value in ['101', '-101', 'abc', '', '1.5']) {
+        expect(Validators.ruleWeight(value), error, reason: value);
+      }
+    });
+  });
 }

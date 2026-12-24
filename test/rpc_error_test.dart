@@ -69,4 +69,33 @@ void main() {
       expect(mapReportError(error).runtimeType, mapRpcError(error).runtimeType);
     }
   });
+
+  test('admin hata kodları', () {
+    expect(
+      _map('cannot_change_self').message,
+      'Kendi hesabının rolünü veya durumunu değiştiremezsin.',
+    );
+    expect(
+      _map('family_role_locked').message,
+      'Aile üyesi hesabının rolü aile bağlantısıyla belirlenir.',
+    );
+    expect(_map('brand_required').message, 'Onaylamak için bir marka seç.');
+    expect(
+      _map('domain_taken').message,
+      'Bu alan adı başka bir markaya kayıtlı.',
+    );
+  });
+
+  test('PostgreSQL kodları', () {
+    String message(String code) =>
+        mapRpcError(PostgrestException(message: 'x', code: code)).message;
+
+    expect(message('23505'), 'Bu ad veya alan adı zaten kayıtlı.');
+    expect(
+      message('23503'),
+      'Bu kayıt başka kayıtlarda kullanıldığı için değiştirilemez.',
+    );
+    expect(message('42501'), 'Bu işlem için yetkin yok.');
+    expect(message('99999'), AppStrings.genericError);
+  });
 }
