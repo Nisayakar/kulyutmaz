@@ -322,4 +322,201 @@ class AppStrings {
   ];
 
   static const feedMatchTitle = 'Bu mesaj doğrulanmış bir dolandırıcılık';
+
+  static const adminPanelTitle = 'Admin Paneli';
+  static const adminUsersTitle = 'Kullanıcılar';
+  static const adminSuggestionsTitle = 'Alan adı önerileri';
+  static const adminRulesTitle = 'Tespit kuralları';
+  static const adminBrandsCardTitle = 'Markalar ve resmi alan adları';
+  static const adminBrandsTitle = 'Markalar';
+  static const adminCategoriesTitle = 'Kategoriler';
+  static const adminAuditTitle = 'Denetim kayıtları';
+  static const adminAuditSubtitle = 'Admin işlemlerinin geçmişi';
+  static const adminUserCountSuffix = 'kullanıcı';
+  static const adminPendingSuggestionSuffix = 'öneri bekliyor';
+  static const adminNoPendingSuggestion = 'Bekleyen öneri yok';
+  static const adminBrandCountSuffix = 'marka';
+  static const adminCategoryCountSuffix = 'kategori';
+
+  static const adminUserSearchHint = 'Ad veya e-posta ara';
+  static const adminClearSearch = 'Temizle';
+  static const adminAllFilter = 'Tümü';
+  static const adminUsersEmptyFiltered = 'Aramana uygun kullanıcı bulunamadı.';
+  static const adminUsersEmpty = 'Henüz kullanıcı yok.';
+  static const adminNoCity = 'Şehir yok';
+  static const adminUserSuspendedChip = 'Askıda';
+  static const adminUnknownRole = 'Bilinmiyor';
+  static const adminUserLimitNote =
+      'İlk 50 kullanıcı gösteriliyor. Aramayı daraltabilirsin.';
+
+  static const adminUserDetailTitle = 'Kullanıcı ayrıntısı';
+  static const adminUserNotFound = 'Kullanıcı bulunamadı.';
+  static const adminCityLabel = 'Şehir';
+  static const adminRegisteredLabel = 'Kayıt';
+  static const adminRoleAssignedLabel = 'Rol atanma';
+  static const adminReportCountSuffix = 'ihbar';
+  static const adminAppealCountSuffix = 'itiraz';
+  static const adminRoleSection = 'Rol';
+  static const adminSelfNote =
+      'Kendi hesabının rolünü ve durumunu buradan değiştiremezsin.';
+  static const adminFamilyRoleLocked =
+      'Aile üyesi hesabının rolü aile bağlantısıyla belirlenir.';
+  static const adminChangeRoleTitle = 'Rolü değiştir';
+  static const adminChangeRoleConfirm = 'Değiştir';
+  static String adminChangeRoleMessage(String name, String role) =>
+      '$name adlı kullanıcının rolü "$role" olacak. '
+      'Kullanıcıya bildirim gönderilir.';
+  static const adminRoleUpdated = 'Rol güncellendi.';
+  static const adminStatusSection = 'Hesap durumu';
+  static const adminAccountActive = 'Hesap etkin';
+  static const adminAccountActiveHint = 'Kullanıcı uygulamayı kullanabilir.';
+  static const adminAccountSuspendedHint =
+      'Hesap askıda. Kullanıcı hiçbir ekrana erişemez.';
+  static const adminSuspendTitle = 'Hesabı askıya al';
+  static const adminSuspendMessage =
+      'Kullanıcı uygulamaya giremez ve askıya alındı ekranını görür.';
+  static const adminSuspendConfirm = 'Askıya al';
+  static const adminActivateTitle = 'Hesabı etkinleştir';
+  static const adminActivateMessage =
+      'Kullanıcı uygulamayı yeniden kullanabilir.';
+  static const adminActivateConfirm = 'Etkinleştir';
+  static const adminStatusUpdated = 'Hesap durumu güncellendi.';
+
+  static const adminPendingTab = 'Bekleyen';
+  static const adminResolvedTab = 'Sonuçlanan';
+  static const adminPendingEmpty = 'Bekleyen öneri yok.';
+  static const adminResolvedEmpty = 'Sonuçlanan öneri yok.';
+  static const adminSuggesterLabel = 'Öneren';
+  static const adminUnknownSuggester = 'Bilinmiyor';
+  static const adminDecisionDateLabel = 'Karar';
+  static const adminApprove = 'Onayla';
+  static const adminReject = 'Reddet';
+  static const adminApproveTitle = 'Öneriyi onayla';
+  static String adminApproveMessage(String domain) =>
+      '$domain seçilen markanın resmi alan adı olarak eklenir ve kural seti '
+      'güncellenir.';
+  static const adminApproveHint =
+      'Marka listede yoksa önce Markalar ekranından ekle.';
+  static const adminSuggestionApproved =
+      'Öneri onaylandı. Kullanıcılar yeni kuralları uygulamayı açınca alır.';
+  static const adminRejectTitle = 'Öneriyi reddet';
+  static String adminRejectMessage(String domain) =>
+      '$domain resmi alan adı olarak eklenmeyecek. Öneren analiste bildirim '
+      'gönderilir.';
+  static const adminSuggestionRejected = 'Öneri reddedildi.';
+
+  static const adminRulesInfo =
+      'Kural değişiklikleri kural seti sürümünü artırır. Kullanıcılar yeni '
+      'kuralları uygulamayı açınca alır.';
+  static const adminDisabledChip = 'Kapalı';
+  static const adminRuleEditTitle = 'Kural düzenle';
+  static const adminRuleNotFound = 'Kural bulunamadı.';
+  static const adminRuleCodeLabel = 'Kod';
+  static const adminRuleNameLabel = 'Kural adı';
+  static const adminDescriptionLabel = 'Açıklama';
+  static const adminWeightLabel = 'Puan';
+  static const adminWeightHelper = '−100 ile 100 arası';
+  static const adminEnabledLabel = 'Etkin';
+  static const adminRuleEnabledHint = 'Kapalı kurallar tespitte kullanılmaz.';
+  static const adminSave = 'Kaydet';
+  static const adminSaved =
+      'Kaydedildi. Kullanıcılar yeni kuralları uygulamayı açınca alır.';
+
+  static const adminAddBrand = 'Marka ekle';
+  static const adminEditBrand = 'Marka düzenle';
+  static const adminBrandsEmpty = 'Henüz marka yok.';
+  static const adminNoCategory = 'Kategori yok';
+  static const adminOfficialDomainCountSuffix = 'resmi alan adı';
+  static const adminKeywordsPrefix = 'Anahtar kelimeler';
+  static const adminBrandNotFound = 'Marka bulunamadı.';
+  static const adminBrandNameLabel = 'Marka adı';
+  static const adminCategoryLabel = 'Kategori';
+  static const adminCategoryRequired = 'Bir kategori seç.';
+  static const adminKeywordsSection = 'Anahtar kelimeler';
+  static const adminKeywordsHint =
+      'Mesajda ve linkte bu markayı tanımak için kullanılır.';
+  static const adminKeywordRequired = 'En az bir anahtar kelime ekle.';
+  static const adminBrandEnabledHint = 'Kapalı markalar tespitte kullanılmaz.';
+  static const adminBrandAdded = 'Marka eklendi.';
+  static const adminOfficialDomainsSection = 'Resmi alan adları';
+  static const adminNoOfficialDomain = 'Henüz resmi alan adı yok.';
+  static const adminDelete = 'Sil';
+  static const adminDeleteDomainTitle = 'Alan adını sil';
+  static String adminDeleteDomainMessage(String domain) =>
+      '$domain artık resmi alan adı sayılmayacak.';
+  static const adminDomainDeleted = 'Alan adı silindi.';
+  static const adminAddDomainLabel = 'Alan adı ekle';
+  static const adminAddDomainHint = 'ornek.gov.tr';
+  static const adminAdd = 'Ekle';
+  static const adminDomainAdded = 'Alan adı eklendi.';
+
+  static const adminAddCategory = 'Kategori ekle';
+  static const adminEditCategory = 'Kategori düzenle';
+  static const adminCategoriesNote =
+      'Kategoriler silinmez; kullanılmayan kategoriyi kapatabilirsin.';
+  static const adminCategoryNameLabel = 'Kategori adı';
+  static const adminCategoryDescriptionLabel = 'Açıklama (isteğe bağlı)';
+  static const adminCategorySaved = 'Kategori kaydedildi.';
+
+  static const adminRemoveItem = 'Kaldır';
+  static const adminNewKeywordHint = 'Yeni anahtar kelime';
+  static const adminNewDomainHint = 'Yeni alan adı';
+  static const adminNewTldHint = 'Yeni uzantı';
+  static const adminNoItems = 'Henüz öğe yok.';
+  static const adminKeywordsParameter = 'Anahtar kelimeler';
+  static const adminDomainsParameter = 'Alan adları';
+  static const adminTldsParameter = 'Uzantılar';
+  static String adminItemLength(int min, int max) =>
+      'Öğe $min–$max karakter olmalı.';
+  static const adminItemHasSpace = 'Boşluk kullanılamaz.';
+  static const adminItemInvalidDomain = 'Geçerli bir alan adı gir.';
+  static const adminItemInvalidTld = 'Geçerli bir uzantı gir.';
+  static const adminItemDuplicate = 'Bu öğe zaten listede.';
+  static String adminItemLimit(int max) => 'En fazla $max öğe eklenebilir.';
+
+  static const adminBrandNameInvalid = 'Marka adı 2–60 karakter olmalı.';
+  static const adminCategoryNameInvalid = 'Kategori adı 2–40 karakter olmalı.';
+  static const adminCategoryDescriptionInvalid =
+      'Açıklama en fazla 200 karakter olabilir.';
+  static const adminRuleNameInvalid = 'Kural adı 2–60 karakter olmalı.';
+  static const adminRuleDescriptionInvalid = 'Açıklama 10–300 karakter olmalı.';
+  static const adminRuleWeightInvalid =
+      'Puan −100 ile 100 arasında bir tam sayı olmalı.';
+
+  static const auditEmpty = 'Kayıt yok.';
+  static const auditSystemActor = 'Sistem';
+  static const auditLimitNote = 'Son 100 kayıt gösteriliyor.';
+  static const auditTargetLabel = 'Kayıt';
+  static const auditNoChange = 'Değişen alan yok.';
+  static const auditTableUserRoles = 'Kullanıcı rolleri';
+  static const auditTableRules = 'Kurallar';
+  static const auditTableBrands = 'Markalar';
+  static const auditTableBrandDomains = 'Resmi alan adları';
+  static const auditTableCategories = 'Kategoriler';
+  static const auditTableSuggestions = 'Alan adı önerileri';
+  static const auditInserted = 'eklendi';
+  static const auditUpdated = 'güncellendi';
+  static const auditDeleted = 'silindi';
+  static const auditFieldName = 'Ad';
+  static const auditFieldDescription = 'Açıklama';
+  static const auditFieldWeight = 'Puan';
+  static const auditFieldActive = 'Etkin';
+  static const auditFieldParameters = 'Parametreler';
+  static const auditFieldKeywords = 'Anahtar kelimeler';
+  static const auditFieldCategory = 'Kategori';
+  static const auditFieldBrand = 'Marka';
+  static const auditFieldDomain = 'Alan adı';
+  static const auditFieldRole = 'Rol';
+  static const auditFieldStatus = 'Durum';
+  static const auditFieldCode = 'Kod';
+  static const auditYes = 'Evet';
+  static const auditNo = 'Hayır';
+
+  static const cannotChangeSelf =
+      'Kendi hesabının rolünü veya durumunu değiştiremezsin.';
+  static const brandRequired = 'Onaylamak için bir marka seç.';
+  static const domainTaken = 'Bu alan adı başka bir markaya kayıtlı.';
+  static const duplicateRecord = 'Bu ad veya alan adı zaten kayıtlı.';
+  static const recordInUse =
+      'Bu kayıt başka kayıtlarda kullanıldığı için değiştirilemez.';
 }

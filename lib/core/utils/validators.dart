@@ -86,4 +86,32 @@ class Validators {
     }
     return null;
   }
+
+  static String? brandName(String? value) =>
+      _length(value, 2, 60, AppStrings.adminBrandNameInvalid);
+
+  static String? categoryName(String? value) =>
+      _length(value, 2, 40, AppStrings.adminCategoryNameInvalid);
+
+  static String? categoryDescription(String? value) =>
+      _length(value, 0, 200, AppStrings.adminCategoryDescriptionInvalid);
+
+  static String? ruleName(String? value) =>
+      _length(value, 2, 60, AppStrings.adminRuleNameInvalid);
+
+  static String? ruleDescription(String? value) =>
+      _length(value, 10, 300, AppStrings.adminRuleDescriptionInvalid);
+
+  static String? ruleWeight(String? value) {
+    final weight = int.tryParse(value?.trim() ?? '');
+    if (weight == null || weight < -100 || weight > 100) {
+      return AppStrings.adminRuleWeightInvalid;
+    }
+    return null;
+  }
+
+  static String? _length(String? value, int min, int max, String error) {
+    final length = value?.trim().length ?? 0;
+    return length < min || length > max ? error : null;
+  }
 }
