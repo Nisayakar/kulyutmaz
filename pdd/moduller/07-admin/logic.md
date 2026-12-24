@@ -393,6 +393,7 @@ JSON anahtarları sorgulardaki kolon adlarıdır (Bölüm 5). İlişkili kayıtl
 
 ```dart
 /// Türkçe kurallarına göre küçük harf: 'İ' → 'i', 'I' → 'ı', sonra toLowerCase; baş/son boşluk silinir.
+/// Yalnızca anahtar kelimelerde kullanılır; alan adı ve uzantılarda kullanılmaz.
 String turkishLower(String value);
 
 /// foldText ile sadeleştirir; 2 karakterden kısaysa null, 100'den uzunsa ilk 100 karakter (trim).
@@ -418,7 +419,7 @@ String parameterLabel(String key);
 
 `normalizeListItem` ayrıntısı:
 
-1. `value = turkishLower(raw)`. `domain` ve `tld` türünde baştaki `.` karakterleri silinir.
+1. `keyword` türünde `value = turkishLower(raw)`. `domain` ve `tld` türünde `value = raw.trim().toLowerCase()` (Türkçe kural **kullanılmaz**: `I` → `i`) ve baştaki `.` karakterleri silinir.
 2. Uzunluk: `keyword` 2–40, diğerleri 2–60. Dışındaysa hata `Öğe 2–40 karakter olmalı.` (veya `2–60`).
 3. `domain` ve `tld` boşluk içeriyorsa hata `Boşluk kullanılamaz.`. `domain` nokta içermiyorsa hata `Geçerli bir alan adı gir.`. `tld` yalnızca `[a-z0-9]` değilse hata `Geçerli bir uzantı gir.`.
 
@@ -555,7 +556,7 @@ Testler `test/` klasöründe yazılır, Supabase'e ve telefona bağlanmaz.
 | Dosya | Senaryolar |
 |---|---|
 | `admin_models_test.dart` | `AdminUser.fromJson`: tüm alanlar; `city_name` `null`; `role_code` `analyst` → `AppRole.analyst`, bilinmeyen kod → `null`; `is_active` `false`. `AdminUserDetail.fromJson`: sayılar ve `assigned_by_name` `null`. `AdminSuggestion.fromJson`: `brand` ve `suggester` dolu ve `null`; `status` `approved`. `AdminBrand.fromJson`: alan adları `domain` sırasına dizilir; `category` `null`; `keywords` boş. `AdminRule.fromJson`: `parameters` harita olarak; negatif `weight`. `AdminCategory.fromJson`: `description` `null`. `AuditEntry.fromJson`: `actor` `null`, `details` yok → boş harita. `BrandInput`, `RuleInput`, `CategoryInput` `toJson` (trim ve boş açıklama → `null`) |
-| `admin_input_test.dart` | `turkishLower`: `'  İnönü '` → `'inönü'`, `'IŞIK'` → `'ışık'`, `'KARGO'` → `'kargo'`. `normalizeSearchQuery`: `'a'` → `null`, `'  Şule Işık '` → `'sule isik'`, 150 karakter → 100. `listItemKindForKey`. `normalizeListItem`: anahtar kelime `'Son Gün'` → `'son gün'`; `'a'` hata; 41 karakter hata; alan adı `'.Bit.LY'` → `'bit.ly'`; `'bit ly'` hata; `'bitly'` hata; uzantı `'.XYZ'` → `'xyz'`; `'x-y'` hata. `addListItem`: ekleme yeni liste döner ve eski liste değişmez; tekrar eden öğe hata; `maxItems: 2` ile üçüncü öğe hata. `editableParameterKeys`: `{'keywords': ['a'], 'x': 1, 'tlds': []}` → `['keywords', 'tlds']`. `parameterLabel` |
+| `admin_input_test.dart` | `turkishLower`: `'  İnönü '` → `'inönü'`, `'IŞIK'` → `'ışık'`, `'KARGO'` → `'kargo'`. `normalizeSearchQuery`: `'a'` → `null`, `'  Şule Işık '` → `'sule isik'`, 150 karakter → 100. `listItemKindForKey`. `normalizeListItem`: anahtar kelime `'Son Gün'` → `'son gün'`; `'a'` hata; 41 karakter hata; alan adı `'.Bit.LY'` → `'bit.ly'`, `'BIT.LY'` → `'bit.ly'`, `'INONU.EDU.TR'` → `'inonu.edu.tr'`; `'bit ly'` hata; `'bitly'` hata; uzantı `'.XYZ'` → `'xyz'`, `'.ICU'` → `'icu'`; `'x-y'` hata. `addListItem`: ekleme yeni liste döner ve eski liste değişmez; tekrar eden öğe hata; `maxItems: 2` ile üçüncü öğe hata. `editableParameterKeys`: `{'keywords': ['a'], 'x': 1, 'tlds': []}` → `['keywords', 'tlds']`. `parameterLabel` |
 | `audit_format_test.dart` | `auditTableLabel`, `auditActionLabel`, `auditFieldLabel` (bilinen ve bilinmeyen). `formatAuditValue`: `null`, `true`, `false`, liste, harita, `role_id` adı ve bilinmeyen `role_id`. `auditChanges`: güncellemede yalnızca değişen alanlar ve gizli alanlar (`updated_at`, `assigned_by`) yok; liste değişikliği (`keywords`); eklemede yeni değerler, `null` alanlar yok; silmede eski değerler; `details` boş → boş liste |
 | `validators_test.dart` | Bölüm 3.2'deki altı doğrulayıcının sınır değerleri (`ruleWeight`: `'-100'`, `'100'` geçerli; `'101'`, `'abc'`, `''` hatalı; `categoryDescription`: boş geçerli, 201 karakter hatalı) |
 | `rpc_error_test.dart` | Yeni dört mesaj kodu ve üç PostgreSQL kodu doğru metne çevrilir; bilinmeyen kod genel hata kalır |

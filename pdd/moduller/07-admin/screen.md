@@ -2,6 +2,8 @@
 
 Bu modülün ekranları `lib/screens/admin/` klasöründedir. Genel arayüz kuralları `pdd/rule.md` Bölüm 6'da, renkler ve ortak parçalar `pdd/tasarim.md` dosyasındadır. Önceki modüllerden `IconBadge`, `LoadingView`, `ErrorView`, `EmptyView`, `LoadingButton`, `showAppSnackBar`, `formatDateTime`, `formatPoints`, `StatusChip`, `SectionTitle` ve `SuggestionStatusChip` kullanılır.
 
+Ortak parçalar `lib/screens/admin/` içinde tek dosyalarda tutulabilir (yüklenme/hata görünümü, yenilenen liste, onay penceresi, yazma yardımcısı, resmi alan adı kartı); davranışları aşağıdaki kurallara uyar.
+
 Bütün liste ekranlarında ortak davranış:
 
 - Yükleniyor → `LoadingView`; hata → `ErrorView` (`errorMessage(error)`, **Tekrar dene** → ilgili provider `invalidate`); veri → `RefreshIndicator` içinde `ListView` (`physics: const AlwaysScrollableScrollPhysics()`, 16 piksel kenar boşluğu, kartlar arasında 8 piksel).
@@ -68,7 +70,7 @@ Sayı yüklenirken veya hatada alt yazı gösterilmez (`subtitle: null`). Kartla
 - Her öneri `Card` (16 piksel iç boşluk), `Column` sola hizalı:
   1. `Row`: `Icon(Icons.language)`, 12 piksel, `Expanded` içinde alan adı (`titleMedium`); sonuçlanan sekmede sağda `SuggestionStatusChip(status)`.
   2. 8 piksel, `bodySmall`: `Öneren: {suggestedByName ?? 'Bilinmiyor'} · {formatDateTime(createdAt)}`, `Marka: {brandName ?? 'Marka yok'}`; sonuçlananda `reviewedAt` doluysa `Karar: {formatDateTime(reviewedAt)}`.
-  3. Bekleyen sekmede 12 piksel ve sağa hizalı `Row`: `TextButton('Reddet')`, 8 piksel, `FilledButton('Onayla')`. O öneri için işlem sürerken (`_busyId == suggestion.id`) ikisi de devre dışı.
+  3. Bekleyen sekmede 12 piksel ve sağa hizalı `Row`: `TextButton('Reddet')`, 8 piksel, `FilledButton('Onayla')`. Herhangi bir öneri için işlem sürerken (`_busyId != null`) tüm kartlarda ikisi de devre dışı (`rule.md` Bölüm 3).
 - **Onayla:** `ApproveSuggestionDialog` (`lib/screens/admin/approve_suggestion_dialog.dart`) açılır ve seçilen marka `id`'sini döndürür:
   - Başlık `Öneriyi onayla`, metin `{domain} seçilen markanın resmi alan adı olarak eklenir ve kural seti güncellenir.`
   - `DropdownButtonFormField<int>` (`labelText: 'Marka'`): `adminBrandsProvider` içindeki **etkin** markalar ada göre; başlangıç değeri önerinin `brandId` değeri (listede varsa). Markalar yüklenirken `LinearProgressIndicator`, hatada `errorMessage`.
@@ -83,7 +85,7 @@ Sayı yüklenirken veya hatada alt yazı gösterilmez (`subtitle: null`). Kartla
 
 - **Sınıf:** `AdminRulesScreen` · **AppBar:** `Tespit kuralları` · **Veri:** `adminRulesProvider`
 - Listenin ilk öğesi bilgi kartı: `Card` içinde `ListTile` (`leading` `Icon(Icons.info_outline)`), metin `Kural değişiklikleri kural seti sürümünü artırır. Kullanıcılar yeni kuralları uygulamayı açınca alır.` (`bodySmall`).
-- Her kural: `Card` içinde `ListTile`: `title` ad, `subtitle` kod (`bodySmall`), `trailing` `Row(mainAxisSize: MainAxisSize.min)`: kural kapalıysa `StatusChip(label: 'Kapalı', tone: RiskLevel.medium)` ve 8 piksel; `formatPoints(weight)` (`titleMedium`, kalın; pozitif `riskLevelColor(context, RiskLevel.high)`, negatif `riskLevelColor(context, RiskLevel.low)`). Dokununca `await context.push('/admin/rule/${rule.id}')`.
+- Her kural: `Card` içinde `ListTile`: `title` ad, `subtitle` kod (`bodySmall`), `trailing` `Row(mainAxisSize: MainAxisSize.min)`: kural kapalıysa `StatusChip(label: 'Kapalı', tone: RiskLevel.medium)` ve 8 piksel; `formatPoints(weight)` (`titleMedium`, kalın; pozitif `riskLevelColor(context, RiskLevel.high)`, negatif `riskLevelColor(context, RiskLevel.low)`, `0` varsayılan metin rengi). Dokununca `await context.push('/admin/rule/${rule.id}')`.
 
 ---
 
@@ -92,7 +94,7 @@ Sayı yüklenirken veya hatada alt yazı gösterilmez (`subtitle: null`). Kartla
 - **Sınıf:** `AdminRuleEditScreen` (`ConsumerStatefulWidget`, parametre `String id`) · **AppBar:** `Kural düzenle`
 - `id` sayıya çevrilemezse veya veri `null` ise `EmptyView(message: 'Kural bulunamadı.', icon: Icons.search_off)`.
 - Form alanları veri ilk geldiğinde **bir kez** doldurulur (sonraki yenilemeler kullanıcının yazdıklarını silmez).
-- `Form` içinde `ListView` (16 piksel):
+- `Form` içinde `SingleChildScrollView` (16 piksel) ve `Column` (`crossAxisAlignment: CrossAxisAlignment.stretch`). `ListView` kullanılmaz: ekran dışına kayan alanlar ağaçtan çıkar ve doğrulanmaz.
   1. `Kod: {code}` (`bodySmall`, `onSurfaceVariant`).
   2. 16 piksel, `TextFormField` `Kural adı` (`Validators.ruleName`, `maxLength: 60`).
   3. 16 piksel, `TextFormField` `Açıklama` (`minLines: 2`, `maxLines: 4`, `maxLength: 300`, `Validators.ruleDescription`).
@@ -116,7 +118,7 @@ Sayı yüklenirken veya hatada alt yazı gösterilmez (`subtitle: null`). Kartla
 
 - **Sınıf:** `AdminBrandEditScreen` (`ConsumerStatefulWidget`, parametre `String id`). `id == 'new'` → ekleme kipi; değilse `int.tryParse(id)` ile düzenleme kipi (çevrilemezse veya veri `null` ise `EmptyView(message: 'Marka bulunamadı.', icon: Icons.search_off)`).
 - **AppBar:** ekleme `Marka ekle`, düzenleme `Marka düzenle`.
-- Form alanları veri ilk geldiğinde bir kez doldurulur. `Form` içinde `ListView` (16 piksel):
+- Form alanları veri ilk geldiğinde bir kez doldurulur. `Form` içinde `SingleChildScrollView` (16 piksel) ve `Column` (`crossAxisAlignment: CrossAxisAlignment.stretch`); `ListView` kullanılmaz (Bölüm 6).
   1. `TextFormField` `Marka adı` (`Validators.brandName`, `maxLength: 60`).
   2. 16 piksel, `DropdownButtonFormField<int>` `Kategori`: `adminCategoriesProvider` içindeki etkin kategoriler ve (düzenlemede) markanın mevcut kategorisi; ada göre. Seçim zorunlu (`Bir kategori seç.`). Kategoriler yüklenirken `LinearProgressIndicator`.
   3. `SectionTitle('Anahtar kelimeler')`, `bodySmall` açıklama `Mesajda ve linkte bu markayı tanımak için kullanılır.`, 8 piksel, `ListItemEditor` (tür `keyword`, `maxItems: 20`). Kaydetmede liste boşsa düzenleyicinin altında `En az bir anahtar kelime ekle.` gösterilir ve kayıt yapılmaz.
@@ -127,7 +129,7 @@ Sayı yüklenirken veya hatada alt yazı gösterilmez (`subtitle: null`). Kartla
   6. Yalnızca düzenleme kipinde: `SectionTitle('Resmi alan adları')` ve `Card`:
      - Her alan adı için `ListTile`: `leading` `Icon(Icons.verified_outlined)` (`riskLevelColor(context, RiskLevel.low)`), `title` alan adı, `trailing` `IconButton(Icons.delete_outline, tooltip: 'Sil')` → onay penceresi (başlık `Alan adını sil`, metin `{domain} artık resmi alan adı sayılmayacak.`, onay `Sil`) → `deleteBrandDomain`; başarıda `Alan adı silindi.`
      - Liste boşsa `ListTile(title: Text('Henüz resmi alan adı yok.'))`.
-     - En altta 16 piksel iç boşluklu `Row`: `Expanded` içinde `TextField` (`labelText: 'Alan adı ekle'`, `hintText: 'ornek.gov.tr'`, `keyboardType: TextInputType.url`, otomatik düzeltme kapalı), 8 piksel, `FilledButton.tonal('Ekle')`. Basınca metin `turkishLower` ile küçültülür ve `Validators.domain` ile doğrulanır; hata metni alanın `errorText`'inde gösterilir. Geçerliyse `addBrandDomain`; başarıda alan temizlenir ve `Alan adı eklendi.`
+     - En altta 16 piksel iç boşluklu `Row`: `Expanded` içinde `TextField` (`labelText: 'Alan adı ekle'`, `hintText: 'ornek.gov.tr'`, `keyboardType: TextInputType.url`, otomatik düzeltme kapalı), 8 piksel, `FilledButton.tonal('Ekle')`. Basınca metin `trim().toLowerCase()` ile küçültülür (Türkçe kural kullanılmaz; `INONU.EDU.TR` → `inonu.edu.tr`) ve `Validators.domain` ile doğrulanır; hata metni alanın `errorText`'inde gösterilir. Geçerliyse `addBrandDomain`; başarıda alan temizlenir ve `Alan adı eklendi.`
 
 ---
 

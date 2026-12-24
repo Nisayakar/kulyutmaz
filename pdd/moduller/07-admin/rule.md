@@ -27,6 +27,7 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 - Onay ve ret, öneren analiste `suggestion_result` bildirimi yazar.
 - Sonuçlanmış öneri yeniden karara bağlanamaz (`already_resolved`).
 - **Bekleyen** sekmesi en eski öneriden yeniye (en fazla 100), **Sonuçlanan** sekmesi en son karardan eskiye (en fazla 50) sıralanır.
+- Aynı anda tek karar gönderilir: bir öneri için işlem sürerken tüm kartların **Onayla** ve **Reddet** düğmeleri devre dışıdır.
 
 ## 4. Kurallar, Markalar ve Kategoriler
 
@@ -35,12 +36,12 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 - Kategori değişiklikleri kural setini etkilemez.
 - **Kural:** kod değiştirilemez. Düzenlenebilenler: ad (2–60 karakter), açıklama (10–300), puan (−100 ile 100 arası tam sayı), etkinlik ve değeri metin listesi olan parametreler. Diğer parametreler olduğu gibi korunur.
 - **Marka:** ad (2–60, benzersiz), kategori (zorunlu; seçenekler etkin kategoriler ve markanın mevcut kategorisi), en az 1 en fazla 20 anahtar kelime, etkinlik.
-- **Resmi alan adı:** Modül 05'teki `Validators.domain` kuralına uyar, küçük harfe çevrilir, benzersizdir. Silme onay penceresinden sonra yapılır.
+- **Resmi alan adı:** baştaki ve sondaki boşluklar silinip `toLowerCase()` ile küçültülür (Türkçe kural kullanılmaz), Modül 05'teki `Validators.domain` kuralına uyar, benzersizdir. Silme onay penceresinden sonra yapılır.
 - **Kategori:** ad (2–40, benzersiz), açıklama (isteğe bağlı, en fazla 200), etkinlik. Kapalı kategori yeni marka formunda seçilemez.
 
 ## 5. Liste Öğeleri (anahtar kelime, alan adı, uzantı)
 
-- Her öğe baştaki ve sondaki boşluklardan arındırılır ve Türkçe kurallarına göre küçük harfe çevrilir (`İ` → `i`, `I` → `ı`).
+- Her öğe baştaki ve sondaki boşluklardan arındırılır ve küçük harfe çevrilir. **Anahtar kelimeler** Türkçe kurallarına göre küçültülür (`İ` → `i`, `I` → `ı`; `İnönü` → `inönü`). **Alan adı ve uzantılar** Türkçe kural kullanılmadan, yalnızca ASCII olarak küçültülür (`BIT.LY` → `bit.ly`, `INONU.EDU.TR` → `inonu.edu.tr`); aksi halde `I` harfi `ı` olur ve alan adı hiçbir linkle eşleşmez.
 - Anahtar kelime 2–40 karakterdir ve iç boşluk içerebilir (`son gün`).
 - Alan adı (`domains`) ve uzantı (`tlds`) öğeleri boşluk içeremez; baştaki `.` silinir (`.xyz` → `xyz`). Alan adı en az bir nokta içerir; uzantı yalnızca harf ve rakamdır. Uzunluk 2–60.
 - Aynı öğe bir listede iki kez bulunamaz. Bir listede en fazla 200 öğe olur.
