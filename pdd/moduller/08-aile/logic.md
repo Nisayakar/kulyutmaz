@@ -485,9 +485,9 @@ String familyLinksSubtitle(List<FamilyPerson> people);
 
 | Fonksiyon | Sonuç |
 |---|---|
-| `inviteShareText` | `Külyutmaz'da seni aile üyem olarak eklemek istiyorum. Uygulamaya kayıt ol, Ailem ekranında "Davet kodun mu var?" bölümüne bu kodu gir: {code}. Kod {formatDateTime(expiresAt)} tarihine kadar geçerli.` |
+| `inviteShareText` | Üç parça, aralarında satır sonu (`\n`): 1. satır `Külyutmaz davet kodun:`; 2. satır `*{code}*` (WhatsApp yıldızlı metni kalın gösterir; kod tek başına ve iri görünür); ardından boş satır ve `Uygulamaya kayıt ol, ana sayfadaki Ailem kartından "Davet kodun mu var?" bölümüne bu kodu gir. Kod {formatDateTime(expiresAt)} tarihine kadar geçerli.` |
 | `sendAlertResultMessage` | `sent > 0` ve `skipped == 0` → `Uyarı {sent} kişiye gönderildi.`; `sent > 0` ve `skipped > 0` → `Uyarı {sent} kişiye gönderildi. {skipped} kişi bu kampanya için zaten uyarılmıştı.`; `sent == 0` → `Seçtiğin yakınların bu kampanya için zaten uyarılmış.` |
-| `familyHomeSubtitle` | `0` → `Yakınlarını ekle, dolandırıcılıklara karşı uyar`; diğer → `{n} aile üyesi` |
+| `familyHomeSubtitle` | `0` → `Yakınlarını ekle ya da sana gelen davet kodunu gir`; diğer → `{n} aile üyesi` |
 | `familyAlertsSubtitle` | `0` → `Yeni uyarı yok`; diğer → `{n} okunmamış uyarı` |
 | `familyLinksSubtitle` | boş liste → `Henüz kimseye bağlı değilsin. Davet kodu gir.`; diğer → adlar `, ` ile birleşik |
 
@@ -505,9 +505,11 @@ String familyLinksSubtitle(List<FamilyPerson> people);
 
 ```dart
 String inviteShareText(FamilyInvite invite) =>
-    "Külyutmaz'da seni aile üyem olarak eklemek istiyorum. "
-    'Uygulamaya kayıt ol, Ailem ekranında "Davet kodun mu var?" bölümüne bu kodu gir: '
-    '${invite.code}. Kod ${formatDateTime(invite.expiresAt)} tarihine kadar geçerli.';
+    'Külyutmaz davet kodun:\n'
+    '*${invite.code}*\n'
+    '\n'
+    'Uygulamaya kayıt ol, ana sayfadaki Ailem kartından "Davet kodun mu var?" '
+    'bölümüne bu kodu gir. Kod ${formatDateTime(invite.expiresAt)} tarihine kadar geçerli.';
 ```
 
 Metin `AppStrings` içinde parametreli bir fonksiyon olarak da tutulabilir; çıktısı yukarıdakiyle aynı olmalıdır.
@@ -515,7 +517,7 @@ Metin `AppStrings` içinde parametreli bir fonksiyon olarak da tutulabilir; çı
 - **Paylaşma:** `share_plus` paketiyle (`pdd/base.md` Bölüm 3.2) yapılır. Paylaşım bir cihaz özelliği olduğu için `lib/services/share_service.dart` dosyasında `ShareService` sınıfı tanımlanır: `Future<void> shareText(String text)` → `SharePlus.instance.share(ShareParams(text: text))`. Sonuç (paylaşıldı / vazgeçildi) kullanılmaz. Provider `shareServiceProvider` (`Provider<ShareService>`, `lib/providers/family_provider.dart`). Ekran `ref.read(shareServiceProvider).shareText(inviteShareText(invite))` çağırır; hata olursa `SnackBar` ile `AppStrings.genericError`.
 - **Kopyalama:** yalnızca kod (`invite.code`) Flutter'ın kendi `Clipboard.setData(ClipboardData(text: ...))` metoduyla (`package:flutter/services.dart`) panoya alınır.
 
-`share_plus` eklenirken `flutter pub add share_plus:13.3.1` kullanılır ve `pubspec.yaml`'da sürüm `^` olmadan yazılır. Android derlemesi Android Gradle Plugin, Kotlin veya Gradle sürümü yüzünden başarısız olursa `pdd/base.md` Bölüm 3.2'deki en düşük sürümlere yükseltilir; Flutter sürümü değiştirilmez.
+`share_plus` eklenirken `flutter pub add share_plus:13.3.1` kullanılır ve `pubspec.yaml`'da sürüm `^` olmadan yazılır. Projedeki Android Gradle Plugin, Kotlin veya Gradle sürümü `pdd/base.md` Bölüm 3.2'deki en düşük sürümlerden eskiyse yalnızca o sürümlere yükseltilir; Flutter sürümü değiştirilmez.
 
 ## 5. Sorgular (`lib/repositories/family_repository.dart`)
 
@@ -576,7 +578,7 @@ Testler `test/` klasöründe yazılır, Supabase'e ve telefona bağlanmaz.
 | Dosya | Senaryolar |
 |---|---|
 | `family_models_test.dart` | `FamilyPerson.fromJson`: tüm alanlar. `FamilyInvite.fromJson` ve `isExpiredAt`: `expiresAt`'ten önce `false`, tam o anda ve sonra `true`. `ReceivedFamilyAlert.fromJson`: tüm alanlar dolu; `sender_name`, `brand_name`, `category_name`, `note` `null`; `campaign_verified` `false`. `SentFamilyAlert.fromJson`: `recipient_name` ve `note` `null`. `JoinFamilyResult.fromJson`: `role_changed` `true` ve `false`, `owner_name` `null`. `SendAlertResult.fromJson`: `{sent: 2, skipped: 1}` |
-| `family_format_test.dart` | `normalizeInviteCode`: `' abcd-2345 '` → `'ABCD2345'`, `'AB CD 23 45'` → `'ABCD2345'`, `'xyzw9876'` → `'XYZW9876'`, `''` → `''`. `extractInviteCode`: `inviteShareText(...)` ile üretilen metnin tamamı → kodun kendisi; `'abcd-2345'` → `'ABCD2345'`; `'Kod: WEF47XY9.'` → `'WEF47XY9'`; `'WEF47XY9X'` (9 karakter, tek parça) → `'WEF47XY9X'`. `normalizeFamilyNote`: `'  Dikkat et  '` → `'Dikkat et'`, `'   '` → `null`. `inviteShareText`: kodu ve tarihi içerir. `inviteExpiryText`: süresi dolmamış → `Son geçerlilik: …`, dolmuş → `Süresi doldu`. `sendAlertResultMessage`: `(1, 0)`, `(2, 1)`, `(0, 2)` için üç metin. `familyHomeSubtitle`: `0` ve `2`. `familyAlertsSubtitle`: `0` ve `3`. `familyLinksSubtitle`: boş liste ve iki kişi (`'Elif Kavurga, Ali Kavurga'`) |
+| `family_format_test.dart` | `normalizeInviteCode`: `' abcd-2345 '` → `'ABCD2345'`, `'AB CD 23 45'` → `'ABCD2345'`, `'xyzw9876'` → `'XYZW9876'`, `''` → `''`. `extractInviteCode`: `inviteShareText(...)` ile üretilen metnin tamamı (yıldızlı kod satırıyla) → kodun kendisi; `'*KZLGFU4F*'` → `'KZLGFU4F'`; `'abcd-2345'` → `'ABCD2345'`; `'Kod: WEF47XY9.'` → `'WEF47XY9'`; `'WEF47XY9X'` (9 karakter, tek parça) → `'WEF47XY9X'`. `normalizeFamilyNote`: `'  Dikkat et  '` → `'Dikkat et'`, `'   '` → `null`. `inviteShareText`: ikinci satırı `*{code}*`, kodu ve tarihi içerir. `inviteExpiryText`: süresi dolmamış → `Son geçerlilik: …`, dolmuş → `Süresi doldu`. `sendAlertResultMessage`: `(1, 0)`, `(2, 1)`, `(0, 2)` için üç metin. `familyHomeSubtitle`: `0` ve `2`. `familyAlertsSubtitle`: `0` ve `3`. `familyLinksSubtitle`: boş liste ve iki kişi (`'Elif Kavurga, Ali Kavurga'`) |
 | `validators_test.dart` | `inviteCode`: `''` → `Davet kodunu gir.`; `'ABCD234'` (7) ve `'ABCD23456'` (9) hatalı; `'ABCD2345'` geçerli. `familyNote`: boş ve `null` geçerli; 300 karakter geçerli; 301 karakter hatalı |
 | `rpc_error_test.dart` | Yeni dokuz kod doğru metne çevrilir; `rate_limited` önceki metinde kalır |
 
