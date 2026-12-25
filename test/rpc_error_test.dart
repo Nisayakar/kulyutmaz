@@ -98,4 +98,25 @@ void main() {
     expect(message('42501'), 'Bu işlem için yetkin yok.');
     expect(message('99999'), AppStrings.genericError);
   });
+
+  test('aile hata kodları', () {
+    const messages = {
+      'invalid_code': 'Davet kodu geçersiz.',
+      'invite_used': 'Bu davet kodu daha önce kullanılmış.',
+      'invite_expired':
+          'Bu davet kodunun süresi dolmuş. Yakınından yeni bir kod iste.',
+      'own_invite': 'Kendi davet kodunu kullanamazsın.',
+      'already_linked': 'Bu kişiyle zaten bağlısın.',
+      'family_full': 'Bir ailede en fazla 5 aile üyesi olabilir.',
+      'invite_limit':
+          'Aynı anda en fazla 3 geçerli davet kodun olabilir. '
+          'Kullanmadığın bir kodu sil.',
+      'has_family_members':
+          'Aile üyelerin olduğu için aile üyesi hesabına geçemezsin. '
+          'Önce onları Ailem ekranından çıkar.',
+      'not_linked': 'Seçtiğin kişilerden biri artık aile üyen değil.',
+      'rate_limited': 'Bugün çok fazla istek gönderdin. Yarın tekrar dene.',
+    };
+    messages.forEach((code, message) => expect(_map(code).message, message));
+  });
 }

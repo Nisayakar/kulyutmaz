@@ -174,4 +174,23 @@ void main() {
       }
     });
   });
+
+  group('aile', () {
+    test('inviteCode', () {
+      const invalid = 'Davet kodu 8 harf ve rakamdan oluşur.';
+      expect(Validators.inviteCode(''), 'Davet kodunu gir.');
+      expect(Validators.inviteCode('ABCD234'), invalid);
+      expect(Validators.inviteCode('ABCD23456'), invalid);
+      expect(Validators.inviteCode('ABCD2345'), isNull);
+    });
+    test('familyNote en fazla 300', () {
+      expect(Validators.familyNote(null), isNull);
+      expect(Validators.familyNote(''), isNull);
+      expect(Validators.familyNote('a' * 300), isNull);
+      expect(
+        Validators.familyNote('a' * 301),
+        'Not en fazla 300 karakter olabilir.',
+      );
+    });
+  });
 }
