@@ -28,6 +28,10 @@ import '../../screens/auth/splash_screen.dart';
 import '../../screens/auth/suspended_screen.dart';
 import '../../screens/auth/verify_email_screen.dart';
 import '../../screens/detection/how_it_works_screen.dart';
+import '../../screens/family/family_alerts_screen.dart';
+import '../../screens/family/family_screen.dart';
+import '../../screens/family/join_family_screen.dart';
+import '../../screens/family/sent_family_alerts_screen.dart';
 import '../../screens/feed/feed_detail_screen.dart';
 import '../../screens/feed/feed_screen.dart';
 import '../../screens/home/admin_home_screen.dart';
@@ -126,6 +130,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             FeedDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/home/family',
+        builder: (context, state) => const FamilyScreen(),
+      ),
+      GoRoute(
+        path: '/home/family/sent',
+        builder: (context, state) => const SentFamilyAlertsScreen(),
+      ),
+      GoRoute(
+        path: '/home/join-family',
+        builder: (context, state) => const JoinFamilyScreen(basePath: '/home'),
+      ),
+      GoRoute(
         path: '/analyst',
         builder: (context, state) => const AnalystHomeScreen(),
       ),
@@ -206,6 +222,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/family/feed/:id',
         builder: (context, state) =>
             FeedDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/family/alerts',
+        builder: (context, state) => const FamilyAlertsScreen(),
+      ),
+      GoRoute(
+        path: '/family/join',
+        builder: (context, state) =>
+            const JoinFamilyScreen(basePath: '/family'),
       ),
       GoRoute(
         path: '/how-it-works',

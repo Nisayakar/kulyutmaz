@@ -6,8 +6,10 @@ import '../../core/theme/risk_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/error_message.dart';
 import '../../core/utils/points_formatter.dart';
+import '../../models/app_role.dart';
 import '../../models/feed_campaign_detail.dart';
 import '../../models/risk_level.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/feed_provider.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
@@ -16,6 +18,7 @@ import '../../widgets/masked_text.dart';
 import '../../widgets/score_badge.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/status_chip.dart';
+import '../family/send_family_alert_sheet.dart';
 import 'feed_messages.dart';
 
 class FeedDetailScreen extends ConsumerWidget {
@@ -62,6 +65,7 @@ class FeedDetailScreen extends ConsumerWidget {
     final sampleText = campaign.sampleText;
     final primaryDomain = campaign.primaryDomain;
     final verifiedAt = campaign.verifiedAt;
+    final isUser = ref.watch(roleStateProvider).value?.role == AppRole.user;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -229,6 +233,18 @@ class FeedDetailScreen extends ConsumerWidget {
               ),
             ),
           ),
+          if (isUser) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.family_restroom),
+                label: const Text(AppStrings.familyAlertButton),
+                onPressed: () =>
+                    showSendFamilyAlertSheet(context, campaignId: id),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
         ],
       ),

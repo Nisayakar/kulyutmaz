@@ -11,6 +11,7 @@ import '../../widgets/icon_badge.dart';
 import '../../widgets/role_home_scaffold.dart';
 import '../../widgets/sms_protection_card.dart';
 import '../analysis/analysis_actions.dart';
+import '../family/family_home_card.dart';
 import '../feed/feed_home_card.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
@@ -109,6 +110,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
           ),
         ),
         const FeedHomeCard(basePath: '/home'),
+        const FamilyHomeCard(),
       ],
     );
   }
