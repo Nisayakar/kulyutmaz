@@ -37,7 +37,7 @@ Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 aras
 | 5 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/05-analist/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `005_analyst.sql` dosyasını SQL Editor'de çalıştır; analist test hesabını hazırla (`base.md` Bölüm 7). |
 | 6 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/06-dogrulanmis-akis/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `006_feed.sql` dosyasını SQL Editor'de çalıştır. |
 | 7 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/07-admin/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `007_admin.sql` dosyasını SQL Editor'de çalıştır, admin test hesabını oluştur (`base.md` Bölüm 7). |
-| 8 | `… pdd/moduller/08-aile/ …` | Modül dokümanında belirtilir. |
+| 8 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/08-aile/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `008_family.sql` dosyasını SQL Editor'de çalıştır, aile test hesabını kaydet ve davet koduyla bağla (`base.md` Bölüm 7–8). |
 | 9 | `… pdd/moduller/09-profil-ve-bildirimler/ …` | Modül dokümanında belirtilir. |
 
 Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir.

@@ -74,7 +74,7 @@ Rollerin ayrıntılı yetkileri her modülün `authorization.md` dosyasında ve 
 | Aile Üyesi | `family_viewer` | Yalnızca kendisine gönderilen uyarıları ve doğrulanmış dolandırıcılık akışını görüntüler |
 
 - Normal kayıt olan her kullanıcı `user` rolünü alır.
-- Davet koduyla kayıt olan kullanıcı `family_viewer` rolünü alır.
+- Kayıt olduktan sonra bir yakınının davet kodunu giren kullanıcı `family_viewer` rolüne geçer (Modül 08).
 - `analyst` ve `admin` rolleri yalnızca admin tarafından atanır.
 
 ---
