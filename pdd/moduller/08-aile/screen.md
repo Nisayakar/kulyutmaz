@@ -1,6 +1,6 @@
 # Modül 08 – Aile: Ekranlar (screen.md)
 
-Bu modülün ekranları `lib/screens/family/` klasöründedir. Genel arayüz kuralları `pdd/rule.md` Bölüm 6'da, renkler ve ortak parçalar `pdd/tasarim.md` dosyasındadır. Önceki modüllerden `IconBadge`, `LoadingView`, `ErrorView`, `EmptyView`, `LoadingButton`, `showAppSnackBar`, `errorMessage`, `formatDateTime`, `StatusChip` ve `SectionTitle` kullanılır.
+Bu modülün ekranları `lib/screens/family/` klasöründedir. Genel arayüz kuralları `pdd/rule.md` Bölüm 6'da, renkler ve ortak parçalar `pdd/tasarim.md` dosyasındadır. Paylaşım için `shareServiceProvider` (`logic.md` Bölüm 4) kullanılır. Önceki modüllerden `IconBadge`, `LoadingView`, `ErrorView`, `EmptyView`, `LoadingButton`, `showAppSnackBar`, `errorMessage`, `formatDateTime`, `StatusChip` ve `SectionTitle` kullanılır.
 
 Ortak parçalar `lib/screens/family/` içinde ayrı dosyalarda tutulabilir; davranışları aşağıdaki kurallara uyar.
 
@@ -52,8 +52,9 @@ Kartların hepsi `Card` içinde `ListTile`'dır: `leading` `IconBadge`, `title`,
    - **Çıkar:** onay penceresi (başlık `Aile üyesini çıkar`, metin `{ad} artık senin uyarılarını almayacak. Daha önce gönderdiğin uyarılar onda kalır.`, onay `Çıkar`) → `removeMember(linkId)`; başarıda `Aile üyesi çıkarıldı.`
    - Liste boşsa `ListTile(title: Text('Henüz aile üyen yok.'))`.
 3. `SectionTitle('Davet kodların')` ve `Card`:
-   - Her kod için `ListTile`: `title` kod (`titleMedium`, `letterSpacing: 2`), `subtitle` `inviteExpiryText(invite, DateTime.now())`, `trailing` `Row(mainAxisSize: MainAxisSize.min)`: süresi dolmamışsa `IconButton(Icons.copy, tooltip: 'Kopyala')`, ardından `IconButton(Icons.delete_outline, tooltip: 'Sil')`.
-   - **Kopyala:** `Clipboard.setData(ClipboardData(text: inviteShareText(invite)))`; ardından `Davet metni kopyalandı. İstediğin uygulamaya yapıştırıp yakınına gönderebilirsin.`
+   - Her kod için `ListTile`: `title` kod (`titleMedium`, `letterSpacing: 2`), `subtitle` `inviteExpiryText(invite, DateTime.now())`, `trailing` `Row(mainAxisSize: MainAxisSize.min)`: süresi dolmamışsa `IconButton(Icons.share_outlined, tooltip: 'Paylaş')` ve `IconButton(Icons.copy, tooltip: 'Kopyala')`, ardından `IconButton(Icons.delete_outline, tooltip: 'Sil')`.
+   - **Paylaş:** `ref.read(shareServiceProvider).shareText(inviteShareText(invite))` (`logic.md` Bölüm 4). Telefonun paylaşım menüsü açılır; başarı mesajı gösterilmez.
+   - **Kopyala:** `Clipboard.setData(ClipboardData(text: invite.code))`; ardından `Kod kopyalandı: {code}`.
    - **Sil:** onay penceresi (başlık `Davet kodunu sil`, metin `{code} kodu artık kullanılamayacak.`, onay `Sil`) → `deleteInvite(id)`; başarıda `Davet kodu silindi.`
    - Liste boşsa `ListTile(title: Text('Geçerli davet kodun yok.'))`.
    - Kartın altında 16 piksel iç boşluklu `LoadingButton('Davet kodu oluştur')` → `createInvite()`; başarıda `Davet kodu oluşturuldu: {code}`. Üye sayısı 5 ise düğme devre dışıdır ve altında `En fazla 5 aile üyesi ekleyebilirsin.` (`bodySmall`) yazar.
@@ -81,12 +82,12 @@ Kartların hepsi `Card` içinde `ListTile`'dır: `leading` `IconBadge`, `title`,
   1. Açıklama (`bodyMedium`):
      - `/home`: `Yakının sana bir Külyutmaz davet kodu gönderdiyse buraya gir. Hesabın aile üyesi hesabına dönüşür: yakınının gönderdiği uyarıları ve doğrulanmış dolandırıcılıkları görürsün.`
      - `/family`: `Başka bir yakınının davet kodunu girerek ondan da uyarı alabilirsin.`
-  2. 16 piksel, `TextFormField`: `labelText: 'Davet kodu'`, `hintText: 'ABCD2345'`, `textCapitalization: TextCapitalization.characters`, `autocorrect: false`, `enableSuggestions: false`, `maxLength: 12` (sayaç gizli), `validator: (v) => Validators.inviteCode(normalizeInviteCode(v ?? ''))`, `textInputAction: TextInputAction.done` (`onFieldSubmitted` göndermeyi başlatır).
+  2. 16 piksel, `TextFormField`: `labelText: 'Davet kodu'`, `hintText: 'ABCD2345'`, `textCapitalization: TextCapitalization.characters`, `autocorrect: false`, `enableSuggestions: false`, `maxLines: 1`, `maxLength` yok (davet metninin tamamı yapıştırılabilir), `validator: (v) => Validators.inviteCode(extractInviteCode(v ?? ''))`, `textInputAction: TextInputAction.done` (`onFieldSubmitted` göndermeyi başlatır).
   3. 24 piksel, `LoadingButton('Bağlan')`.
 - **Bağlan:**
   1. Form doğrulanır.
   2. `basePath == '/home'` ise onay penceresi: başlık `Aile üyesi hesabına geç`, metin `Hesabın aile üyesi hesabına dönüşecek. Mesaj analizi, ihbar ve otomatik SMS koruması kapanır; son analizlerin bu telefondan silinir. Bu işlem uygulamadan geri alınamaz.`, onay `Devam et`. Vazgeçilirse hiçbir şey yapılmaz.
-  3. `joinFamily(container, normalizeInviteCode(text))` çağrılır.
+  3. `joinFamily(container, extractInviteCode(text))` çağrılır.
   4. Başarıda `{ownerName ?? 'Yakının'} ile bağlantı kuruldu.` gösterilir. `roleChanged` ise başka bir şey yapılmaz: yönlendirici kullanıcıyı `/family` ana sayfasına götürür. `roleChanged` değilse `context.pop()`.
   5. Hatada `SnackBar` ile `errorMessage(error)`; alan ve yazılan kod yerinde kalır.
 

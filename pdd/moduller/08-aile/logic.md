@@ -459,10 +459,16 @@ JSON anahtarları fonksiyonların ve sorguların döndürdüğü kolon adlarıd�
 /// toUpperCase dil kuralı kullanmaz ('i' → 'I').
 String normalizeInviteCode(String raw);
 
+/// Girilen veya yapıştırılan metinden kodu çıkarır:
+/// 1. Metinde, önünde ve arkasında harf/rakam olmayan 8 karakterlik [A-Z0-9] dizisi varsa
+///    ilki döner (davet metninin tamamı yapıştırıldığında).
+/// 2. Yoksa normalizeInviteCode(raw) döner.
+String extractInviteCode(String raw);
+
 /// Notu sadeleştirir: baş/son boşluk silinir, boşsa null.
 String? normalizeFamilyNote(String raw);
 
-/// Panoya kopyalanan davet metni.
+/// Paylaşılan davet metni.
 String inviteShareText(FamilyInvite invite);
 
 /// Davet kodunun alt yazısı: süresi dolduysa 'Süresi doldu', değilse 'Son geçerlilik: {formatDateTime(expiresAt)}'.
@@ -495,7 +501,7 @@ String familyLinksSubtitle(List<FamilyPerson> people);
 | | `^[A-Z0-9]{8}$` ile eşleşmiyor | `Davet kodu 8 harf ve rakamdan oluşur.` |
 | `familyNote(String?)` | Boş olabilir; trim sonrası en fazla 300 | `Not en fazla 300 karakter olabilir.` |
 
-## 4. Kod Örneği: Davet Metni
+## 4. Davet Metni, Paylaşma ve Kopyalama
 
 ```dart
 String inviteShareText(FamilyInvite invite) =>
@@ -504,7 +510,12 @@ String inviteShareText(FamilyInvite invite) =>
     '${invite.code}. Kod ${formatDateTime(invite.expiresAt)} tarihine kadar geçerli.';
 ```
 
-Metin `AppStrings` içinde parametreli bir fonksiyon olarak da tutulabilir; çıktısı yukarıdakiyle aynı olmalıdır. Panoya kopyalama Flutter'ın kendi `Clipboard.setData(ClipboardData(text: ...))` metoduyla (`package:flutter/services.dart`) yapılır; yeni paket eklenmez.
+Metin `AppStrings` içinde parametreli bir fonksiyon olarak da tutulabilir; çıktısı yukarıdakiyle aynı olmalıdır.
+
+- **Paylaşma:** `share_plus` paketiyle (`pdd/base.md` Bölüm 3.2) yapılır. Paylaşım bir cihaz özelliği olduğu için `lib/services/share_service.dart` dosyasında `ShareService` sınıfı tanımlanır: `Future<void> shareText(String text)` → `SharePlus.instance.share(ShareParams(text: text))`. Sonuç (paylaşıldı / vazgeçildi) kullanılmaz. Provider `shareServiceProvider` (`Provider<ShareService>`, `lib/providers/family_provider.dart`). Ekran `ref.read(shareServiceProvider).shareText(inviteShareText(invite))` çağırır; hata olursa `SnackBar` ile `AppStrings.genericError`.
+- **Kopyalama:** yalnızca kod (`invite.code`) Flutter'ın kendi `Clipboard.setData(ClipboardData(text: ...))` metoduyla (`package:flutter/services.dart`) panoya alınır.
+
+`share_plus` eklenirken `flutter pub add share_plus:13.3.1` kullanılır ve `pubspec.yaml`'da sürüm `^` olmadan yazılır. Android derlemesi Android Gradle Plugin, Kotlin veya Gradle sürümü yüzünden başarısız olursa `pdd/base.md` Bölüm 3.2'deki en düşük sürümlere yükseltilir; Flutter sürümü değiştirilmez.
 
 ## 5. Sorgular (`lib/repositories/family_repository.dart`)
 
@@ -565,7 +576,7 @@ Testler `test/` klasöründe yazılır, Supabase'e ve telefona bağlanmaz.
 | Dosya | Senaryolar |
 |---|---|
 | `family_models_test.dart` | `FamilyPerson.fromJson`: tüm alanlar. `FamilyInvite.fromJson` ve `isExpiredAt`: `expiresAt`'ten önce `false`, tam o anda ve sonra `true`. `ReceivedFamilyAlert.fromJson`: tüm alanlar dolu; `sender_name`, `brand_name`, `category_name`, `note` `null`; `campaign_verified` `false`. `SentFamilyAlert.fromJson`: `recipient_name` ve `note` `null`. `JoinFamilyResult.fromJson`: `role_changed` `true` ve `false`, `owner_name` `null`. `SendAlertResult.fromJson`: `{sent: 2, skipped: 1}` |
-| `family_format_test.dart` | `normalizeInviteCode`: `' abcd-2345 '` → `'ABCD2345'`, `'AB CD 23 45'` → `'ABCD2345'`, `'xyzw9876'` → `'XYZW9876'`, `''` → `''`. `normalizeFamilyNote`: `'  Dikkat et  '` → `'Dikkat et'`, `'   '` → `null`. `inviteShareText`: kodu ve tarihi içerir. `inviteExpiryText`: süresi dolmamış → `Son geçerlilik: …`, dolmuş → `Süresi doldu`. `sendAlertResultMessage`: `(1, 0)`, `(2, 1)`, `(0, 2)` için üç metin. `familyHomeSubtitle`: `0` ve `2`. `familyAlertsSubtitle`: `0` ve `3`. `familyLinksSubtitle`: boş liste ve iki kişi (`'Elif Kavurga, Ali Kavurga'`) |
+| `family_format_test.dart` | `normalizeInviteCode`: `' abcd-2345 '` → `'ABCD2345'`, `'AB CD 23 45'` → `'ABCD2345'`, `'xyzw9876'` → `'XYZW9876'`, `''` → `''`. `extractInviteCode`: `inviteShareText(...)` ile üretilen metnin tamamı → kodun kendisi; `'abcd-2345'` → `'ABCD2345'`; `'Kod: WEF47XY9.'` → `'WEF47XY9'`; `'WEF47XY9X'` (9 karakter, tek parça) → `'WEF47XY9X'`. `normalizeFamilyNote`: `'  Dikkat et  '` → `'Dikkat et'`, `'   '` → `null`. `inviteShareText`: kodu ve tarihi içerir. `inviteExpiryText`: süresi dolmamış → `Son geçerlilik: …`, dolmuş → `Süresi doldu`. `sendAlertResultMessage`: `(1, 0)`, `(2, 1)`, `(0, 2)` için üç metin. `familyHomeSubtitle`: `0` ve `2`. `familyAlertsSubtitle`: `0` ve `3`. `familyLinksSubtitle`: boş liste ve iki kişi (`'Elif Kavurga, Ali Kavurga'`) |
 | `validators_test.dart` | `inviteCode`: `''` → `Davet kodunu gir.`; `'ABCD234'` (7) ve `'ABCD23456'` (9) hatalı; `'ABCD2345'` geçerli. `familyNote`: boş ve `null` geçerli; 300 karakter geçerli; 301 karakter hatalı |
 | `rpc_error_test.dart` | Yeni dokuz kod doğru metne çevrilir; `rate_limited` önceki metinde kalır |
 

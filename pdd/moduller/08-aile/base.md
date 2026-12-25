@@ -8,7 +8,7 @@ Kullanıcının dolandırıcılık riskine açık yakınlarını (ör. anne, bab
 
 Bu modülde yapılacaklar:
 
-1. **Ailem** ekranı (`user`): aile üyelerini listeleme ve çıkarma, davet kodu oluşturma, kopyalama ve silme.
+1. **Ailem** ekranı (`user`): aile üyelerini listeleme ve çıkarma, davet kodu oluşturma, paylaşma (WhatsApp gibi uygulamalarla), kopyalama ve silme.
 2. **Davet kodu gir** ekranı (`user` ve `family_viewer`): `user` hesabı kodu girince `family_viewer` olur; `family_viewer` hesabı başka bir yakınına daha bağlanır.
 3. Doğrulanmış kampanya ayrıntısına (Modül 06) **Ailemi uyar** düğmesi ve uyarı gönderme alt sayfası (`user`).
 4. **Gönderdiğim uyarılar** ekranı (`user`): kime, hangi kampanya için, okundu mu.
@@ -22,7 +22,6 @@ Bu modülde yapılacaklar:
 - Aile üyesi hesabının yeniden kullanıcı hesabına dönmesi. Uygulamada bu işlem yoktur; admin de bu rolü değiştiremez (Modül 07).
 - Aile üyesinin bağlantıyı kendisinin kaldırması. Bağlantıyı yalnızca kullanıcı (sahibi) kaldırır.
 - Doğrulanmamış (bekleyen veya güvenli) kampanyalar için uyarı gönderme.
-- Kodun başka uygulamalara doğrudan paylaşılması. Davet metni panoya kopyalanır; kullanıcı istediği uygulamaya yapıştırır (yeni paket eklenmez).
 - Telefonda anlık bildirim (push). Uyarılar uygulama içinde görünür; bildirim listesi Modül 09'dadır. Bu modül bildirim kaydını yalnızca oluşturur.
 - Aile üyesi için mesaj analizi, ihbar ve otomatik SMS koruması. Bu ekranlar yalnızca `user` rolündedir (Modül 03).
 
@@ -62,6 +61,7 @@ Yeni tablo, kolon veya RLS politikası **eklenmez**. Adım 0'daki `family_*` pol
 | `lib/core/utils/rpc_error_mapper.dart` | Yeni hata kodları (`rule.md` Bölüm 6) |
 | `lib/core/utils/validators.dart` | Yeni doğrulayıcılar (`logic.md` Bölüm 3.2) |
 | `lib/core/constants/app_strings.dart` | Bu modülün metinleri |
+| `pubspec.yaml` | `share_plus: 13.3.1` (`pdd/base.md` Bölüm 3.2) |
 
 ## 7. Elle Yapılacaklar
 
@@ -79,8 +79,8 @@ Hesap bu noktada `user` rolündedir. `family_viewer` rolüne SQL ile **geçirilm
 
 - `flutter analyze` hata ve uyarı vermez, `flutter test` tüm testleri geçer, `flutter build apk --debug` başarılı olur.
 - **Ana sayfa:** `user` hesabının ana sayfasında, **Doğrulanmış dolandırıcılıklar** kartından sonra **Ailem** kartı görünür; aile üyesi yokken alt yazısı `Yakınlarını ekle, dolandırıcılıklara karşı uyar` olur.
-- **Davet kodu:** Ana hesapla **Ailem → Davet kodu oluştur** basılınca 8 karakterlik bir kod listede görünür, altında son geçerlilik tarihi (7 gün sonrası) yazar. **Kopyala** davet metnini panoya alır. Üç geçerli kod varken dördüncüsü `Aynı anda en fazla 3 geçerli davet kodun olabilir. Kullanmadığın bir kodu sil.` gösterir. Kod silinebilir.
-- **Katılma:** `aile@kulyutmaz.test` (henüz `user`) ile giriş yapılır, **Ailem → Davet kodun mu var?** açılır, kod küçük harfle veya tireyle yazılsa da kabul edilir. Onay penceresinden sonra `{ana hesabın adı} ile bağlantı kuruldu.` görünür ve uygulama kendiliğinden **Aile Ekranı**'na geçer. **Bağlı olduğun yakınların** kartında ana hesabın adı yazar.
+- **Davet kodu:** Ana hesapla **Ailem → Davet kodu oluştur** basılınca 8 karakterlik bir kod listede görünür, altında son geçerlilik tarihi (7 gün sonrası) yazar. **Paylaş** telefonun paylaşım menüsünü açar; WhatsApp seçilince davet metni (kod ve tarih) mesaj kutusuna gelir. **Kopyala** yalnızca 8 karakterlik kodu panoya alır. Üç geçerli kod varken dördüncüsü `Aynı anda en fazla 3 geçerli davet kodun olabilir. Kullanmadığın bir kodu sil.` gösterir. Kod silinebilir.
+- **Katılma:** `aile@kulyutmaz.test` (henüz `user`) ile giriş yapılır, **Ailem → Davet kodun mu var?** açılır, kod küçük harfle veya tireyle yazılsa da kabul edilir; WhatsApp'tan gelen davet metninin tamamı yapıştırılsa da içindeki kod bulunur. Onay penceresinden sonra `{ana hesabın adı} ile bağlantı kuruldu.` görünür ve uygulama kendiliğinden **Aile Ekranı**'na geçer. **Bağlı olduğun yakınların** kartında ana hesabın adı yazar.
 - **Kod hataları:** Kullanılmış kod `Bu davet kodu daha önce kullanılmış.`, olmayan kod `Davet kodu geçersiz.` gösterir. Ana hesap kendi kodunu girerse `Kendi davet kodunu kullanamazsın.` görünür.
 - **Ailem:** Ana hesapta aile üyesi listede adıyla görünür, kullanılan kod listeden kalkar ve ana sayfa kartında `1 aile üyesi` yazar.
 - **Uyarı gönderme:** Ana hesapla doğrulanmış HGS kampanyasının ayrıntısında, sayfanın sonunda **Ailemi uyar** düğmesi görünür. Aile üyesi seçili gelir; not yazılıp **Uyarı gönder** basılınca `Uyarı 1 kişiye gönderildi.` görünür. Aynı kampanya için tekrar gönderilince `Seçtiğin yakınların bu kampanya için zaten uyarılmış.` görünür. **Gönderdiğim uyarılar** ekranında uyarı `Okunmadı` olarak listelenir.

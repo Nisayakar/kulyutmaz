@@ -11,12 +11,14 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 - Bir kullanıcının en fazla **5** aile üyesi olur. 5 üyesi olan kullanıcı kod oluşturamaz; onun kodu da kullanılamaz (`family_full`).
 - Bir kod yalnızca bir kez kullanılır. Kullanılan kod **Ailem** ekranındaki listeden kalkar.
 - Kullanılmamış kod (süresi dolmuş olsa da) silinebilir. Süresi dolmuş kod listede `Süresi doldu` olarak kalır ve kopyalanamaz.
-- **Kopyala** düğmesi kodu tek başına değil, davet metniyle birlikte panoya alır (`logic.md` Bölüm 4).
+- **Paylaş** düğmesi davet metnini (kod, geçerlilik tarihi ve kısa açıklama) telefonun paylaşım menüsüyle gönderir (`share_plus`, `logic.md` Bölüm 4). Kullanıcı WhatsApp, SMS veya istediği uygulamayı seçer.
+- **Kopyala** düğmesi yalnızca kodu panoya alır; böylece kod doğrudan **Davet kodu gir** alanına yapıştırılabilir.
+- Süresi dolmuş kod paylaşılamaz ve kopyalanamaz.
 
 ## 2. Kodu Kullanma ve Rol Geçişi
 
 - Kodu `user` ve `family_viewer` rolündeki hesaplar girebilir. `analyst` ve `admin` giremez.
-- Girilen metindeki harf ve rakam dışındaki karakterler (boşluk, tire) silinir ve harfler büyütülür (`abcd-2345` → `ABCD2345`). Sonuç 8 karakter değilse istek gönderilmez.
+- Girilen metin `extractInviteCode` ile koda çevrilir (`logic.md` Bölüm 3.1): metnin içinde tek başına duran 8 karakterlik büyük harf ve rakam dizisi varsa (davet metninin tamamı yapıştırıldığında) o alınır; yoksa harf ve rakam dışındaki karakterler (boşluk, tire) silinir ve harfler büyütülür (`abcd-2345` → `ABCD2345`). Sonuç 8 karakter değilse istek gönderilmez.
 - **`user` hesabı** kodu girince:
   - Önce onay penceresi gösterilir; hesap türünün değişeceği ve geri alınamayacağı açıkça yazar.
   - Rolü `family_viewer` olur. `assigned_by` daveti gönderen kullanıcı, `assigned_at` şimdiki zaman olur.

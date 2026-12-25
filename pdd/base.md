@@ -55,10 +55,11 @@ Projede yalnızca aşağıdaki paketler kullanılır. `pubspec.yaml` dosyasına 
 | `shared_preferences` | 2.5.6 | Ayarların ve son analizlerin cihazda saklanması |
 | `crypto` | 3.0.8 | Şablon özetinin (SHA-256) hesaplanması |
 | `intl` | 0.20.3 | Tarih ve saatlerin Türkçe biçimlendirilmesi |
+| `share_plus` | 13.3.1 | Aile davet metninin WhatsApp gibi uygulamalarla paylaşılması (Modül 08) |
 
 Flutter'ın yeni projeye varsayılan olarak eklediği paketler olduğu gibi bırakılır: `cupertino_icons` (1.0.8), geliştirme bağımlılığı olarak `flutter_test` ve `flutter_lints` (6.0.0). Bunların dışında paket eklenmez.
 
-Sürümler, Flutter 3.41.9 / Dart 3.11.5 ortamında `flutter pub add` ile çözümlenip doğrulanmıştır.
+Sürümler, Flutter 3.41.9 / Dart 3.11.5 ortamında `flutter pub add` ile çözümlenip doğrulanmıştır. `share_plus` 13.3.1, Android tarafında en az Android Gradle Plugin 8.12.1, Kotlin 2.2.0 ve Gradle 8.13 ister; proje bunlardan eskiyse yalnızca bu en düşük sürümlere yükseltilir (Modül 08).
 
 ---
 
