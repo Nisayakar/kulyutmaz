@@ -29,6 +29,24 @@ AppException mapRpcError(Object error) {
         return const AppException(AppStrings.brandRequired);
       case 'domain_taken':
         return const AppException(AppStrings.domainTaken);
+      case 'invalid_code':
+        return const AppException(AppStrings.invalidInviteCode);
+      case 'invite_used':
+        return const AppException(AppStrings.inviteUsed);
+      case 'invite_expired':
+        return const AppException(AppStrings.inviteExpired);
+      case 'own_invite':
+        return const AppException(AppStrings.ownInvite);
+      case 'already_linked':
+        return const AppException(AppStrings.alreadyLinked);
+      case 'family_full':
+        return const AppException(AppStrings.familyFull);
+      case 'invite_limit':
+        return const AppException(AppStrings.inviteLimit);
+      case 'has_family_members':
+        return const AppException(AppStrings.hasFamilyMembers);
+      case 'not_linked':
+        return const AppException(AppStrings.notLinked);
     }
     switch (error.code) {
       case '23505':

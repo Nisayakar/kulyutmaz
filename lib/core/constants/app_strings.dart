@@ -519,4 +519,131 @@ class AppStrings {
   static const duplicateRecord = 'Bu ad veya alan adı zaten kayıtlı.';
   static const recordInUse =
       'Bu kayıt başka kayıtlarda kullanıldığı için değiştirilemez.';
+
+  static const familyTitle = 'Ailem';
+  static const familyHomeTitle = 'Aile Ekranı';
+  static const familyHomeEmptySubtitle =
+      'Yakınlarını ekle ya da sana gelen davet kodunu gir';
+  static const familyMemberCountSuffix = 'aile üyesi';
+  static const familyAlertsCardTitle = 'Yakınlarından gelen uyarılar';
+  static const familyNoNewAlert = 'Yeni uyarı yok';
+  static const familyUnreadAlertSuffix = 'okunmamış uyarı';
+  static const familyLinksCardTitle = 'Bağlı olduğun yakınların';
+  static const familyNoLinkSubtitle =
+      'Henüz kimseye bağlı değilsin. Davet kodu gir.';
+
+  static const familyInfo =
+      "Davet kodu oluştur ve yakınına gönder. Yakının Külyutmaz'a kayıt olup "
+      'kodu girince aile üyen olur. Doğrulanmış bir dolandırıcılığın '
+      'ayrıntısından ona uyarı gönderebilirsin.';
+  static String familyMembersSection(int count) => 'Aile üyelerin ($count/5)';
+  static const familyMemberAdded = 'Eklenme';
+  static const familyRemoveTooltip = 'Çıkar';
+  static const familyRemoveTitle = 'Aile üyesini çıkar';
+  static String familyRemoveMessage(String name) =>
+      '$name artık senin uyarılarını almayacak. Daha önce gönderdiğin '
+      'uyarılar onda kalır.';
+  static const familyRemoveConfirm = 'Çıkar';
+  static const familyMemberRemoved = 'Aile üyesi çıkarıldı.';
+  static const familyNoMember = 'Henüz aile üyen yok.';
+  static const familyMemberLimit = 'En fazla 5 aile üyesi ekleyebilirsin.';
+
+  static const familyInvitesSection = 'Davet kodların';
+  static const familyNoInvite = 'Geçerli davet kodun yok.';
+  static const familyInviteExpired = 'Süresi doldu';
+  static const familyInviteValidUntil = 'Son geçerlilik';
+  static const familyShareTooltip = 'Paylaş';
+  static const familyCopyTooltip = 'Kopyala';
+  static const familyDeleteTooltip = 'Sil';
+  static String familyInviteShare(String code, String expiresAt) =>
+      'Külyutmaz davet kodun:\n'
+      '*$code*\n'
+      '\n'
+      'Uygulamaya kayıt ol, ana sayfadaki Ailem kartından "Davet kodun mu var?" '
+      'bölümüne bu kodu gir. Kod $expiresAt tarihine kadar geçerli.';
+  static String familyCodeCopied(String code) => 'Kod kopyalandı: $code';
+  static const familyDeleteInviteTitle = 'Davet kodunu sil';
+  static String familyDeleteInviteMessage(String code) =>
+      '$code kodu artık kullanılamayacak.';
+  static const familyDeleteInviteConfirm = 'Sil';
+  static const familyInviteDeleted = 'Davet kodu silindi.';
+  static const familyCreateInvite = 'Davet kodu oluştur';
+  static String familyInviteCreated(String code) =>
+      'Davet kodu oluşturuldu: $code';
+
+  static const familySentTitle = 'Gönderdiğim uyarılar';
+  static const familySentSubtitle =
+      'Yakınlarına gönderdiğin uyarılar ve okunma durumu';
+  static const familySentEmpty =
+      'Henüz uyarı göndermedin. Doğrulanmış bir dolandırıcılığın ayrıntısından '
+      'gönderebilirsin.';
+  static const familyUnknownPerson = 'Bilinmeyen kişi';
+  static const familyUnknownBrand = 'Bilinmeyen kurum';
+  static const familyAlertReadChip = 'Okundu';
+  static const familyAlertUnreadChip = 'Okunmadı';
+
+  static const familyJoinCardTitle = 'Davet kodun mu var?';
+  static const familyJoinCardSubtitle =
+      'Bir yakının seni aile üyesi olarak eklemek istiyorsa kodunu buraya gir.';
+  static const familyJoinTitle = 'Davet kodu gir';
+  static const familyJoinUserIntro =
+      'Yakının sana bir Külyutmaz davet kodu gönderdiyse buraya gir. Hesabın '
+      'aile üyesi hesabına dönüşür: yakınının gönderdiği uyarıları ve '
+      'doğrulanmış dolandırıcılıkları görürsün.';
+  static const familyJoinViewerIntro =
+      'Başka bir yakınının davet kodunu girerek ondan da uyarı alabilirsin.';
+  static const familyCodeLabel = 'Davet kodu';
+  static const familyCodeHint = 'ABCD2345';
+  static const familyJoinButton = 'Bağlan';
+  static const familyJoinConfirmTitle = 'Aile üyesi hesabına geç';
+  static const familyJoinConfirmMessage =
+      'Hesabın aile üyesi hesabına dönüşecek. Mesaj analizi, ihbar ve otomatik '
+      'SMS koruması kapanır; son analizlerin bu telefondan silinir. Bu işlem '
+      'uygulamadan geri alınamaz.';
+  static const familyJoinConfirm = 'Devam et';
+  static const familyDefaultOwner = 'Yakının';
+  static String familyJoined(String name) => '$name ile bağlantı kuruldu.';
+
+  static const familyReceivedTitle = 'Gelen uyarılar';
+  static const familyReceivedEmpty =
+      'Henüz uyarı yok. Yakınların bir dolandırıcılık gördüğünde seni buradan '
+      'uyarır.';
+  static const familyDefaultSender = 'Bir yakının';
+  static String familyAlertHeadline(String name) => '$name seni uyardı';
+  static const familyCampaignGone =
+      'Bu kampanya artık doğrulanmış listede değil.';
+
+  static const familyAlertButton = 'Ailemi uyar';
+  static const familyAlertSheetIntro =
+      'Seçtiğin yakınlarına bu dolandırıcılık hakkında uyarı gider.';
+  static const familySheetNoMember =
+      'Henüz aile üyen yok. Önce Ailem ekranından bir yakınını ekle.';
+  static const familyOpenFamily = 'Ailem ekranına git';
+  static const familyNoteLabel = 'Not (isteğe bağlı)';
+  static const familyNoteHint = 'Bu mesaj sana da gelirse linke tıklama.';
+  static const familySendButton = 'Uyarı gönder';
+  static String familyAlertSent(int count) => 'Uyarı $count kişiye gönderildi.';
+  static String familyAlertSkipped(int count) =>
+      '$count kişi bu kampanya için zaten uyarılmıştı.';
+  static const familyAlertAlreadySent =
+      'Seçtiğin yakınların bu kampanya için zaten uyarılmış.';
+
+  static const inviteCodeEmpty = 'Davet kodunu gir.';
+  static const inviteCodeInvalid = 'Davet kodu 8 harf ve rakamdan oluşur.';
+  static const familyNoteTooLong = 'Not en fazla 300 karakter olabilir.';
+
+  static const invalidInviteCode = 'Davet kodu geçersiz.';
+  static const inviteUsed = 'Bu davet kodu daha önce kullanılmış.';
+  static const inviteExpired =
+      'Bu davet kodunun süresi dolmuş. Yakınından yeni bir kod iste.';
+  static const ownInvite = 'Kendi davet kodunu kullanamazsın.';
+  static const alreadyLinked = 'Bu kişiyle zaten bağlısın.';
+  static const familyFull = 'Bir ailede en fazla 5 aile üyesi olabilir.';
+  static const inviteLimit =
+      'Aynı anda en fazla 3 geçerli davet kodun olabilir. Kullanmadığın bir '
+      'kodu sil.';
+  static const hasFamilyMembers =
+      'Aile üyelerin olduğu için aile üyesi hesabına geçemezsin. Önce onları '
+      'Ailem ekranından çıkar.';
+  static const notLinked = 'Seçtiğin kişilerden biri artık aile üyen değil.';
 }

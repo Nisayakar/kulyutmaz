@@ -8,6 +8,7 @@ class Validators {
   static final _letterPattern = RegExp(r'\p{L}', unicode: true);
   static final _digitPattern = RegExp(r'[0-9]');
   static final _codePattern = RegExp(r'^[0-9]{6}$');
+  static final _inviteCodePattern = RegExp(r'^[A-Z0-9]{8}$');
   static final _domainPattern = RegExp(
     r'^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$',
   );
@@ -86,6 +87,17 @@ class Validators {
     }
     return null;
   }
+
+  /// Değer `extractInviteCode` ile koda çevrilmiş gelir.
+  static String? inviteCode(String? value) {
+    final text = value ?? '';
+    if (text.isEmpty) return AppStrings.inviteCodeEmpty;
+    if (!_inviteCodePattern.hasMatch(text)) return AppStrings.inviteCodeInvalid;
+    return null;
+  }
+
+  static String? familyNote(String? value) =>
+      _length(value, 0, 300, AppStrings.familyNoteTooLong);
 
   static String? brandName(String? value) =>
       _length(value, 2, 60, AppStrings.adminBrandNameInvalid);
