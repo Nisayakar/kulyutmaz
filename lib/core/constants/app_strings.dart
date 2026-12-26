@@ -33,8 +33,6 @@ class AppStrings {
   static const sourceSms = 'Gelen SMS';
 
   static const analyzeCardTitle = 'Mesaj analiz et';
-  static const analyzeCardSubtitle =
-      'Şüpheli bir mesajı yapıştır, risk puanını öğren';
   static const analyzeTitle = 'Mesaj analizi';
   static const analyzeIntro =
       "Şüpheli bulduğun SMS'i aşağıya yapıştır. "
@@ -73,8 +71,11 @@ class AppStrings {
   static const historyCleared = 'Geçmiş temizlendi.';
 
   static const smsProtectionTitle = 'Otomatik SMS koruması';
-  static const smsProtectionOn = "Açık. Gelen SMS'ler cihazında analiz edilir.";
-  static const smsProtectionOff = "Kapalı. Gelen SMS'ler analiz edilmez.";
+  static const smsProtectionOnLabel = 'SMS KORUMASI AÇIK';
+  static const smsProtectionOffLabel = 'SMS KORUMASI KAPALI';
+  static const smsProtectionOnHeadline = 'Gelen mesajlara ben bakıyorum.';
+  static const smsProtectionOffHeadline =
+      "Koruma kapalı. Gelen SMS'ler taranmıyor.";
   static const smsProtectionEnabled = 'Otomatik SMS koruması açıldı.';
   static const smsProtectionDisabled = 'Otomatik SMS koruması kapatıldı.';
   static const smsProtectionWithoutNotifications =
@@ -288,7 +289,6 @@ class AppStrings {
   static const feedNoSample = 'Örnek mesaj yok.';
   static const feedNoLink = 'Link yok';
   static const feedReportersSuffix = 'kişi ihbar etti';
-  static const feedLastSeenPrefix = 'Son görülme';
   static const feedByAnalyst = 'Analist';
   static const feedByCommunity = 'Topluluk';
   static const feedVerifiedByAnalystText =
@@ -707,4 +707,45 @@ class AppStrings {
       'Xiaomi, Redmi, Oppo ve Vivo gibi telefonlarda açılan sayfada '
       '"Otomatik başlatma"yı aç.';
   static const appVersionLabel = 'Külyutmaz 1.0.0';
+
+  static const navHome = 'Ana sayfa';
+  static const navHistory = 'Geçmiş';
+  static const navFeed = 'Akış';
+
+  static String homeGreeting(String firstName) => 'Merhaba $firstName';
+  static const recentChecksTitle = 'Son kontroller';
+  static const seeAll = 'Tümü';
+  static const recentChecksEmpty =
+      'Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı bana göster.';
+
+  static const loginWelcome = 'Tekrar hoş geldin';
+  static const loginWelcomeBody = 'Kül nöbette. Kaldığın yerden devam et.';
+  static const registerWelcome = 'Aramıza hoş geldin';
+  static const registerWelcomeBody = 'Birkaç bilgiyle hesabını oluştur.';
+
+  static const analyzeBubble = 'Mesajı buraya yapıştır, ben bir koklayayım.';
+  static const analyzeChecksTitle = 'Kül neye bakar?';
+  static const analyzeChecks = [
+    'Kısa linkler',
+    'Aciliyet dili',
+    'Kurum taklidi',
+    'Para ya da kod isteği',
+    'Bilinen kampanyalar',
+  ];
+
+  static const reportBubble =
+      'İhbarın analistlere gider. Onaylanırsa akışa düşer ve herkesi korur.';
+
+  static const analyzeClear = 'Temizle';
+
+  static const notificationsToday = 'Bugün';
+  static const notificationsYesterday = 'Dün';
+  static const notificationsThisWeek = 'Bu hafta';
+  static const notificationsOlder = 'Daha eski';
+  static const notificationsEnd = 'Daha eskisi yok.';
+
+  static const familyCodeHeading = 'DAVET KODUN';
+  static const familyAlertsOpen = 'Uyarıları gör';
+  static const familyAlertsCalm =
+      'Şu an yeni uyarı yok. Bir şey olursa sana hemen haber veririm.';
 }

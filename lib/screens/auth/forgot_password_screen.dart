@@ -7,6 +7,8 @@ import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/email_field.dart';
+import '../../widgets/kul_bubble.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../../widgets/password_field.dart';
 
@@ -81,9 +83,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Hesabına kayıtlı e-posta adresini gir. '
-            'Sana 6 haneli bir kod göndereceğiz.',
+          const KulBubble(
+            mood: KulMood.calm,
+            mascotSize: 80,
+            text:
+                'Hesabına kayıtlı e-posta adresini gir. '
+                'Sana 6 haneli bir kod göndereceğiz.',
           ),
           const SizedBox(height: 16),
           EmailField(controller: _emailController),
@@ -104,7 +109,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$email adresine gönderilen 6 haneli kodu ve yeni şifreni gir.'),
+          KulBubble(
+            mood: KulMood.calm,
+            mascotSize: 80,
+            text:
+                '$email adresine gönderilen 6 haneli kodu ve yeni şifreni gir.',
+          ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _codeController,
@@ -158,7 +168,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: email == null
               ? _emailStage(isLoading)
               : _resetStage(email, isLoading),

@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
-import 'app_logo.dart';
+import 'kul_mascot.dart';
 
 class AppBrandHeader extends StatelessWidget {
-  const AppBrandHeader({super.key, this.logoSize = 96});
+  const AppBrandHeader({
+    super.key,
+    this.mood = KulMood.calm,
+    this.mascotSize = 120,
+  });
 
-  final double logoSize;
+  final KulMood mood;
+  final double mascotSize;
 
   @override
   Widget build(BuildContext context) {
@@ -16,13 +21,11 @@ class AppBrandHeader extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppLogo(size: logoSize),
+        KulMascot(mood: mood, size: mascotSize),
         const SizedBox(height: 16),
         Text(
           AppStrings.appName,
-          style: textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: textTheme.headlineMedium,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),

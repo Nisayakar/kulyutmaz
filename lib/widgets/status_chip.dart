@@ -11,19 +11,17 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = riskLevelColor(context, tone);
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        color: riskLevelContainerColor(context, tone),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: color,
-          fontWeight: FontWeight.bold,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: riskLevelColor(context, tone),
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

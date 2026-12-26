@@ -8,6 +8,7 @@ import '../../core/utils/error_message.dart';
 import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 
 class VerifyEmailScreen extends ConsumerStatefulWidget {
@@ -90,17 +91,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  Icons.mark_email_unread_outlined,
-                  size: 64,
-                  color: theme.colorScheme.primary,
-                ),
+                const Center(child: KulMascot(mood: KulMood.happy, size: 110)),
                 const SizedBox(height: 16),
                 Text(
                   'Son bir adım kaldı',

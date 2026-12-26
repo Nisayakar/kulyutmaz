@@ -11,16 +11,28 @@ class ScoreBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = riskLevelColor(context, level);
-
-    return CircleAvatar(
-      radius: 22,
-      backgroundColor: color.withValues(alpha: 0.12),
-      child: Text(
-        '$score',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.bold,
+    return Semantics(
+      label: 'Risk puanı $score, ${level.label}',
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 52, minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: riskLevelContainerColor(context, level),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        // Çarpanlar rozetin satırın tamamına yayılmasını engeller.
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            '${riskLevelSymbol(level)} $score',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: riskLevelColor(context, level),
+            ),
+          ),
         ),
       ),
     );

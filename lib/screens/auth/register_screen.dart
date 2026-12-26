@@ -10,6 +10,7 @@ import '../../models/city.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/city_provider.dart';
 import '../../widgets/email_field.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../../widgets/password_field.dart';
 
@@ -120,12 +121,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Center(
+                  child: KulMascot(
+                    mood: KulMood.happy,
+                    size: 104,
+                    showHalo: false,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  AppStrings.registerWelcome,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  AppStrings.registerWelcomeBody,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,

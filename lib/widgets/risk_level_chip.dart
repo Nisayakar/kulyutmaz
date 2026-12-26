@@ -10,19 +10,17 @@ class RiskLevelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = riskLevelColor(context, level);
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        color: riskLevelContainerColor(context, level),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        level.label,
+        '${riskLevelSymbol(level)} ${level.label}',
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: color,
-          fontWeight: FontWeight.bold,
+          color: riskLevelColor(context, level),
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

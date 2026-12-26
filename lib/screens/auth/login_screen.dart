@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/app_strings.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/utils/error_message.dart';
 import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/app_brand_header.dart';
+import '../../widgets/decor_circle.dart';
 import '../../widgets/email_field.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../../widgets/password_field.dart';
 
@@ -62,58 +64,91 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final isLoading = ref.watch(authControllerProvider).isLoading;
 
+    final theme = Theme.of(context);
+
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const AppBrandHeader(),
-                const SizedBox(height: 24),
-                Text(
-                  'Giriş yap',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 16),
-                EmailField(controller: _emailController),
-                const SizedBox(height: 16),
-                PasswordField(
-                  controller: _passwordController,
-                  label: 'Şifre',
-                  validator: Validators.loginPassword,
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.go('/forgot-password'),
-                    child: const Text('Şifremi unuttum'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LoadingButton(
-                  label: 'Giriş yap',
-                  isLoading: isLoading,
-                  onPressed: _submit,
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            top: -230,
+            left: -100,
+            right: -100,
+            child: Center(
+              child: DecorCircle(
+                size: 420,
+                color: theme.colorScheme.primaryContainer,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Hesabın yok mu?'),
-                    TextButton(
-                      onPressed: () => context.go('/register'),
-                      child: const Text('Kayıt ol'),
+                    const Center(
+                      child: KulMascot(
+                        mood: KulMood.calm,
+                        size: 140,
+                        showHalo: false,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      AppStrings.loginWelcome,
+                      style: theme.textTheme.headlineMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      AppStrings.loginWelcomeBody,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 28),
+                    EmailField(controller: _emailController),
+                    const SizedBox(height: 16),
+                    PasswordField(
+                      controller: _passwordController,
+                      label: 'Şifre',
+                      validator: Validators.loginPassword,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => context.go('/forgot-password'),
+                        child: const Text('Şifremi unuttum'),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    LoadingButton(
+                      label: 'Giriş yap',
+                      isLoading: isLoading,
+                      onPressed: _submit,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('Hesabın yok mu?'),
+                        TextButton(
+                          onPressed: () => context.go('/register'),
+                          child: const Text('Kayıt ol'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

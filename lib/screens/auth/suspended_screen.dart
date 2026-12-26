@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/risk_colors.dart';
 import '../../core/utils/error_message.dart';
 import '../../core/utils/snack_bar_helper.dart';
-import '../../models/risk_level.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/kul_mascot.dart';
 
 class SuspendedScreen extends ConsumerWidget {
   const SuspendedScreen({super.key});
@@ -29,15 +28,11 @@ class SuspendedScreen extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.block,
-                  size: 72,
-                  color: riskLevelColor(context, RiskLevel.high),
-                ),
+                const KulMascot(mood: KulMood.alert, size: 120),
                 const SizedBox(height: 16),
                 Text(
                   'Hesabın askıya alındı',
