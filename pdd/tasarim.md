@@ -2,6 +2,8 @@
 
 Bu adım uygulamanın görsel kimliğini kurar: logo, uygulama ikonu, bildirim ikonu, açılış ekranı, renkler, yazı tipi, açık ve koyu tema. Modül 02'den sonra, Modül 03'ten önce uygulanır. Bu adımdan sonraki tüm ekranlar buradaki kurallara uyar.
 
+> **Güncelleme (Adım T2):** Yazı tipi, renkler, tema, ortak widget görünümleri ve açılış zemin rengi `pdd/tasarim-2/` klasöründeki yeni tasarımla değişmiştir. Logo, uygulama ikonu ve bildirim ikonu da Kül'e göre yeniden çizilmiştir (`pdd/tasarim-2/01-tema-ve-maskot.md` Bölüm 8.1); dosya adları ve bu dosyadaki Android ayarları (Bölüm 2–3 ve 4'teki logo satırı) geçerliliğini korur; Bölüm 1'deki yazı tipi ve renk geçişi, Bölüm 4'teki `fonts:` bölümü, Bölüm 3.2'deki açılış renkleri ve Bölüm 5–8 için `pdd/tasarim-2/` geçerlidir.
+
 ## 1. Görsel Kimlik
 
 - **Logo:** Turuncu renk geçişli, köşeleri yuvarlatılmış kare içinde kaşları çatık, uyanık bir baykuş. Baykuş, uygulamanın adındaki "kül yutmaz" (kolay kandırılamaz) anlamını temsil eder.

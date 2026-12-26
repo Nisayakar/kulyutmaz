@@ -12,6 +12,7 @@ pdd/
 ├── veritabani.md      → tablolar, ilişkiler, RLS politikaları, tetikleyiciler, başlangıç verisi
 ├── kurulum.md         → Adım 0: proje iskeleti
 ├── tasarim.md         → Adım T: logo, ikonlar, renkler, açık ve koyu tema
+├── tasarim-2/         → Adım T2: yeni görsel tasarım (Kül maskotu, tema, ekran görünümleri)
 ├── prompt-log.md      → hangi adımın ne zaman, hangi sonuçla çalıştırıldığının kaydı
 └── moduller/
     └── NN-modul-adi/
@@ -39,8 +40,11 @@ Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 aras
 | 7 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/07-admin/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `007_admin.sql` dosyasını SQL Editor'de çalıştır, admin test hesabını oluştur (`base.md` Bölüm 7). |
 | 8 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/08-aile/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `008_family.sql` dosyasını SQL Editor'de çalıştır, aile test hesabını kaydet ve davet koduyla bağla (`base.md` Bölüm 7–8). |
 | 9 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md, pdd/tasarim.md dosyalarını ve pdd/moduller/09-profil-ve-bildirimler/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `009_notifications.sql` dosyasını SQL Editor'de çalıştır; Supabase'de "Secure password change" kapalı olmalı (`base.md` Bölüm 7). |
+| T2.1 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/base.md ve pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını oku ve bu tasarım adımını uygula.` | Önce: `assets/fonts/` altındaki Plus Jakarta Sans dosyaları repoda olmalı. Sonra: uygulamayı yeniden derle. |
+| T2.2 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/base.md, pdd/tasarim-2/01-tema-ve-maskot.md ve pdd/tasarim-2/02-kullanici-akisi.md dosyalarını oku ve bu tasarım adımını uygula.` | Sonra: uygulamayı yeniden derle. |
+| T2.3 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/ klasöründeki base.md, 01-tema-ve-maskot.md, 02-kullanici-akisi.md ve 03-diger-ekranlar.md dosyalarını oku ve bu tasarım adımını uygula.` | Sonra: uygulamayı yeniden derle. |
 
-Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir.
+Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir. Adım T2.1–T2.3 Modül 09'dan sonra, sırayla ve ayrı günlerde uygulanır.
 
 ## Kurallar
 

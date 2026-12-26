@@ -110,10 +110,10 @@ Bir dosyada yalnızca bir genel (public) sınıf bulunur ve dosya adı sınıf a
 
 ### 6.1 Tema ve Görsel Kimlik
 
-- Logo, ikonlar, renkler, yazı tipi ve açık/koyu tema `pdd/tasarim.md` dosyasında tanımlıdır. Tasarım adımından sonraki tüm ekranlar bu kurallara uyar.
+- Logo, uygulama ikonu ve bildirim ikonu `pdd/tasarim.md` dosyasında; renkler, yazı tipi, açık/koyu tema, Kül maskotu ve ekran görünümleri `pdd/tasarim-2/` klasöründe (Adım T2) tanımlıdır. Tasarım adımlarından sonraki tüm ekranlar bu kurallara uyar.
 - Material 3 kullanılır. Uygulama telefonun açık/koyu mod ayarını izler (`ThemeMode.system`). Her ekran iki temada da okunur olmalıdır.
 - Ekranlarda renk kodu doğrudan yazılmaz. Renkler `Theme.of(context).colorScheme` üzerinden, risk renkleri `riskLevelColor(context, level)` fonksiyonuyla alınır. Marka renkleri `lib/core/theme/app_colors.dart` dosyasındadır.
-- Yazı tipi Poppins'tir (`assets/fonts/`). Başka yazı tipi eklenmez.
+- Yazı tipi Plus Jakarta Sans'tır (`assets/fonts/`, Adım T2.1). Başka yazı tipi eklenmez.
 - Kartlardaki `ListTile`'ların sol ikonu `IconBadge` ile gösterilir.
 
 ### 6.2 Ekran durumları
@@ -122,9 +122,9 @@ Veri yükleyen her ekran üç durumu gösterir. Bunun için `lib/widgets/` altı
 
 | Durum | Widget | Görünüm |
 |---|---|---|
-| Yükleniyor | `LoadingView` | Ortada `CircularProgressIndicator` |
-| Hata | `ErrorView` | Hata ikonu, Türkçe hata mesajı, "Tekrar dene" butonu |
-| Boş | `EmptyView` | İkon ve ekrana özel Türkçe mesaj (ör. "Henüz ihbarın yok") |
+| Yükleniyor | `LoadingView` | Büyüteçli Kül ve ince ilerleme çubuğu (Adım T2.1) |
+| Hata | `ErrorView` | Şüphelenen Kül, Türkçe hata mesajı, "Tekrar dene" butonu |
+| Boş | `EmptyView` | Uyuyan Kül ve ekrana özel Türkçe mesaj (ör. "Henüz ihbarın yok") |
 
 ### 6.3 Formlar
 
