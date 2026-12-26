@@ -8,6 +8,14 @@ class PermissionService {
 
   Future<bool> isSmsGranted() => Permission.sms.isGranted;
 
+  Future<bool> isNotificationGranted() => Permission.notification.isGranted;
+
+  Future<bool> isBatteryOptimizationIgnored() =>
+      Permission.ignoreBatteryOptimizations.isGranted;
+
+  Future<bool> requestIgnoreBatteryOptimization() async =>
+      (await Permission.ignoreBatteryOptimizations.request()).isGranted;
+
   Future<void> openSettings() async {
     await openAppSettings();
   }

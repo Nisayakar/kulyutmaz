@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:another_telephony/telephony.dart';
 
-import '../core/constants/risk_constants.dart';
 import '../core/utils/message_text.dart';
 import '../models/analysis_record.dart';
 import '../models/analysis_source.dart';
@@ -43,7 +42,7 @@ class SmsProcessor {
         source: AnalysisSource.sms,
         ruleSet: ruleSet,
       );
-      if (record.result.score >= notificationThreshold) {
+      if (record.result.score >= await _settings.notificationThreshold()) {
         try {
           await _alertSink.showRiskAlert(record);
         } catch (_) {
