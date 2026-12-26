@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../screens/account/change_password_screen.dart';
+import '../../screens/account/notifications_screen.dart';
+import '../../screens/account/profile_screen.dart';
+import '../../screens/account/settings_screen.dart';
 import '../../screens/admin/admin_audit_screen.dart';
 import '../../screens/admin/admin_brand_edit_screen.dart';
 import '../../screens/admin/admin_brands_screen.dart';
@@ -232,6 +236,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const JoinFamilyScreen(basePath: '/family'),
       ),
+      for (final base in ['/home', '/analyst', '/admin', '/family']) ...[
+        GoRoute(
+          path: '$base/notifications',
+          builder: (context, state) => NotificationsScreen(basePath: base),
+        ),
+        GoRoute(
+          path: '$base/profile',
+          builder: (context, state) => ProfileScreen(basePath: base),
+        ),
+        GoRoute(
+          path: '$base/profile/password',
+          builder: (context, state) => ChangePasswordScreen(basePath: base),
+        ),
+        GoRoute(
+          path: '$base/settings',
+          builder: (context, state) => SettingsScreen(basePath: base),
+        ),
+      ],
       GoRoute(
         path: '/how-it-works',
         builder: (context, state) => const HowItWorksScreen(),

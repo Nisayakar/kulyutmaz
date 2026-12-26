@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'providers/settings_provider.dart';
+import 'services/app_settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +16,14 @@ Future<void> main() async {
   await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.supabaseAnonKey,
+    // Arka plandayken de bildirim alınabilmesi için bağlantı kesilmez.
+    realtimeLifecycleOptions: const RealtimeLifecycleOptions.manual(),
   );
-  runApp(const ProviderScope(child: KulyutmazApp()));
+  final themeMode = await AppSettingsStore().themeMode();
+  runApp(
+    ProviderScope(
+      overrides: [initialThemeModeProvider.overrideWithValue(themeMode)],
+      child: const KulyutmazApp(),
+    ),
+  );
 }

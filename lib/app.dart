@@ -7,6 +7,8 @@ import 'core/constants/app_strings.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/analysis_provider.dart';
+import 'providers/notification_provider.dart';
+import 'providers/settings_provider.dart';
 import 'providers/sms_protection_provider.dart';
 
 class KulyutmazApp extends ConsumerStatefulWidget {
@@ -23,9 +25,12 @@ class _KulyutmazAppState extends ConsumerState<KulyutmazApp> {
   @override
   void initState() {
     super.initState();
-    // Arka planda eklenen SMS analizleri uygulamaya dönünce görünsün.
+    // Arka planda eklenen analizler ve bildirimler dönünce görünsün.
     _lifecycleListener = AppLifecycleListener(
-      onResume: () => ref.invalidate(analysisHistoryProvider),
+      onResume: () => ref
+        ..invalidate(analysisHistoryProvider)
+        ..invalidate(notificationsProvider)
+        ..invalidate(unreadNotificationCountProvider),
     );
     _listenNotificationTaps();
     _listenSharedText();
@@ -67,12 +72,13 @@ class _KulyutmazAppState extends ConsumerState<KulyutmazApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(notificationRealtimeProvider);
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

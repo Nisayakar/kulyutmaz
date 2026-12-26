@@ -6,6 +6,7 @@ import '../core/constants/app_strings.dart';
 import '../core/utils/error_message.dart';
 import '../core/utils/snack_bar_helper.dart';
 import '../providers/auth_provider.dart';
+import '../screens/account/notification_bell_button.dart';
 import 'error_view.dart';
 import 'hero_card.dart';
 import 'icon_badge.dart';
@@ -64,6 +65,14 @@ class RoleHomeScaffold extends ConsumerWidget {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          if (role != null) ...[
+            NotificationBellButton(basePath: role.homePath),
+            IconButton(
+              icon: const Icon(Icons.account_circle_outlined),
+              tooltip: AppStrings.profileTitle,
+              onPressed: () => context.push('${role.homePath}/profile'),
+            ),
+          ],
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Çıkış yap',
