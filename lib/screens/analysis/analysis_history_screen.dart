@@ -10,8 +10,10 @@ import '../../models/analysis_record.dart';
 import '../../providers/analysis_provider.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/score_badge.dart';
+import '../../widgets/user_bottom_nav.dart';
 
 class AnalysisHistoryScreen extends ConsumerWidget {
   const AnalysisHistoryScreen({super.key});
@@ -62,25 +64,36 @@ class AnalysisHistoryScreen extends ConsumerWidget {
             ),
         ],
       ),
+      extendBody: true,
+      bottomNavigationBar: const UserBottomNav(current: UserTab.history),
       body: SafeArea(
+        // Liste, yüzen alt menünün arkasından kayar.
+        bottom: false,
         child: history.when(
-          loading: () => const LoadingView(),
-          error: (error, _) => ErrorView(
-            message: errorMessage(error),
-            onRetry: () => ref.invalidate(analysisHistoryProvider),
+          loading: () => const SafeArea(top: false, child: LoadingView()),
+          error: (error, _) => SafeArea(
+            top: false,
+            child: ErrorView(
+              message: errorMessage(error),
+              onRetry: () => ref.invalidate(analysisHistoryProvider),
+            ),
           ),
           data: (records) => records.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.historyEmpty,
-                  icon: Icons.history,
+              ? const SafeArea(
+                  top: false,
+                  child: EmptyView(message: AppStrings.historyEmpty),
                 )
-              : _list(ref, records),
+              : _list(context, ref, records),
         ),
       ),
     );
   }
 
-  Widget _list(WidgetRef ref, List<AnalysisRecord> records) {
+  Widget _list(
+    BuildContext context,
+    WidgetRef ref,
+    List<AnalysisRecord> records,
+  ) {
     return RefreshIndicator(
       onRefresh: () async {
         try {
@@ -91,13 +104,18 @@ class AnalysisHistoryScreen extends ConsumerWidget {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          UserBottomNav.contentSpace(context),
+        ),
         itemCount: records.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final record = records[index];
           final result = record.result;
-          return Card(
+          final card = Card(
             child: ListTile(
               leading: ScoreBadge(score: result.score, level: result.level),
               title: Text(
@@ -112,6 +130,7 @@ class AnalysisHistoryScreen extends ConsumerWidget {
               onTap: () => context.push('/home/result/${record.id}'),
             ),
           );
+          return index < 6 ? FadeSlideIn(index: index, child: card) : card;
         },
       ),
     );

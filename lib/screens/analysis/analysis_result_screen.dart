@@ -14,8 +14,11 @@ import '../../services/feed_params.dart';
 import '../../services/report_draft.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/message_bubble_card.dart';
 import '../../widgets/risk_level_chip.dart';
+import '../../widgets/risk_score_ring.dart';
 import '../../widgets/rule_hit_tile.dart';
 import '../feed/feed_messages.dart';
 
@@ -26,25 +29,29 @@ class AnalysisResultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(analysisRecordProvider(id));
+    // Seviye bilinince üst çubuk özet bölümünün rengini alır.
+    final level = value.value?.result.level;
+
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.resultTitle)),
+      appBar: AppBar(
+        title: const Text(AppStrings.resultTitle),
+        backgroundColor: level == null
+            ? null
+            : riskLevelContainerColor(context, level),
+      ),
       body: SafeArea(
-        child: ref
-            .watch(analysisRecordProvider(id))
-            .when(
-              skipLoadingOnRefresh: false,
-              loading: () => const LoadingView(),
-              error: (error, _) => ErrorView(
-                message: errorMessage(error),
-                onRetry: () => ref.invalidate(analysisRecordProvider(id)),
-              ),
-              data: (record) => record == null
-                  ? const EmptyView(
-                      message: AppStrings.resultNotFound,
-                      icon: Icons.search_off,
-                    )
-                  : _content(context, ref, record),
-            ),
+        child: value.when(
+          skipLoadingOnRefresh: false,
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: errorMessage(error),
+            onRetry: () => ref.invalidate(analysisRecordProvider(id)),
+          ),
+          data: (record) => record == null
+              ? const EmptyView(message: AppStrings.resultNotFound)
+              : _content(context, ref, record),
+        ),
       ),
     );
   }
@@ -134,19 +141,18 @@ class AnalysisResultScreen extends ConsumerWidget {
         .watch(verifiedMatchProvider(recordFingerprint(record)))
         .value;
     if (match == null) return const [];
+    final color = riskLevelColor(context, RiskLevel.high);
     return [
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       Card(
+        color: riskLevelContainerColor(context, RiskLevel.high),
         child: ListTile(
-          leading: Icon(
-            Icons.gpp_bad_outlined,
-            color: riskLevelColor(context, RiskLevel.high),
-          ),
+          leading: Icon(Icons.gpp_bad_outlined, color: color),
           title: Text(
             AppStrings.feedMatchTitle,
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ).textTheme.titleMedium?.copyWith(color: color),
           ),
           subtitle: Text(verifiedMatchSubtitle(match)),
           trailing: const Icon(Icons.chevron_right),
@@ -156,96 +162,125 @@ class AnalysisResultScreen extends ConsumerWidget {
     ];
   }
 
-  Widget _content(BuildContext context, WidgetRef ref, AnalysisRecord record) {
+  Widget _summary(BuildContext context, AnalysisRecord record) {
     final textTheme = Theme.of(context).textTheme;
     final result = record.result;
-    final verdict = switch (result.level) {
-      RiskLevel.low => AppStrings.verdictLow,
-      RiskLevel.medium => AppStrings.verdictMedium,
-      RiskLevel.high => AppStrings.verdictHigh,
+    final (verdict, mood) = switch (result.level) {
+      RiskLevel.low => (AppStrings.verdictLow, KulMood.happy),
+      RiskLevel.medium => (AppStrings.verdictMedium, KulMood.alert),
+      RiskLevel.high => (AppStrings.verdictHigh, KulMood.alarm),
     };
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                RiskLevelChip(level: result.level),
-                const SizedBox(height: 12),
-                Text(
-                  '${result.score}/100',
-                  style: textTheme.headlineLarge?.copyWith(
-                    color: riskLevelColor(context, result.level),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  verdict,
-                  style: textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '${record.source.label} · '
-                  '${formatDateTime(record.analyzedAt)}',
-                  style: textTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-        ..._matchSection(context, ref, record),
-        ..._reportSection(context, record),
-        ..._appealSection(context, record),
-        const SizedBox(height: 24),
-        Text(AppStrings.whyTitle, style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (result.hits.isEmpty)
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.check_circle_outline,
-                color: riskLevelColor(context, RiskLevel.low),
-              ),
-              title: const Text(AppStrings.noRuleHits),
-            ),
-          )
-        else
-          for (final hit in result.hits) ...[
-            RuleHitTile(hit: hit),
-            const SizedBox(height: 8),
-          ],
-        if (result.linkHosts.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text(AppStrings.linkHostsTitle, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      decoration: BoxDecoration(
+        color: riskLevelContainerColor(context, result.level),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(40)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (final host in result.linkHosts) Chip(label: Text(host)),
+              // Halkanın izi zeminle aynı renkte olduğu için içi kart rengidir.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Theme.of(context).cardTheme.color,
+                ),
+                child: RiskScoreRing(
+                  score: result.score,
+                  level: result.level,
+                  size: 170,
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(-24, 34),
+                child: KulMascot(mood: mood, size: 104, showHalo: false),
+              ),
             ],
           ),
-        ],
-        const SizedBox(height: 24),
-        Text(AppStrings.messageLabel, style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SelectableText(record.text),
+          const SizedBox(height: 10),
+          RiskLevelChip(level: result.level),
+          const SizedBox(height: 10),
+          Text(
+            verdict,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 10),
+          Text(
+            '${record.source.label} · ${formatDateTime(record.analyzedAt)}',
+            style: textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, WidgetRef ref, AnalysisRecord record) {
+    final textTheme = Theme.of(context).textTheme;
+    final sectionStyle = textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+    );
+    final result = record.result;
+    final details = [
+      ..._matchSection(context, ref, record),
+      ..._reportSection(context, record),
+      ..._appealSection(context, record),
+      const SizedBox(height: 24),
+      Text(AppStrings.whyTitle, style: sectionStyle),
+      const SizedBox(height: 8),
+      if (result.hits.isEmpty)
+        Card(
+          child: ListTile(
+            leading: Icon(
+              Icons.check_circle_outline,
+              color: riskLevelColor(context, RiskLevel.low),
+            ),
+            title: const Text(AppStrings.noRuleHits),
+          ),
+        )
+      else
+        for (final hit in result.hits) ...[
+          RuleHitTile(hit: hit),
+          const SizedBox(height: 8),
+        ],
+      if (result.linkHosts.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Text(AppStrings.linkHostsTitle, style: sectionStyle),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final host in result.linkHosts) Chip(label: Text(host)),
+          ],
         ),
-        const SizedBox(height: 16),
-        Text(
-          '${AppStrings.ruleSetVersion}: ${result.ruleSetVersion}',
-          style: textTheme.bodySmall,
-          textAlign: TextAlign.center,
+      ],
+      const SizedBox(height: 24),
+      Text(AppStrings.messageLabel, style: sectionStyle),
+      const SizedBox(height: 8),
+      MessageBubbleCard(child: SelectableText(record.text)),
+      const SizedBox(height: 16),
+      Text(
+        '${AppStrings.ruleSetVersion}: ${result.ruleSetVersion}',
+        style: textTheme.bodySmall,
+        textAlign: TextAlign.center,
+      ),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        _summary(context, record),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: details,
+          ),
         ),
       ],
     );

@@ -9,6 +9,7 @@ import '../../providers/appeal_provider.dart';
 import '../../widgets/appeal_status_chip.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/score_badge.dart';
 import 'appeal_detail_sheet.dart';
@@ -29,10 +30,7 @@ class MyAppealsTab extends ConsumerWidget {
         onRetry: () => ref.invalidate(myAppealsProvider),
       ),
       data: (items) => items.isEmpty
-          ? const EmptyView(
-              message: AppStrings.myAppealsEmpty,
-              icon: Icons.feedback_outlined,
-            )
+          ? const EmptyView(message: AppStrings.myAppealsEmpty)
           : _list(ref, items),
     );
   }
@@ -48,12 +46,12 @@ class MyAppealsTab extends ConsumerWidget {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         itemCount: appeals.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final appeal = appeals[index];
-          return Card(
+          final card = Card(
             child: ListTile(
               leading: ScoreBadge(
                 score: appeal.riskScore,
@@ -74,6 +72,7 @@ class MyAppealsTab extends ConsumerWidget {
               ),
             ),
           );
+          return index < 6 ? FadeSlideIn(index: index, child: card) : card;
         },
       ),
     );

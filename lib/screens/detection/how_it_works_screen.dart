@@ -57,10 +57,7 @@ class HowItWorksScreen extends ConsumerWidget {
       return byWeight != 0 ? byWeight : a.id.compareTo(b.id);
     });
     if (rules.isEmpty) {
-      return const EmptyView(
-        message: AppStrings.noActiveRules,
-        icon: Icons.rule,
-      );
+      return const EmptyView(message: AppStrings.noActiveRules);
     }
 
     final textTheme = Theme.of(context).textTheme;

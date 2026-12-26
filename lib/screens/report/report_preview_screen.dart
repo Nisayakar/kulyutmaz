@@ -15,9 +15,13 @@ import '../../providers/report_provider.dart';
 import '../../services/report_draft.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/kul_bubble.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/masked_text.dart';
+import '../../widgets/message_bubble_card.dart';
+import '../../widgets/score_badge.dart';
 import 'report_messages.dart';
 
 class ReportPreviewScreen extends ConsumerStatefulWidget {
@@ -89,23 +93,14 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
 
   Widget _body(AnalysisRecord? record) {
     if (record == null) {
-      return const EmptyView(
-        message: AppStrings.resultNotFound,
-        icon: Icons.search_off,
-      );
+      return const EmptyView(message: AppStrings.resultNotFound);
     }
     // Gönderim sonrası ekran kapanırken içerik değişmesin.
     if (record.reportedAt != null && !_isSending) {
-      return const EmptyView(
-        message: AppStrings.alreadyReported,
-        icon: Icons.flag,
-      );
+      return const EmptyView(message: AppStrings.alreadyReported);
     }
     if (record.result.level == RiskLevel.low) {
-      return const EmptyView(
-        message: AppStrings.lowRiskNotReportable,
-        icon: Icons.info_outline,
-      );
+      return const EmptyView(message: AppStrings.lowRiskNotReportable);
     }
     return _content(record);
   }
@@ -115,14 +110,21 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
     final draft = buildReportDraft(record);
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       children: [
         Text(AppStrings.reportMessageTitle, style: textTheme.titleMedium),
         const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: MaskedText(text: draft.maskedText),
+        MessageBubbleCard(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: MaskedText(text: draft.maskedText)),
+              const SizedBox(width: 12),
+              ScoreBadge(
+                score: record.result.score,
+                level: record.result.level,
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -190,6 +192,12 @@ class _ReportPreviewScreenState extends ConsumerState<ReportPreviewScreen> {
           ),
         ),
         const SizedBox(height: 24),
+        const KulBubble(
+          mood: KulMood.alert,
+          mascotSize: 64,
+          text: AppStrings.reportBubble,
+        ),
+        const SizedBox(height: 16),
         LoadingButton(
           label: AppStrings.send,
           isLoading: _isSending,

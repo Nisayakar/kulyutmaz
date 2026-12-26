@@ -9,6 +9,7 @@ import '../../providers/report_provider.dart';
 import '../../widgets/campaign_status_chip.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/score_badge.dart';
 import 'my_appeals_tab.dart';
@@ -30,16 +31,46 @@ class MyReportsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(AppStrings.myReportsTitle),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: AppStrings.myReportsTab),
-              Tab(text: AppStrings.myAppealsTab),
-            ],
-          ),
+          bottom: _tabBar(context),
         ),
         body: SafeArea(
           child: TabBarView(
             children: [_reportsTab(ref, reports), const MyAppealsTab()],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Hap biçimli segment görünümünde sekmeler.
+  PreferredSizeWidget _tabBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final pill = BorderRadius.circular(999);
+
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(64),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: pill,
+          ),
+          child: TabBar(
+            padding: const EdgeInsets.all(3),
+            indicator: BoxDecoration(
+              color: theme.cardTheme.color,
+              borderRadius: pill,
+            ),
+            indicatorSize: TabBarIndicatorSize.tab,
+            dividerColor: Colors.transparent,
+            splashBorderRadius: pill,
+            labelColor: theme.colorScheme.onSurface,
+            unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+            tabs: const [
+              Tab(height: 42, text: AppStrings.myReportsTab),
+              Tab(height: 42, text: AppStrings.myAppealsTab),
+            ],
           ),
         ),
       ),
@@ -56,10 +87,7 @@ class MyReportsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(myReportsProvider),
       ),
       data: (items) => items.isEmpty
-          ? const EmptyView(
-              message: AppStrings.myReportsEmpty,
-              icon: Icons.flag_outlined,
-            )
+          ? const EmptyView(message: AppStrings.myReportsEmpty)
           : _list(ref, items),
     );
   }
@@ -75,12 +103,12 @@ class MyReportsScreen extends ConsumerWidget {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         itemCount: reports.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final report = reports[index];
-          return Card(
+          final card = Card(
             child: ListTile(
               leading: ScoreBadge(
                 score: report.riskScore,
@@ -105,6 +133,7 @@ class MyReportsScreen extends ConsumerWidget {
               ),
             ),
           );
+          return index < 6 ? FadeSlideIn(index: index, child: card) : card;
         },
       ),
     );

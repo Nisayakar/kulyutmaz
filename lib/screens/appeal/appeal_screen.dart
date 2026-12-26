@@ -97,30 +97,18 @@ class _AppealScreenState extends ConsumerState<AppealScreen> {
 
   Widget _body(AnalysisRecord? record) {
     if (record == null) {
-      return const EmptyView(
-        message: AppStrings.resultNotFound,
-        icon: Icons.search_off,
-      );
+      return const EmptyView(message: AppStrings.resultNotFound);
     }
     // Gönderim sonrası ekran kapanırken içerik değişmesin.
     if (!_isSending) {
       if (record.appealedAt != null) {
-        return const EmptyView(
-          message: AppStrings.alreadyAppealed,
-          icon: Icons.feedback_outlined,
-        );
+        return const EmptyView(message: AppStrings.alreadyAppealed);
       }
       if (record.reportedAt != null) {
-        return const EmptyView(
-          message: AppStrings.appealOnReportedMessage,
-          icon: Icons.flag,
-        );
+        return const EmptyView(message: AppStrings.appealOnReportedMessage);
       }
       if (record.result.level == RiskLevel.low) {
-        return const EmptyView(
-          message: AppStrings.appealLowRisk,
-          icon: Icons.info_outline,
-        );
+        return const EmptyView(message: AppStrings.appealLowRisk);
       }
     }
     return _content(record);

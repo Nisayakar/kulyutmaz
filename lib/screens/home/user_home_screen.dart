@@ -10,7 +10,9 @@ import '../../providers/analysis_provider.dart';
 import '../../widgets/icon_badge.dart';
 import '../../widgets/role_home_scaffold.dart';
 import '../../widgets/sms_protection_card.dart';
+import '../../widgets/user_bottom_nav.dart';
 import '../analysis/analysis_actions.dart';
+import '../analysis/recent_analyses_section.dart';
 import '../family/family_home_card.dart';
 import '../feed/feed_home_card.dart';
 
@@ -69,37 +71,12 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final history = ref.watch(analysisHistoryProvider);
-    final records = history.hasError ? null : history.value;
-
     return RoleHomeScaffold(
       title: AppStrings.appName,
+      hero: const SmsProtectionCard(),
+      bottomNavigationBar: const UserBottomNav(current: UserTab.home),
       children: [
-        Card(
-          child: ListTile(
-            leading: const IconBadge(icon: Icons.manage_search),
-            title: const Text(AppStrings.analyzeCardTitle),
-            subtitle: const Text(AppStrings.analyzeCardSubtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/home/analyze'),
-          ),
-        ),
-        const SmsProtectionCard(),
-        Card(
-          child: ListTile(
-            leading: const IconBadge(icon: Icons.history),
-            title: const Text(AppStrings.historyTitle),
-            subtitle: records == null
-                ? null
-                : Text(
-                    records.isEmpty
-                        ? AppStrings.historyEmptySubtitle
-                        : '${records.length} ${AppStrings.historyCountSuffix}',
-                  ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/home/history'),
-          ),
-        ),
+        const RecentAnalysesSection(),
         Card(
           child: ListTile(
             leading: const IconBadge(icon: Icons.flag_outlined),
