@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kulyutmaz/core/theme/app_colors.dart';
 import 'package:kulyutmaz/core/theme/app_theme.dart';
 import 'package:kulyutmaz/core/theme/risk_colors.dart';
 
@@ -10,10 +9,10 @@ void main() {
     expect(AppTheme.dark.brightness, Brightness.dark);
   });
 
-  test('iki temada da yazı tipi Poppins', () {
+  test('iki temada da yazı tipi PlusJakartaSans', () {
     for (final theme in [AppTheme.light, AppTheme.dark]) {
-      expect(theme.textTheme.bodyMedium?.fontFamily, 'Poppins');
-      expect(theme.textTheme.titleLarge?.fontFamily, 'Poppins');
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'PlusJakartaSans');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'PlusJakartaSans');
     }
   });
 
@@ -23,9 +22,17 @@ void main() {
   });
 
   test('ana renkler tasarımdaki değerlerdir', () {
-    expect(AppTheme.light.colorScheme.primary, AppColors.lightPrimary);
-    expect(AppTheme.dark.colorScheme.primary, AppColors.darkPrimary);
-    expect(AppColors.lightPrimary, const Color(0xFFC2410C));
-    expect(AppColors.darkPrimary, const Color(0xFFFB923C));
+    expect(AppTheme.light.colorScheme.primary, const Color(0xFFC9470F));
+    expect(AppTheme.dark.colorScheme.primary, const Color(0xFFE8784B));
+  });
+
+  test('zemin renkleri tasarımdaki değerlerdir', () {
+    for (final (theme, color) in [
+      (AppTheme.light, const Color(0xFFFBF6EF)),
+      (AppTheme.dark, const Color(0xFF262624)),
+    ]) {
+      expect(theme.scaffoldBackgroundColor, color);
+      expect(theme.colorScheme.surface, color);
+    }
   });
 }
