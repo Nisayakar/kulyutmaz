@@ -69,6 +69,30 @@ void main() {
     expect(await history(), hasLength(2));
   });
 
+  test('eşik 70 iken 65 puanlık mesaj bildirilmez ama kaydedilir', () async {
+    await prepare();
+    await SmsSettingsStore().setNotificationThreshold(70);
+    final sink = FakeSink();
+    final record = await buildSmsProcessor(sink).process(
+      'PTT: Kargonuz teslim edilemedi. Bugün son gün, adresinizi '
+      'güncelleyin: https://bit.ly/ptt-adres',
+    );
+    expect(record?.result.score, 65);
+    expect(sink.calls, 0);
+    expect(await history(), hasLength(1));
+  });
+
+  test('eşik 40 iken 45 puanlık mesaj bildirilir', () async {
+    await prepare();
+    await SmsSettingsStore().setNotificationThreshold(40);
+    final sink = FakeSink();
+    final record = await buildSmsProcessor(
+      sink,
+    ).process(detectionTestSet[8].message);
+    expect(record?.result.score, 45);
+    expect(sink.calls, 1);
+  });
+
   test('boş gövde işlenmez', () async {
     await prepare();
     final processor = buildSmsProcessor(FakeSink());
