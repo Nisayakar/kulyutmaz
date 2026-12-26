@@ -646,4 +646,65 @@ class AppStrings {
       'Aile üyelerin olduğu için aile üyesi hesabına geçemezsin. Önce onları '
       'Ailem ekranından çıkar.';
   static const notLinked = 'Seçtiğin kişilerden biri artık aile üyen değil.';
+
+  static const notificationsTitle = 'Bildirimler';
+  static const notificationsEmpty = 'Henüz bildirimin yok.';
+  static const markAllRead = 'Tümünü okundu yap';
+  static const allNotificationsRead =
+      'Tüm bildirimler okundu olarak işaretlendi.';
+  static const accountChannelName = 'Hesap bildirimleri';
+  static const accountChannelDescription =
+      'İhbar, itiraz, aile uyarısı ve rol değişikliği bildirimleri';
+
+  static const profileTitle = 'Profil';
+  static const profileEditSection = 'Bilgilerini düzenle';
+  static const fullNameLabel = 'Ad soyad';
+  static const cityLabel = 'Şehir';
+  static const save = 'Kaydet';
+  static const profileSaved = 'Profil kaydedildi.';
+
+  static const changePasswordTitle = 'Şifre değiştir';
+  static const changePasswordIntro = 'Güvenliğin için önce mevcut şifreni gir.';
+  static const currentPasswordLabel = 'Mevcut şifre';
+  static const newPasswordLabel = 'Yeni şifre';
+  static const newPasswordConfirmLabel = 'Yeni şifre (tekrar)';
+  static const changePasswordButton = 'Şifreyi değiştir';
+  static const passwordChanged = 'Şifren değiştirildi.';
+  static const currentPasswordWrong = 'Mevcut şifren hatalı.';
+  static const samePassword = 'Yeni şifren mevcut şifrenle aynı olamaz.';
+
+  static const settingsTitle = 'Ayarlar';
+  static const settingsSubtitle = 'Tema, bildirimler ve koruma';
+  static const appearanceSection = 'Görünüm';
+  static const themeLabel = 'Tema';
+  static const themeSystem = 'Sistem';
+  static const themeLight = 'Açık';
+  static const themeDark = 'Koyu';
+  static const phoneNotificationsTitle = 'Telefon bildirimleri';
+  static const phoneNotificationsSubtitle =
+      'İhbar sonucu, itiraz, aile uyarısı ve rol değişikliği bildirimlerini '
+      'telefonun bildirim çubuğunda göster.';
+  static const notificationPermissionDenied =
+      'Bildirim izni verilmedi. Telefonun ayarlarından Külyutmaz\'a bildirim '
+      'izni verebilirsin.';
+  static const smsThresholdTitle = 'SMS uyarı eşiği';
+  static const smsThresholdSubtitle =
+      'Otomatik korumanın telefon bildirimi göstereceği en düşük risk puanı. '
+      'Analiz her durumda yapılır.';
+  static const thresholdMediumAndHigh = 'Orta ve yüksek risk (40+)';
+  static const thresholdRecommended = 'Önerilen (60+)';
+  static const thresholdHighOnly = 'Yalnızca yüksek risk (70+)';
+  static const protectionSection = 'Korumayı güçlendir';
+  static const protectionIntro =
+      "Telefonun pil tasarrufu Külyutmaz'ı arka planda kapatabilir. Bu da SMS "
+      'uyarılarını ve bildirimleri geciktirebilir.';
+  static const batteryTitle = 'Pil kısıtlamasını kaldır';
+  static const batteryRemoved = 'Kaldırıldı';
+  static const batterySubtitle =
+      "Külyutmaz'ın arka planda çalışmasına izin ver";
+  static const autoStartTitle = 'Otomatik başlatmayı aç';
+  static const autoStartSubtitle =
+      'Xiaomi, Redmi, Oppo ve Vivo gibi telefonlarda açılan sayfada '
+      '"Otomatik başlatma"yı aç.';
+  static const appVersionLabel = 'Külyutmaz 1.0.0';
 }
