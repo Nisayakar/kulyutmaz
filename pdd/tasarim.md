@@ -162,7 +162,7 @@ Color riskLevelColor(BuildContext context, RiskLevel level)
 | `dialogTheme` | Kenar yuvarlaklığı 24 |
 | `chipTheme` | Kenar yuvarlaklığı 12 |
 
-`lib/app.dart` içindeki `MaterialApp.router`: `theme: AppTheme.light`, `darkTheme: AppTheme.dark`, `themeMode: ThemeMode.system`. Uygulama telefonun açık/koyu mod ayarını izler.
+`lib/app.dart` içindeki `MaterialApp.router`: `theme: AppTheme.light`, `darkTheme: AppTheme.dark`, `themeMode: ref.watch(themeModeProvider)`. Varsayılan `ThemeMode.system`'dir (telefonun açık/koyu mod ayarı izlenir); kullanıcı Ayarlar ekranında (Modül 09) açık veya koyu temayı seçebilir.
 
 ## 7. Ortak Widget'lar
 
