@@ -7,6 +7,8 @@ class AdminRefreshList extends StatelessWidget {
     required this.onRefresh,
     required this.children,
     this.bottomSpace = 0,
+    this.padding = const EdgeInsets.all(16),
+    this.spacing = 8,
   });
 
   final Future<void> Function() onRefresh;
@@ -15,15 +17,18 @@ class AdminRefreshList extends StatelessWidget {
   /// Yüzen düğmenin kartları kapatmaması için liste sonundaki boşluk.
   final double bottomSpace;
 
+  final EdgeInsets padding;
+  final double spacing;
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomSpace),
+        padding: padding + EdgeInsets.only(bottom: bottomSpace),
         itemCount: children.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, _) => SizedBox(height: spacing),
         itemBuilder: (context, index) => children[index],
       ),
     );

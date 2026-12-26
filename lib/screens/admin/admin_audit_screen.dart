@@ -61,10 +61,7 @@ class AdminAuditScreen extends ConsumerWidget {
               child: AdminAsyncView<List<AuditEntry>>(
                 provider: adminAuditLogsProvider,
                 builder: (entries, onRefresh) => entries.isEmpty
-                    ? const EmptyView(
-                        message: AppStrings.auditEmpty,
-                        icon: Icons.history_edu_outlined,
-                      )
+                    ? const EmptyView(message: AppStrings.auditEmpty)
                     : AdminRefreshList(
                         onRefresh: onRefresh,
                         children: [

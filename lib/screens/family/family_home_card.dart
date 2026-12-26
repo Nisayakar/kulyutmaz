@@ -15,9 +15,15 @@ class FamilyHomeCard extends ConsumerWidget {
     final members = ref.watch(familyMembersProvider);
     final count = members.hasError ? 0 : members.value?.length ?? 0;
 
+    final theme = Theme.of(context);
+
     return Card(
+      color: theme.colorScheme.primaryContainer,
       child: ListTile(
-        leading: const IconBadge(icon: Icons.family_restroom),
+        leading: IconBadge(
+          icon: Icons.family_restroom,
+          background: theme.cardTheme.color,
+        ),
         title: const Text(AppStrings.familyTitle),
         subtitle: Text(familyHomeSubtitle(count)),
         trailing: const Icon(Icons.chevron_right),

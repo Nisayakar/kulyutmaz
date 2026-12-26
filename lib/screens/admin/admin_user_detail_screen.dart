@@ -85,10 +85,7 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
         child: AdminAsyncView<AdminUserDetail?>(
           provider: adminUserProvider(widget.id),
           builder: (user, onRefresh) => user == null
-              ? const EmptyView(
-                  message: AppStrings.adminUserNotFound,
-                  icon: Icons.search_off,
-                )
+              ? const EmptyView(message: AppStrings.adminUserNotFound)
               : RefreshIndicator(onRefresh: onRefresh, child: _content(user)),
         ),
       ),

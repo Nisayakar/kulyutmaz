@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../widgets/icon_badge.dart';
+import '../../widgets/home_nav_tile.dart';
 
 class AdminNavCard extends StatelessWidget {
   const AdminNavCard({
@@ -11,6 +11,8 @@ class AdminNavCard extends StatelessWidget {
     required this.subtitle,
     required this.path,
     required this.onReturn,
+    this.iconBackground,
+    this.iconForeground,
   });
 
   final IconData icon;
@@ -21,21 +23,21 @@ class AdminNavCard extends StatelessWidget {
   /// Açılan ekrandan dönülünce çalışır.
   final VoidCallback onReturn;
 
+  final Color? iconBackground;
+  final Color? iconForeground;
+
   @override
   Widget build(BuildContext context) {
-    final detail = subtitle;
-
-    return Card(
-      child: ListTile(
-        leading: IconBadge(icon: icon),
-        title: Text(title),
-        subtitle: detail == null ? null : Text(detail),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () async {
-          await context.push(path);
-          if (context.mounted) onReturn();
-        },
-      ),
+    return HomeNavTile(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      iconBackground: iconBackground,
+      iconForeground: iconForeground,
+      onTap: () async {
+        await context.push(path);
+        if (context.mounted) onReturn();
+      },
     );
   }
 }

@@ -11,13 +11,17 @@ class FamilyHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const RoleHomeScaffold(
-      title: AppStrings.familyHomeTitle,
-      children: [
-        FamilyAlertsHomeCard(),
-        FeedHomeCard(basePath: '/family'),
-        FamilyLinksCard(),
-      ],
+    // Yakınlar çoğunlukla yaşça büyüktür; yazılar en az %15 büyük çizilir.
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 1.15,
+      child: const RoleHomeScaffold(
+        title: AppStrings.familyHomeTitle,
+        hero: FamilyAlertsHomeCard(),
+        children: [
+          FeedHomeCard(basePath: '/family'),
+          FamilyLinksCard(),
+        ],
+      ),
     );
   }
 }

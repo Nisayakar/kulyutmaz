@@ -9,6 +9,7 @@ import '../../core/utils/validators.dart';
 import '../../models/family_person.dart';
 import '../../providers/family_provider.dart';
 import '../../services/family_format.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 
 Future<void> showSendFamilyAlertSheet(
@@ -101,9 +102,21 @@ class _SendFamilyAlertSheetState extends ConsumerState<SendFamilyAlertSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppStrings.familyAlertButton,
-                style: theme.textTheme.titleMedium,
+              Row(
+                children: [
+                  const KulMascot(
+                    mood: KulMood.alert,
+                    size: 48,
+                    showHalo: false,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      AppStrings.familyAlertButton,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 4),
               Text(
@@ -164,6 +177,9 @@ class _SendFamilyAlertSheetState extends ConsumerState<SendFamilyAlertSheet> {
         CheckboxListTile(
           title: Text(person.fullName),
           contentPadding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           value: selected.contains(person.personId),
           onChanged: _sending
               ? null

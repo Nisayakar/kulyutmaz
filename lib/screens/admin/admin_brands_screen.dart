@@ -26,10 +26,7 @@ class AdminBrandsScreen extends StatelessWidget {
         child: AdminAsyncView<List<AdminBrand>>(
           provider: adminBrandsProvider,
           builder: (brands, onRefresh) => brands.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.adminBrandsEmpty,
-                  icon: Icons.business_outlined,
-                )
+              ? const EmptyView(message: AppStrings.adminBrandsEmpty)
               : AdminRefreshList(
                   onRefresh: onRefresh,
                   bottomSpace: 80,

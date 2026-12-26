@@ -78,10 +78,7 @@ class _AdminRuleEditScreenState extends ConsumerState<AdminRuleEditScreen> {
   @override
   Widget build(BuildContext context) {
     final ruleId = int.tryParse(widget.id);
-    const notFound = EmptyView(
-      message: AppStrings.adminRuleNotFound,
-      icon: Icons.search_off,
-    );
+    const notFound = EmptyView(message: AppStrings.adminRuleNotFound);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.adminRuleEditTitle)),

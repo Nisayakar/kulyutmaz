@@ -4,6 +4,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/feed_campaign.dart';
 import '../../models/risk_level.dart';
+import '../../widgets/quote_box.dart';
 import '../../widgets/score_badge.dart';
 import '../../widgets/status_chip.dart';
 import 'feed_messages.dart';
@@ -22,13 +23,11 @@ class FeedCampaignCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final mutedColor = theme.colorScheme.onSurfaceVariant;
     final categoryName = campaign.categoryName;
 
     return Card(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -44,7 +43,9 @@ class FeedCampaignCard extends StatelessWidget {
                       children: [
                         Text(
                           campaign.brandName ?? AppStrings.feedUnknownBrand,
-                          style: textTheme.titleMedium,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -61,39 +62,74 @@ class FeedCampaignCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                campaign.sampleText ?? AppStrings.feedNoSample,
-                style: textTheme.bodyMedium,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+              QuoteBox(
+                child: Text(
+                  campaign.sampleText ?? AppStrings.feedNoSample,
+                  style: textTheme.bodyMedium,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
                 children: [
-                  Icon(Icons.link, size: 16, color: mutedColor),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      campaign.primaryDomain ?? AppStrings.feedNoLink,
-                      style: textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  _meta(
+                    context,
+                    Icons.link,
+                    campaign.primaryDomain ?? AppStrings.feedNoLink,
+                  ),
+                  _meta(
+                    context,
+                    Icons.flag_outlined,
+                    '${campaign.uniqueReporterCount} '
+                    '${AppStrings.feedReportersSuffix}',
+                  ),
+                  _meta(
+                    context,
+                    Icons.schedule,
+                    formatDateTime(campaign.lastSeenAt),
+                    semanticsLabel:
+                        '${AppStrings.feedLastSeen}: '
+                        '${formatDateTime(campaign.lastSeenAt)}',
                   ),
                 ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${campaign.uniqueReporterCount} '
-                '${AppStrings.feedReportersSuffix} · '
-                '${AppStrings.feedLastSeenPrefix}: '
-                '${formatDateTime(campaign.lastSeenAt)}',
-                style: textTheme.bodySmall?.copyWith(color: mutedColor),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _meta(
+    BuildContext context,
+    IconData icon,
+    String text, {
+    String? semanticsLabel,
+  }) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            text,
+            semanticsLabel: semanticsLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

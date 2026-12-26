@@ -63,7 +63,7 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text(AppStrings.settingsTitle)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           children: [
             const SectionTitle(AppStrings.appearanceSection),
             _themeCard(context, ref),
@@ -87,10 +87,27 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _rowIcon(BuildContext context, IconData icon) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return IconBadge(
+      icon: icon,
+      background: colorScheme.surfaceContainerHigh,
+      foreground: colorScheme.onSurface,
+    );
+  }
+
+  /// Sığmayan yazı alt satıra bölünmek yerine küçülür.
+  Widget _segmentLabel(String text) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
+
   Widget _themeCard(BuildContext context, WidgetRef ref) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        // Yanlar dar tutulur; üç seçenek 360 dp'de tek satıra sığar.
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -104,24 +121,24 @@ class SettingsScreen extends ConsumerWidget {
               showSelectedIcon: false,
               style: const ButtonStyle(
                 padding: WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 8),
+                  EdgeInsets.symmetric(horizontal: 4),
                 ),
               ),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
                   icon: Icon(Icons.brightness_auto_outlined),
-                  label: Text(AppStrings.themeSystem),
+                  label: _segmentLabel(AppStrings.themeSystem),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
                   icon: Icon(Icons.light_mode_outlined),
-                  label: Text(AppStrings.themeLight),
+                  label: _segmentLabel(AppStrings.themeLight),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
                   icon: Icon(Icons.dark_mode_outlined),
-                  label: Text(AppStrings.themeDark),
+                  label: _segmentLabel(AppStrings.themeDark),
                 ),
               ],
               selected: {ref.watch(themeModeProvider)},
@@ -197,7 +214,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           ListTile(
-            leading: const IconBadge(icon: Icons.battery_saver_outlined),
+            leading: _rowIcon(context, Icons.battery_saver_outlined),
             title: const Text(AppStrings.batteryTitle),
             subtitle: Text(
               ignored ? AppStrings.batteryRemoved : AppStrings.batterySubtitle,
@@ -214,7 +231,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const IconBadge(icon: Icons.rocket_launch_outlined),
+            leading: _rowIcon(context, Icons.rocket_launch_outlined),
             title: const Text(AppStrings.autoStartTitle),
             subtitle: const Text(AppStrings.autoStartSubtitle),
             trailing: const Icon(Icons.open_in_new),

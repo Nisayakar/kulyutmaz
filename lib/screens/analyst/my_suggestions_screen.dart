@@ -31,10 +31,7 @@ class MySuggestionsScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(mySuggestionsProvider),
           ),
           data: (items) => items.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.suggestionsEmpty,
-                  icon: Icons.verified_outlined,
-                )
+              ? const EmptyView(message: AppStrings.suggestionsEmpty)
               : _list(ref, items),
         ),
       ),

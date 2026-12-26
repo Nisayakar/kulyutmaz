@@ -133,14 +133,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   ) {
     if (users.isEmpty) {
       return filter == const AdminUserFilter()
-          ? const EmptyView(
-              message: AppStrings.adminUsersEmpty,
-              icon: Icons.people_outline,
-            )
-          : const EmptyView(
-              message: AppStrings.adminUsersEmptyFiltered,
-              icon: Icons.search_off,
-            );
+          ? const EmptyView(message: AppStrings.adminUsersEmpty)
+          : const EmptyView(message: AppStrings.adminUsersEmptyFiltered);
     }
 
     return AdminRefreshList(

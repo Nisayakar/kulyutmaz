@@ -11,7 +11,9 @@ import '../../models/feed_state.dart';
 import '../../providers/feed_provider.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/user_bottom_nav.dart';
 import 'feed_campaign_card.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
@@ -75,6 +77,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final filter = ref.watch(feedFilterProvider);
     final categories = ref.watch(feedCategoriesProvider).value;
     final notifier = ref.read(feedFilterProvider.notifier);
+    final hasNav = widget.basePath == '/home';
 
     return Scaffold(
       appBar: AppBar(
@@ -95,11 +98,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           ),
         ],
       ),
+      extendBody: hasNav,
+      bottomNavigationBar: hasNav
+          ? const UserBottomNav(current: UserTab.feed)
+          : null,
       body: SafeArea(
+        bottom: !hasNav,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: TextField(
                 controller: _searchController,
                 maxLength: 100,
@@ -107,6 +115,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 onChanged: _onSearchChanged,
                 onSubmitted: _applyQuery,
                 decoration: InputDecoration(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  border: _searchBorder(context),
+                  enabledBorder: _searchBorder(context),
+                  focusedBorder: _searchBorder(context, focused: true),
                   prefixIcon: const Icon(Icons.search),
                   hintText: AppStrings.feedSearchHint,
                   counterText: '',
@@ -150,6 +163,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     );
   }
 
+  /// Arama kutusunun hap biçimli kenarlığı.
+  OutlineInputBorder _searchBorder(
+    BuildContext context, {
+    bool focused = false,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide(
+        color: focused ? colorScheme.primary : colorScheme.outlineVariant,
+        width: focused ? 2 : 1.5,
+      ),
+    );
+  }
+
   Widget _daysChip(String label, int? days, int? selectedDays) => ChoiceChip(
     label: Text(label),
     selected: selectedDays == days,
@@ -158,7 +187,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   Widget _chipRow(List<Widget> chips) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 20),
     child: Row(
       children: [
         for (var i = 0; i < chips.length; i++) ...[
@@ -176,22 +205,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       // Filtre değişince ve "Tekrar dene" sonrası yükleniyor görünür.
       skipLoadingOnRefresh: false,
       skipLoadingOnReload: false,
-      loading: () => const LoadingView(),
-      error: (error, _) => ErrorView(
-        message: errorMessage(error),
-        onRetry: () => ref.invalidate(feedControllerProvider),
+      loading: () => const SafeArea(top: false, child: LoadingView()),
+      error: (error, _) => SafeArea(
+        top: false,
+        child: ErrorView(
+          message: errorMessage(error),
+          onRetry: () => ref.invalidate(feedControllerProvider),
+        ),
       ),
       data: (state) {
         if (state.items.isEmpty) {
-          return isFiltered
-              ? const EmptyView(
-                  message: AppStrings.feedEmptyFiltered,
-                  icon: Icons.search_off,
-                )
-              : const EmptyView(
-                  message: AppStrings.feedEmpty,
-                  icon: Icons.verified_user_outlined,
-                );
+          return SafeArea(
+            top: false,
+            child: isFiltered
+                ? const EmptyView(message: AppStrings.feedEmptyFiltered)
+                : const EmptyView(message: AppStrings.feedEmpty),
+          );
         }
         return _list(state);
       },
@@ -212,12 +241,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       child: ListView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          widget.basePath == '/home' ? UserBottomNav.contentSpace(context) : 16,
+        ),
         itemCount: items.length + (state.hasMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == items.length) return _listFooter(state);
           final campaign = items[index];
-          return Padding(
+          final card = Padding(
             padding: EdgeInsets.only(top: index == 0 ? 0 : 12),
             child: FeedCampaignCard(
               campaign: campaign,
@@ -225,6 +259,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   context.push('${widget.basePath}/feed/${campaign.id}'),
             ),
           );
+          return index < 6 ? FadeSlideIn(index: index, child: card) : card;
         },
       ),
     );

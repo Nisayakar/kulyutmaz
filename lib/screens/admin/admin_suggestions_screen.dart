@@ -85,7 +85,6 @@ class _AdminSuggestionsScreenState
             message: pending
                 ? AppStrings.adminPendingEmpty
                 : AppStrings.adminResolvedEmpty,
-            icon: Icons.inbox_outlined,
           )
         : AdminRefreshList(
             onRefresh: onRefresh,

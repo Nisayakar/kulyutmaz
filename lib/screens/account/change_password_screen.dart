@@ -7,6 +7,8 @@ import '../../core/utils/error_message.dart';
 import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/profile_provider.dart';
+import '../../widgets/kul_bubble.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../../widgets/password_field.dart';
 
@@ -62,13 +64,14 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  AppStrings.changePasswordIntro,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                const KulBubble(
+                  mood: KulMood.calm,
+                  mascotSize: 72,
+                  text: AppStrings.changePasswordIntro,
                 ),
                 const SizedBox(height: 16),
                 PasswordField(

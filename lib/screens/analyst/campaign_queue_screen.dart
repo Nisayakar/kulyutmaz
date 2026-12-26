@@ -31,10 +31,7 @@ class CampaignQueueScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(campaignQueueProvider),
           ),
           data: (items) => items.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.queueEmpty,
-                  icon: Icons.inbox_outlined,
-                )
+              ? const EmptyView(message: AppStrings.queueEmpty)
               : _list(ref, items),
         ),
       ),

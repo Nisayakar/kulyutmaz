@@ -84,10 +84,7 @@ class _CampaignReviewScreenState extends ConsumerState<CampaignReviewScreen> {
                     ref.invalidate(campaignDetailProvider(widget.id)),
               ),
               data: (campaign) => campaign == null
-                  ? const EmptyView(
-                      message: AppStrings.campaignNotFound,
-                      icon: Icons.search_off,
-                    )
+                  ? const EmptyView(message: AppStrings.campaignNotFound)
                   : _content(campaign),
             ),
       ),

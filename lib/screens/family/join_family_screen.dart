@@ -8,6 +8,8 @@ import '../../core/utils/snack_bar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/family_provider.dart';
 import '../../services/family_format.dart';
+import '../../widgets/kul_bubble.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_button.dart';
 import '../admin/admin_confirm_dialog.dart';
 
@@ -77,15 +79,16 @@ class _JoinFamilyScreenState extends ConsumerState<JoinFamilyScreen> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  _isUser
+                KulBubble(
+                  mood: KulMood.calm,
+                  mascotSize: 88,
+                  text: _isUser
                       ? AppStrings.familyJoinUserIntro
                       : AppStrings.familyJoinViewerIntro,
-                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -94,6 +97,12 @@ class _JoinFamilyScreenState extends ConsumerState<JoinFamilyScreen> {
                   autocorrect: false,
                   enableSuggestions: false,
                   maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 4,
+                  ),
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   validator: (value) =>

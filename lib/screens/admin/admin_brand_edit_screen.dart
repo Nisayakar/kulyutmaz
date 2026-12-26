@@ -103,10 +103,7 @@ class _AdminBrandEditScreenState extends ConsumerState<AdminBrandEditScreen> {
   @override
   Widget build(BuildContext context) {
     final brandId = int.tryParse(widget.id);
-    const notFound = EmptyView(
-      message: AppStrings.adminBrandNotFound,
-      icon: Icons.search_off,
-    );
+    const notFound = EmptyView(message: AppStrings.adminBrandNotFound);
     final Widget body;
     if (_isNew) {
       body = _form(null);

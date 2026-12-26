@@ -13,8 +13,11 @@ import '../../providers/auth_provider.dart';
 import '../../providers/feed_provider.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/hero_card.dart';
+import '../../widgets/kul_mascot.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/masked_text.dart';
+import '../../widgets/message_bubble_card.dart';
 import '../../widgets/score_badge.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/status_chip.dart';
@@ -42,11 +45,108 @@ class FeedDetailScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(feedDetailProvider(id)),
           ),
           data: (campaign) => campaign == null
-              ? const EmptyView(
-                  message: AppStrings.feedDetailGone,
-                  icon: Icons.search_off,
-                )
+              ? const EmptyView(message: AppStrings.feedDetailGone)
               : _content(context, ref, campaign),
+        ),
+      ),
+    );
+  }
+
+  /// Koyu tonlu özet kartı.
+  Widget _summary(BuildContext context, FeedCampaignDetail campaign) {
+    final textTheme = Theme.of(context).textTheme;
+    final softWhite = Colors.white.withValues(alpha: 0.85);
+    final dateStyle = textTheme.bodySmall?.copyWith(color: softWhite);
+    final categoryName = campaign.categoryName;
+    final verifiedAt = campaign.verifiedAt;
+
+    return HeroCard(
+      tone: HeroTone.ink,
+      trailingSpace: 110,
+      trailing: const KulMascot(
+        mood: KulMood.alert,
+        size: 116,
+        showHalo: false,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const StatusChip(
+                label: AppStrings.feedVerifiedChip,
+                tone: RiskLevel.high,
+              ),
+              ScoreBadge(score: campaign.score, level: campaign.level),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            campaign.brandName ?? AppStrings.feedUnknownBrand,
+            style: textTheme.headlineSmall?.copyWith(color: Colors.white),
+          ),
+          if (categoryName != null)
+            Text(
+              categoryName,
+              style: textTheme.bodyMedium?.copyWith(color: softWhite),
+            ),
+          const SizedBox(height: 10),
+          Text(
+            feedVerificationText(
+              campaign.verifiedBy,
+              campaign.uniqueReporterCount,
+            ),
+            style: textTheme.bodyMedium?.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '${campaign.uniqueReporterCount} '
+            '${AppStrings.feedReportersSuffix} '
+            '(${campaign.reportCount} ${AppStrings.feedReportCountOpen})',
+            style: dateStyle,
+          ),
+          Text(
+            '${AppStrings.feedFirstSeen}: '
+            '${formatDateTime(campaign.firstSeenAt)}',
+            style: dateStyle,
+          ),
+          Text(
+            '${AppStrings.feedLastSeen}: '
+            '${formatDateTime(campaign.lastSeenAt)}',
+            style: dateStyle,
+          ),
+          if (verifiedAt != null)
+            Text(
+              '${AppStrings.feedVerifiedAt}: ${formatDateTime(verifiedAt)}',
+              style: dateStyle,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// "Ne yapmalısın?" adımının numarası.
+  Widget _stepNumber(BuildContext context, int number) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: colorScheme.onPrimaryContainer,
         ),
       ),
     );
@@ -61,10 +161,8 @@ class FeedDetailScreen extends ConsumerWidget {
     final textTheme = theme.textTheme;
     final highColor = riskLevelColor(context, RiskLevel.high);
     final lowColor = riskLevelColor(context, RiskLevel.low);
-    final categoryName = campaign.categoryName;
     final sampleText = campaign.sampleText;
     final primaryDomain = campaign.primaryDomain;
-    final verifiedAt = campaign.verifiedAt;
     final isUser = ref.watch(roleStateProvider).value?.role == AppRole.user;
 
     return RefreshIndicator(
@@ -77,79 +175,14 @@ class FeedDetailScreen extends ConsumerWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: StatusChip(
-                            label: AppStrings.feedVerifiedChip,
-                            tone: RiskLevel.high,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      ScoreBadge(score: campaign.score, level: campaign.level),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    campaign.brandName ?? AppStrings.feedUnknownBrand,
-                    style: textTheme.titleLarge,
-                  ),
-                  if (categoryName != null)
-                    Text(categoryName, style: textTheme.bodyMedium),
-                  const SizedBox(height: 12),
-                  Text(
-                    feedVerificationText(
-                      campaign.verifiedBy,
-                      campaign.uniqueReporterCount,
-                    ),
-                    style: textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${campaign.uniqueReporterCount} '
-                    '${AppStrings.feedReportersSuffix} '
-                    '(${campaign.reportCount} ${AppStrings.feedReportCountOpen})',
-                    style: textTheme.bodySmall,
-                  ),
-                  Text(
-                    '${AppStrings.feedFirstSeen}: '
-                    '${formatDateTime(campaign.firstSeenAt)}',
-                    style: textTheme.bodySmall,
-                  ),
-                  Text(
-                    '${AppStrings.feedLastSeen}: '
-                    '${formatDateTime(campaign.lastSeenAt)}',
-                    style: textTheme.bodySmall,
-                  ),
-                  if (verifiedAt != null)
-                    Text(
-                      '${AppStrings.feedVerifiedAt}: '
-                      '${formatDateTime(verifiedAt)}',
-                      style: textTheme.bodySmall,
-                    ),
-                ],
-              ),
-            ),
-          ),
+          _summary(context, campaign),
           const SectionTitle(AppStrings.feedSampleTitle),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: sampleText == null
-                  ? Text(AppStrings.feedNoSample, style: textTheme.bodyMedium)
-                  : MaskedText(text: sampleText),
-            ),
+          MessageBubbleCard(
+            child: sampleText == null
+                ? Text(AppStrings.feedNoSample, style: textTheme.bodyMedium)
+                : MaskedText(text: sampleText),
           ),
           const SizedBox(height: 4),
           Text(
@@ -161,6 +194,7 @@ class FeedDetailScreen extends ConsumerWidget {
           if (primaryDomain != null) ...[
             const SectionTitle(AppStrings.feedFakeDomainTitle),
             Card(
+              color: riskLevelContainerColor(context, RiskLevel.high),
               child: ListTile(
                 leading: Icon(Icons.link_off, color: highColor),
                 title: Text(primaryDomain),
@@ -214,11 +248,7 @@ class FeedDetailScreen extends ConsumerWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.check_circle_outline,
-                          size: 20,
-                          color: lowColor,
-                        ),
+                        _stepNumber(context, i + 1),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(

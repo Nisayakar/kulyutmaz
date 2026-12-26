@@ -31,10 +31,7 @@ class AppealQueueScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(openAppealsProvider),
           ),
           data: (items) => items.isEmpty
-              ? const EmptyView(
-                  message: AppStrings.appealQueueEmpty,
-                  icon: Icons.feedback_outlined,
-                )
+              ? const EmptyView(message: AppStrings.appealQueueEmpty)
               : _list(ref, items),
         ),
       ),

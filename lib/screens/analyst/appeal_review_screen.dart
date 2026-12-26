@@ -96,10 +96,7 @@ class _AppealReviewScreenState extends ConsumerState<AppealReviewScreen> {
                 onRetry: () => ref.invalidate(staffAppealProvider(widget.id)),
               ),
               data: (appeal) => appeal == null
-                  ? const EmptyView(
-                      message: AppStrings.appealNotFound,
-                      icon: Icons.search_off,
-                    )
+                  ? const EmptyView(message: AppStrings.appealNotFound)
                   : _content(appeal),
             ),
       ),
