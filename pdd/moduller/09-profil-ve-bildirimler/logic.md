@@ -177,6 +177,8 @@ Risk uyarılarının kanalı (`risk_alerts`) ve davranışı değişmez.
 
 ### 8.1 `lib/main.dart`
 
+`Supabase.initialize` çağrısına `realtimeLifecycleOptions: const RealtimeLifecycleOptions.manual()` eklenir. `supabase_flutter` varsayılan olarak uygulama arka plana geçer geçmez Realtime bağlantısını kapatır; bu seçenekle bağlantı arka planda da açık kalır ve uygulama arka plandayken bildirim gelir. Android uygulama sürecini sonlandırınca bağlantı yine kapanır (`base.md` Bölüm 3).
+
 `runApp`'ten önce kayıtlı tema okunur: `final themeMode = await AppSettingsStore().themeMode();`. `ProviderScope`'a `initialThemeModeProvider.overrideWithValue(themeMode)` eklenir. Böylece uygulama açılırken tema bir kare bile yanlış görünmez.
 
 ### 8.2 `lib/app.dart`

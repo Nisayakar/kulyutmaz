@@ -47,7 +47,7 @@ Karşılama kartı ve kartlar değişmez.
 ## 3. Profil (`{basePath}/profile`)
 
 - **Sınıf:** `ProfileScreen` (`ConsumerStatefulWidget`) · **Dosya:** `lib/screens/account/profile_screen.dart` · **AppBar:** `Profil`
-- **Veri:** `currentProfileProvider` (Modül 01) ve `citiesProvider` (Modül 01). İkisinden biri yüklenirken `LoadingView`, hatalıysa `ErrorView` (**Tekrar dene** ikisini de geçersiz kılar).
+- **Veri:** `currentProfileProvider` (Modül 01) ve `citiesProvider` (Modül 01). İkisinden biri yüklenirken `LoadingView`, hatalıysa `ErrorView` (**Tekrar dene** ikisini de geçersiz kılar). Oturum arka planda yenilenince profil yeniden yüklenir; bu sırada `LoadingView` gösterilmez (`skipLoadingOnReload: true`), formdaki yazılanlar korunur.
 - İçerik (`SingleChildScrollView`, 16 piksel, `Column`, `crossAxisAlignment: CrossAxisAlignment.stretch`):
   1. **Hesap kartı** (`Card`, 16 piksel iç boşluk): ad (`titleLarge`), altında e-posta (`authRepositoryProvider.currentUser?.email`, `bodyMedium`) ve rol adı (`role.label`, `bodySmall`).
   2. `SectionTitle('Bilgilerini düzenle')` ve `Form`:
@@ -80,7 +80,7 @@ Karşılama kartı ve kartlar değişmez.
 - `ListView` (16 piksel). Rol `roleStateProvider`'dan okunur.
 
 1. `SectionTitle('Görünüm')` ve `Card` (16 piksel iç boşluk):
-   - `Tema` (`titleSmall`), 8 piksel, tam genişlikte `SegmentedButton<ThemeMode>`: `Sistem` (`Icons.brightness_auto_outlined`), `Açık` (`Icons.light_mode_outlined`), `Koyu` (`Icons.dark_mode_outlined`). Seçili değer `themeModeProvider`; değişince `themeModeProvider.notifier.set(mode)`.
+   - `Tema` (`titleSmall`), 8 piksel, tam genişlikte `SegmentedButton<ThemeMode>` (`showSelectedIcon: false`, yatay iç boşluk 8 piksel; 360 dp ekranda yazılar sığsın diye): `Sistem` (`Icons.brightness_auto_outlined`), `Açık` (`Icons.light_mode_outlined`), `Koyu` (`Icons.dark_mode_outlined`). Seçili değer `themeModeProvider`; değişince `themeModeProvider.notifier.set(mode)`.
 2. `SectionTitle('Bildirimler')` ve `Card`:
    - `SwitchListTile`: `title` `Telefon bildirimleri`, `subtitle` `İhbar sonucu, itiraz, aile uyarısı ve rol değişikliği bildirimlerini telefonun bildirim çubuğunda göster.`, değer `accountNotificationsProvider` (yüklenirken devre dışı). Açılınca `set(true)` sonucu `false` ise (izin verilmedi) `SnackBar`: `Bildirim izni verilmedi. Telefonun ayarlarından Külyutmaz'a bildirim izni verebilirsin.`
    - Yalnızca `user`: `Divider(height: 1)`, ardından `ListTile` (`title` `SMS uyarı eşiği`, `subtitle` `Otomatik korumanın telefon bildirimi göstereceği en düşük risk puanı. Analiz her durumda yapılır.`) ve `notificationThresholdOptions` için birer `RadioListTile<int>` (`title` `thresholdLabel(value)`), seçili değer `notificationThresholdProvider`. Seçilince `set(value)`.
