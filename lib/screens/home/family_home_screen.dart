@@ -5,6 +5,7 @@ import '../../widgets/role_home_scaffold.dart';
 import '../family/family_alerts_home_card.dart';
 import '../family/family_links_card.dart';
 import '../feed/feed_home_card.dart';
+import '../kul/kul_buddy.dart';
 
 class FamilyHomeScreen extends StatelessWidget {
   const FamilyHomeScreen({super.key});
@@ -17,6 +18,7 @@ class FamilyHomeScreen extends StatelessWidget {
       child: const RoleHomeScaffold(
         title: AppStrings.familyHomeTitle,
         hero: FamilyAlertsHomeCard(),
+        overlay: KulBuddy(basePath: '/family'),
         children: [
           FeedHomeCard(basePath: '/family'),
           FamilyLinksCard(),

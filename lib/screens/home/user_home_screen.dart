@@ -15,6 +15,7 @@ import '../analysis/analysis_actions.dart';
 import '../analysis/recent_analyses_section.dart';
 import '../family/family_home_card.dart';
 import '../feed/feed_home_card.dart';
+import '../kul/kul_buddy.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
   const UserHomeScreen({super.key});
@@ -75,6 +76,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
       title: AppStrings.appName,
       hero: const SmsProtectionCard(),
       bottomNavigationBar: const UserBottomNav(current: UserTab.home),
+      overlay: const KulBuddy(basePath: '/home'),
       children: [
         const RecentAnalysesSection(),
         Card(

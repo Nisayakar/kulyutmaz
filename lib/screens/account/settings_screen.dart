@@ -8,6 +8,7 @@ import '../../core/utils/snack_bar_helper.dart';
 import '../../models/app_role.dart';
 import '../../models/risk_level.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/kul_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/sms_protection_provider.dart';
 import '../../services/notification_format.dart';
@@ -69,6 +70,10 @@ class SettingsScreen extends ConsumerWidget {
             _themeCard(context, ref),
             const SectionTitle(AppStrings.notificationsTitle),
             _notificationsCard(context, ref, role),
+            if (role == AppRole.user || role == AppRole.familyViewer) ...[
+              const SectionTitle(AppStrings.settingsKulSection),
+              _kulCard(ref),
+            ],
             if (role == AppRole.user || role == AppRole.familyViewer) ...[
               const SectionTitle(AppStrings.protectionSection),
               _protectionCard(context, ref),
@@ -194,6 +199,21 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _kulCard(WidgetRef ref) {
+    final enabled = ref.watch(kulAiEnabledProvider);
+
+    return Card(
+      child: SwitchListTile(
+        title: const Text(AppStrings.settingsKulAiTitle),
+        subtitle: const Text(AppStrings.settingsKulAiSubtitle),
+        value: enabled.value ?? true,
+        onChanged: enabled.hasValue
+            ? (value) => ref.read(kulAiEnabledProvider.notifier).set(value)
+            : null,
       ),
     );
   }

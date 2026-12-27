@@ -11,6 +11,8 @@ import '../../screens/admin/admin_audit_screen.dart';
 import '../../screens/admin/admin_brand_edit_screen.dart';
 import '../../screens/admin/admin_brands_screen.dart';
 import '../../screens/admin/admin_categories_screen.dart';
+import '../../screens/admin/admin_kul_answer_edit_screen.dart';
+import '../../screens/admin/admin_kul_answers_screen.dart';
 import '../../screens/admin/admin_rule_edit_screen.dart';
 import '../../screens/admin/admin_rules_screen.dart';
 import '../../screens/admin/admin_suggestions_screen.dart';
@@ -42,6 +44,8 @@ import '../../screens/home/admin_home_screen.dart';
 import '../../screens/home/analyst_home_screen.dart';
 import '../../screens/home/family_home_screen.dart';
 import '../../screens/home/user_home_screen.dart';
+import '../../screens/kul/kul_sheet_page.dart';
+import '../../screens/kul/kul_voice_mode_screen.dart';
 import '../../screens/report/my_reports_screen.dart';
 import '../../screens/report/report_preview_screen.dart';
 import 'redirect_rules.dart';
@@ -146,6 +150,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const JoinFamilyScreen(basePath: '/home'),
       ),
       GoRoute(
+        path: '/home/kul',
+        pageBuilder: (context, state) =>
+            KulSheetPage(key: state.pageKey, basePath: '/home'),
+      ),
+      GoRoute(
+        path: '/home/kul/sesli',
+        builder: (context, state) =>
+            const KulVoiceModeScreen(basePath: '/home'),
+      ),
+      GoRoute(
         path: '/analyst',
         builder: (context, state) => const AnalystHomeScreen(),
       ),
@@ -215,6 +229,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AdminAuditScreen(),
       ),
       GoRoute(
+        path: '/admin/kul',
+        builder: (context, state) => const AdminKulAnswersScreen(),
+      ),
+      GoRoute(
+        path: '/admin/kul/:id',
+        builder: (context, state) =>
+            AdminKulAnswerEditScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/family',
         builder: (context, state) => const FamilyHomeScreen(),
       ),
@@ -235,6 +258,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/family/join',
         builder: (context, state) =>
             const JoinFamilyScreen(basePath: '/family'),
+      ),
+      GoRoute(
+        path: '/family/kul',
+        pageBuilder: (context, state) =>
+            KulSheetPage(key: state.pageKey, basePath: '/family'),
+      ),
+      GoRoute(
+        path: '/family/kul/sesli',
+        builder: (context, state) =>
+            const KulVoiceModeScreen(basePath: '/family'),
       ),
       for (final base in ['/home', '/analyst', '/admin', '/family']) ...[
         GoRoute(
