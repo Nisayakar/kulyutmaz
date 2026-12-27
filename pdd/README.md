@@ -43,8 +43,12 @@ Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 aras
 | T2.1 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/base.md ve pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını oku ve bu tasarım adımını uygula.` | Önce: `assets/fonts/` altındaki Plus Jakarta Sans dosyaları repoda olmalı. Sonra: uygulamayı yeniden derle. |
 | T2.2 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/base.md, pdd/tasarim-2/01-tema-ve-maskot.md ve pdd/tasarim-2/02-kullanici-akisi.md dosyalarını oku ve bu tasarım adımını uygula.` | Sonra: uygulamayı yeniden derle. |
 | T2.3 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/ klasöründeki base.md, 01-tema-ve-maskot.md, 02-kullanici-akisi.md ve 03-diger-ekranlar.md dosyalarını oku ve bu tasarım adımını uygula.` | Sonra: uygulamayı yeniden derle. |
+| 10 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/10-kule-sor/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `010_kul.sql` dosyasını SQL Editor'de çalıştır; telefonda Türkçe konuşma sesi yüklü olmalı (`base.md` Bölüm 8). |
+| 10.1 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını ve pdd/moduller/10-kule-sor/ klasöründeki tüm dosyaları oku; bu adımda pdd/moduller/10-kule-sor/ek-1-karakter-ve-ses.md dosyasını uygula.` | Sonra: uygulamayı yeniden derle; telefonda Google konuşma motoruna Türkçe ses paketlerini indir (`ek-1-karakter-ve-ses.md` Bölüm 5.4). |
+| 10.2 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md dosyalarını ve pdd/moduller/10-kule-sor/ klasöründeki tüm dosyaları oku; bu adımda pdd/moduller/10-kule-sor/ek-2-yapay-zeka.md dosyasını uygula.` | Önce: Gemini anahtarını al, `kul-ask` fonksiyonunu Supabase panelinden kur, `GEMINI_API_KEY` secret'ını ekle (`ek-2-yapay-zeka.md` Bölüm 10). Sonra: `011_kul_ai.sql` dosyasını SQL Editor'de çalıştır, uygulamayı yeniden derle. |
+| 10.3 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını ve pdd/moduller/10-kule-sor/ klasöründeki tüm dosyaları oku; bu adımda pdd/moduller/10-kule-sor/ek-3-yazisma-ve-sesli-mod.md dosyasını uygula.` | Önce: güncel `kul-ask` kodunu Supabase panelinde yeniden yükle (`ek-3-yazisma-ve-sesli-mod.md` Bölüm 8). Sonra: uygulamayı yeniden derle. |
 
-Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir. Adım T2.1–T2.3 Modül 09'dan sonra, sırayla ve ayrı günlerde uygulanır.
+Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir. Adım T2.1–T2.3 Modül 09'dan sonra, sırayla ve ayrı günlerde uygulanır. Modül 10, yeni tasarımın (T2) üstüne kurulur.
 
 ## Kurallar
 

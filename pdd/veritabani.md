@@ -42,6 +42,10 @@
 | 18 | `family_alerts` | Kullanıcının aile üyesine gönderdiği dolandırıcılık uyarıları | Kullanıcı |
 | 19 | `notifications` | Uygulama içi bildirimler | Sistem (fonksiyon) |
 | 20 | `audit_logs` | Admin işlemlerinin denetim kaydı | Sistem (tetikleyici) |
+| 21 | `kul_answers` | Kül'e sor ekranının hazır cevapları, örnek soruları ve anahtar kelimeleri (Modül 10) | Admin |
+| 22 | `kul_ai_usage` | Kül'ün yapay zekâ cevapları için kişi başına günlük soru sayısı; soru ve cevap saklanmaz (Modül 10 Ek 2) | Sistem (fonksiyon) |
+
+`kul_answers` tablosu Adım 0'daki `001_schema.sql` içinde değil, Modül 10'un `010_kul.sql` dosyasında oluşturulur; tam tanımı `pdd/moduller/10-kule-sor/logic.md` Bölüm 1'dedir. Başka hiçbir tabloya bağlı değildir. `kul_ai_usage` tablosu ve `kul_ai_take_quota()` fonksiyonu `011_kul_ai.sql` dosyasındadır (`pdd/moduller/10-kule-sor/ek-2-yapay-zeka.md` Bölüm 2); tablo `auth.users`'a bağlıdır.
 
 ---
 
@@ -98,6 +102,8 @@ Kısaltmalar: **O** = okuma, **E** = ekleme, **G** = güncelleme, **S** = silme.
 | `family_alerts` | O, E (gönderdiği) | O, G (aldığı) | – | – |
 | `notifications` | O, G (kendi) | O, G (kendi) | O, G (kendi) | O, G (kendi) |
 | `audit_logs` | – | – | – | O |
+| `kul_answers` | O (etkin + kendi rolüne açık) | O (etkin + kendi rolüne açık) | – | O, E, G, S |
+| `kul_ai_usage` | O (kendi); artırma yalnızca `kul_ai_take_quota()` | O (kendi); aynı | – | – |
 
 - Hesabı askıya alınmış (`user_roles.is_active = false`) bir kullanıcının rolü yok sayılır ve hiçbir tabloya erişemez.
 - `profiles`, `notifications` ve `family_alerts` tablolarında kullanıcılar yalnızca belirli kolonları güncelleyebilir (Bölüm 5'te `grant update (...)` satırları).

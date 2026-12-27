@@ -56,6 +56,8 @@ Projede yalnızca aşağıdaki paketler kullanılır. `pubspec.yaml` dosyasına 
 | `crypto` | 3.0.8 | Şablon özetinin (SHA-256) hesaplanması |
 | `intl` | 0.20.3 | Tarih ve saatlerin Türkçe biçimlendirilmesi |
 | `share_plus` | 13.3.1 | Aile davet metninin WhatsApp gibi uygulamalarla paylaşılması (Modül 08) |
+| `speech_to_text` | 7.4.0 | Kül'e sesli soru sorulması, telefonun ses tanıma servisiyle (Modül 10) |
+| `flutter_tts` | 4.2.5 | Kül'ün cevabının telefonun konuşma servisiyle sesli okunması (Modül 10) |
 
 Flutter'ın yeni projeye varsayılan olarak eklediği paketler olduğu gibi bırakılır: `cupertino_icons` (1.0.8), geliştirme bağımlılığı olarak `flutter_test` ve `flutter_lints` (6.0.0). Bunların dışında paket eklenmez.
 
@@ -95,6 +97,7 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 | 07 | `07-admin` | Kural, marka, alan adı, kategori, kullanıcı ve rol yönetimi, denetim kaydı |
 | 08 | `08-aile` | Davet kodu, aile üyesi kaydı, aileye uyarı gönderme ve görüntüleme |
 | 09 | `09-profil-ve-bildirimler` | Uygulama içi bildirimler, profil, ayarlar (tema seçimi: sistem / açık / koyu, bildirim eşiği, "Korumayı güçlendir": pil kısıtlamasından muafiyet ve Xiaomi gibi telefonlarda otomatik başlatma yönlendirmesi) |
+| 10 | `10-kule-sor` | Kül'e sor: hazır cevaplarla ve gerektiğinde yapay zekâyla yazılı ve sesli sohbet, cihaz üzerinde soru eşleştirme, adminin cevapları yönetmesi, ana sayfada duran Kül (Ek 1, Ek 2) |
 
 ---
 
@@ -102,10 +105,10 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 
 Bu ilkeler tüm modüller için bağlayıcıdır.
 
-1. **Gizlilik:** SMS içeriği yalnızca kullanıcı "İhbar Et" butonuna bastığında sunucuya gönderilir. Otomatik analiz tamamen cihaz üzerinde yapılır.
+1. **Gizlilik:** SMS içeriği yalnızca kullanıcı "İhbar Et" butonuna bastığında sunucuya gönderilir. Otomatik analiz tamamen cihaz üzerinde yapılır. Kül'e sorulan ve hazır cevabı olmayan sorular kişisel bilgiler gizlenerek yapay zekâya sorulur ve saklanmaz; kullanıcı bunu kapatabilir (Modül 10 Ek 2).
 2. **Kişisel veri maskeleme:** Sunucuya gönderilen mesajda IBAN, TC kimlik numarası, Türkiye telefon numaraları, kart numaraları ve hitap kalıplarından ("Sayın", "Sn.", "Değerli") hemen sonra gelen kelime maskelenir. Ayrıntılar `04-ihbar-ve-dogrulama` modülündedir.
 3. **Açıklanabilir risk:** Uygulama kesin hüküm vermez. 0–100 arası risk puanı ve tetiklenen her kuralın Türkçe açıklamasını gösterir.
-4. **Deterministik tespit:** Tespit motoru kural tabanlıdır, yapay zeka veya makine öğrenmesi kullanmaz. Aynı mesaj ve aynı kural seti her zaman aynı sonucu üretir.
+4. **Deterministik tespit:** Tespit motoru kural tabanlıdır, yapay zeka veya makine öğrenmesi kullanmaz. Aynı mesaj ve aynı kural seti her zaman aynı sonucu üretir. Kül'e sor (Modül 10) önce aynı ilkeyle hazır cevaplar arasından kelime benzerliğiyle seçim yapar. Yalnızca hazır cevabı olmayan sohbet sorularında, kişisel bilgiler gizlenerek bir yapay zekâ modeline (Google Gemini) danışır (Modül 10 Ek 2); mesajların risk puanını her zaman yalnızca tespit motoru verir.
 5. **İnsan onayına bağımlı olmayan sistem:** İhbarların çoğu otomatik puanlama ve topluluk doğrulamasıyla çözülür. Analist yalnızca belirsiz durumları ve itirazları inceler.
 6. **Backend'de yetkilendirme:** Rol bazlı erişim yalnızca arayüzde buton gizleyerek değil, Supabase Row Level Security (RLS) politikalarıyla veritabanı seviyesinde de uygulanır.
 7. **Telefon numaraları listelenmez:** Yanlış suçlama riskine karşı telefon numaraları hiçbir ekranda herkese açık olarak gösterilmez.
@@ -117,10 +120,10 @@ Bu ilkeler tüm modüller için bağlayıcıdır.
 Aşağıdakiler bu projede **yapılmaz**:
 
 - iOS, web ve masaüstü desteği
-- Yapay zeka veya makine öğrenmesi tabanlı tespit
-- Uygulama içi mesajlaşma veya sohbet
+- Yapay zeka veya makine öğrenmesi tabanlı tespit (mesajların risk puanı yalnızca kural tabanlı motordan gelir)
+- Kullanıcılar arasında uygulama içi mesajlaşma veya sohbet
 - Firebase Cloud Messaging gibi push bildirim servisleri (cihaz üzerindeki yerel bildirimler ve uygulama içi bildirim listesi kullanılır)
-- Ücretli veya harici API'ler (alan adı yaşı sorgulama vb.)
+- Ücretli API'ler ve Google Gemini (ücretsiz katman, yalnızca Kül'e sor, Modül 10 Ek 2) dışındaki harici API'ler (alan adı yaşı sorgulama vb.)
 - Telefon araması dolandırıcılığı tespiti
 - Google Play Store'a yükleme (teslim, imzalı release APK ile yapılır)
 
@@ -143,6 +146,7 @@ Arayüzde Türkçe terimler kullanılır. Kodda ve veritabanında parantez için
 | İtiraz (appeal) | Kullanıcının bir analiz sonucunun yanlış olduğunu bildirmesi |
 | Maskeleme | Kişisel verilerin sunucuya gönderilmeden önce gizlenmesi |
 | Bildirim (notification) | Uygulama içi bildirimler ekranında listelenen kayıt (ör. "İtirazın sonuçlandı"). Kodda ve veritabanında `notification` / `notifications` adıyla geçer. "İhbar" ile karıştırılmamalıdır |
+| Kül'e sor | Kül'e yazılı veya sesli soru sorulan sohbet paneli. Önce `kul_answers` tablosundaki hazır cevaplar telefonda eşleştirilir; karşılığı yoksa soru, kişisel bilgiler gizlenerek `kul-ask` Edge Function üzerinden yapay zekâya sorulur (Modül 10) |
 | Yerel bildirim (local notification) | Riskli bir SMS geldiğinde telefonun bildirim çubuğunda gösterilen uyarı. Sunucuya bağlı değildir |
 
 ---
