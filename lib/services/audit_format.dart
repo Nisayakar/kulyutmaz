@@ -39,6 +39,7 @@ String auditTableLabel(String table) => switch (table) {
   'brand_domains' => AppStrings.auditTableBrandDomains,
   'categories' => AppStrings.auditTableCategories,
   'trusted_domain_suggestions' => AppStrings.auditTableSuggestions,
+  'kul_answers' => AppStrings.auditTableKulAnswers,
   _ => table,
 };
 
@@ -62,6 +63,14 @@ String auditFieldLabel(String field) => switch (field) {
   'role_id' => AppStrings.auditFieldRole,
   'status' => AppStrings.auditFieldStatus,
   'code' => AppStrings.auditFieldCode,
+  'title' => AppStrings.auditFieldTitle,
+  'mood' => AppStrings.auditFieldMood,
+  'action' => AppStrings.auditFieldAction,
+  'roles' => AppStrings.auditFieldRoles,
+  'sort_order' => AppStrings.auditFieldSortOrder,
+  'examples' => AppStrings.auditFieldExamples,
+  'answer' => AppStrings.auditFieldAnswer,
+  'category' => AppStrings.auditFieldCategory,
   _ => field,
 };
 

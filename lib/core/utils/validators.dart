@@ -122,6 +122,20 @@ class Validators {
     return null;
   }
 
+  static String? kulTitle(String? value) =>
+      _length(value, 3, 60, AppStrings.kulTitleInvalid);
+
+  static String? kulAnswer(String? value) =>
+      _length(value, 10, 600, AppStrings.kulAnswerInvalid);
+
+  static String? kulSortOrder(String? value) {
+    final order = int.tryParse(value?.trim() ?? '');
+    if (order == null || order < 0 || order > 999) {
+      return AppStrings.kulSortOrderInvalid;
+    }
+    return null;
+  }
+
   static String? _length(String? value, int min, int max, String error) {
     final length = value?.trim().length ?? 0;
     return length < min || length > max ? error : null;

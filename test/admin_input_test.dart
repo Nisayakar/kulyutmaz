@@ -71,4 +71,20 @@ void main() {
     expect(parameterLabel('tlds'), 'Uzantılar');
     expect(parameterLabel('other'), 'other');
   });
+
+  test('phrase: boşluklar sadeleşir, harf büyüklüğü korunur', () {
+    expect(
+      normalizeListItem('  Ailemi   nasıl eklerim ', ListItemKind.phrase).value,
+      'Ailemi nasıl eklerim',
+    );
+    expect(normalizeListItem('ab', ListItemKind.phrase).error, isNotNull);
+    expect(
+      normalizeListItem('a' * 121, ListItemKind.phrase).error,
+      'Öğe 3–120 karakter olmalı.',
+    );
+    expect(
+      addListItem(['Merhaba'], 'merhaba', ListItemKind.phrase).items,
+      isNull,
+    );
+  });
 }

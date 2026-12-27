@@ -7,6 +7,8 @@ import '../models/role_state.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
 import 'analysis_provider.dart';
+import 'kul_provider.dart';
+import 'settings_provider.dart';
 import 'sms_protection_provider.dart';
 import 'supabase_provider.dart';
 
@@ -99,6 +101,16 @@ class AuthController extends AsyncNotifier<void> {
     }
     try {
       await ref.read(smsSettingsStoreProvider).setEnabled(false);
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    try {
+      await ref.read(kulAnswerCacheProvider).clear();
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    try {
+      await ref.read(appSettingsStoreProvider).clearKulBuddyPosition();
     } catch (_) {
       // Temizlik hatası çıkışın sonucunu değiştirmez.
     }

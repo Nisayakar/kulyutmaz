@@ -3,6 +3,7 @@ import '../core/utils/text_normalizer.dart';
 
 const _maxQueryLength = 100;
 final _whitespace = RegExp(r'\s');
+final _whitespaceRun = RegExp(r'\s+');
 final _leadingDots = RegExp(r'^\.+');
 final _tldPattern = RegExp(r'^[a-z0-9]+$');
 
@@ -22,7 +23,8 @@ String? normalizeSearchQuery(String raw) {
   return query.length < 2 ? null : query;
 }
 
-enum ListItemKind { keyword, domain, tld }
+/// `phrase`: Kül'ün örnek sorusu.
+enum ListItemKind { keyword, domain, tld, phrase }
 
 /// Parametre anahtarından öğe türü.
 ListItemKind listItemKindForKey(String key) => switch (key) {
@@ -36,6 +38,14 @@ ListItemKind listItemKindForKey(String key) => switch (key) {
   String raw,
   ListItemKind kind,
 ) {
+  // Örnek soruda harf büyüklüğü korunur.
+  if (kind == ListItemKind.phrase) {
+    final phrase = raw.trim().replaceAll(_whitespaceRun, ' ');
+    return phrase.length < 3 || phrase.length > 120
+        ? (value: null, error: AppStrings.adminItemLength(3, 120))
+        : (value: phrase, error: null);
+  }
+
   // Alan adı ve uzantıda Türkçe kural 'I' harfini 'ı' yapıp eşleşmeyi bozar.
   final value = kind == ListItemKind.keyword
       ? turkishLower(raw)
@@ -67,7 +77,11 @@ ListItemKind listItemKindForKey(String key) => switch (key) {
 }) {
   final (:value, :error) = normalizeListItem(raw, kind);
   if (value == null) return (items: null, error: error);
-  if (items.contains(value)) {
+  // Örnek sorularda "Merhaba" ile "merhaba" aynı sayılır.
+  final isDuplicate = kind == ListItemKind.phrase
+      ? items.any((item) => foldText(item) == foldText(value))
+      : items.contains(value);
+  if (isDuplicate) {
     return (items: null, error: AppStrings.adminItemDuplicate);
   }
   if (items.length >= maxItems) {

@@ -6,6 +6,9 @@ class PermissionService {
   Future<bool> requestNotification() async =>
       (await Permission.notification.request()).isGranted;
 
+  Future<PermissionStatus> requestMicrophone() =>
+      Permission.microphone.request();
+
   Future<bool> isSmsGranted() => Permission.sms.isGranted;
 
   Future<bool> isNotificationGranted() => Permission.notification.isGranted;

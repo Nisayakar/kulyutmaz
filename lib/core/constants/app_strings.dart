@@ -748,4 +748,149 @@ class AppStrings {
   static const familyAlertsOpen = 'Uyarıları gör';
   static const familyAlertsCalm =
       'Şu an yeni uyarı yok. Bir şey olursa sana hemen haber veririm.';
+
+  static const kulName = 'Kül';
+  static const kulTitle = "Kül'e sor";
+  static const kulInputHint = "Kül'e bir şey sor…";
+  static const kulSendTooltip = 'Gönder';
+  static const kulPrivacyNote =
+      'Kül bilmediği soruları, kişisel bilgilerin gizlenerek yapay zekâya '
+      'sorar.';
+  static const kulPrivacyNoteOffline =
+      'Kül hazır cevaplarla konuşur. Yazdıkların telefonundan çıkmaz.';
+  static const kulStatusThinking = 'düşünüyor…';
+  static const kulAiQuota =
+      'Bugün epey konuştuk {ad}, biraz dinlenmem lazım. Yarın yine buradayım! '
+      'Bu arada şunlara göz atabilirsin:';
+  static const kulVoiceModeTooltip = 'Sesli konuş';
+  static const kulVoiceGreeting = 'Merhaba {ad}! Seni dinliyorum.';
+  static const kulVoiceStarting = 'Merhaba {ad}!';
+  static const kulVoiceListening = 'Seni dinliyorum…';
+  static const kulVoiceThinking = 'Düşünüyorum…';
+  static const kulVoiceSpeaking = 'Konuşuyorum…';
+  static const kulVoicePaused = 'Konuşmak için mikrofona dokun';
+  static const kulVoiceNoPermission =
+      'Sesli konuşmak için mikrofon izni gerekiyor';
+  static const kulVoiceAllow = 'İzin ver';
+  static const kulVoiceUnavailable =
+      'Bu telefonda ses tanıma yok, yazışmadan devam edebilirsin';
+  static const kulVoiceNoTts =
+      'Telefonunda Türkçe ses paketi yok, cevaplarımı yazıyla göstereceğim.';
+  static const kulVoiceMicStop = 'Dinlemeyi durdur';
+  static const kulVoiceMicStart = 'Dinlemeye başla';
+  static const kulVoiceBackToChat = 'Yazışmaya dön';
+  static const kulVoiceClose = 'Sesli modu kapat';
+  static const settingsKulSection = 'Kül';
+  static const settingsKulAiTitle = 'Akıllı cevaplar';
+  static const settingsKulAiSubtitle = kulPrivacyNote;
+  static const kulTyping = 'Kül yazıyor';
+  static const kulBuddyGreeting = '{selam} {ad}! Bir şey sormak ister misin?';
+  static const kulBuddyLabel = "Kül'e sor";
+  static const kulPanelClose = 'Kapat';
+  static const kulStatusTyping = 'yazıyor…';
+  static const kulStatusOnline = 'çevrimiçi';
+  static const kulVoiceTitle = "Kül'ün sesi";
+  static const kulVoiceSubtitle =
+      "Telefonundaki Türkçe sesleri dinle, Kül'e en çok yakışanı seç.";
+  static const kulVoiceDefault = 'Telefonun varsayılan sesi';
+  static String kulVoiceItem(int number) => 'Ses $number';
+  static const kulVoiceNeedsNetwork = 'internet gerekir';
+  static const kulVoicePreview = 'Dinle';
+  static const kulVoiceSample =
+      'Merhaba, ben Kül. Dolandırıcılara karşı seninle nöbetteyim.';
+  static const kulVoicePitch = 'Ses tonu';
+  static const kulVoiceDeep = 'Kalın';
+  static const kulVoiceHigh = 'İnce';
+  static const kulVoiceReset = 'Varsayılana dön';
+  static const kulVoiceNone =
+      "Telefonunda Türkçe ses bulunamadı. Ayarlar'dan Metin okuma çıkışı "
+      "bölümüne girip Google'ın konuşma motoruna Türkçe ses paketini indir.";
+  static const kulSpeakingLabel = 'Kül konuşuyor';
+  static const kulWelcome =
+      '{selam} {ad}! Ben Kül. Dolandırıcılık ve Külyutmaz hakkında sorularını '
+      'yanıtlarım. Bugün sana nasıl yardımcı olabilirim?';
+  static const kulUnsure =
+      'Tam emin olamadım {ad}. Bunlardan birini mi sormak istedin?';
+  static const kulUnknown =
+      'Bunu henüz bilmiyorum. Bana dolandırıcılık ya da Külyutmaz hakkında '
+      'sorabilirsin. Mesela şunlardan birine dokun:';
+  static const kulGoToSettings = 'Ayarlara git';
+
+  static const kulActionAnalyze = 'Mesajı analiz et';
+  static const kulActionHistory = 'Geçmişi aç';
+  static const kulActionReports = 'İhbarlarımı aç';
+  static const kulActionFeed = 'Listeyi aç';
+  static const kulActionFamily = 'Ailemi aç';
+  static const kulActionJoinFamily = 'Kodu gir';
+  static const kulActionFamilyAlerts = 'Uyarıları aç';
+  static const kulActionSettings = 'Ayarları aç';
+  static const kulActionProfile = 'Profili aç';
+  static const kulActionHowItWorks = 'Nasıl çalıştığını gör';
+
+  static const kulAdminTitle = "Kül'ün cevapları";
+  static const kulAdminCountSuffix = 'cevap';
+  static const kulAdminNew = 'Yeni cevap';
+  static const kulAdminEditTitle = 'Cevabı düzenle';
+  static const kulAdminTryTitle = 'Soru dene';
+  static const kulAdminTryHint = 'Kullanıcı nasıl sorardı?';
+  static const kulAdminTryButton = 'Dene';
+  static const kulAdminInactive = 'Kapalı';
+  static const kulAdminEmpty = 'Henüz cevap yok.';
+  static const kulAdminNotFound = 'Cevap bulunamadı.';
+  static const kulAdminSaved = 'Cevap kaydedildi.';
+  static const kulAdminDeleted = 'Cevap silindi.';
+  static const kulAdminDeleteTitle = 'Cevabı sil';
+  static String kulAdminDeleteMessage(String title) =>
+      '"$title" cevabı silinecek. Bu işlem geri alınamaz.';
+  static String kulAdminRowSummary(int examples, int sortOrder) =>
+      '$examples örnek · sıra $sortOrder';
+  static const kulRoleUser = 'Kullanıcı';
+  static const kulRoleFamily = 'Aile';
+  static const kulRoleFamilyMember = 'Aile üyesi';
+  static const kulTitleLabel = 'Başlık';
+  static const kulTitleHelper = 'Öneri çipinde görünür';
+  static const kulCategoryFieldLabel = 'Kategori';
+  static const kulExamplesSection = 'Örnek sorular';
+  static const kulExampleRequired = 'En az bir örnek soru ekle.';
+  static const kulKeywordsSection = 'Anahtar kelimeler';
+  static const kulAnswerLabel = 'Cevap';
+  static const kulAnswerHelper =
+      '{ad} kullanıcının adına, {selam} günün saatine göre selama dönüşür.';
+  static const kulMoodSection = "Kül'ün ifadesi";
+  static const kulPreviewName = 'Elif';
+  static const kulActionFieldLabel = 'Düğme';
+  static const kulNoAction = 'Yok';
+  static const kulRolesSection = 'Kimler görsün';
+  static const kulRoleRequired = 'En az bir rol seç.';
+  static const kulSortOrderLabel = 'Sıra';
+  static const kulSortOrderHelper =
+      'Küçük sayı önce gelir. Sohbet cevapları 900 civarındadır.';
+  static const kulTitleInvalid = 'Başlık 3–60 karakter olmalı.';
+  static const kulAnswerInvalid = 'Cevap 10–600 karakter olmalı.';
+  static const kulSortOrderInvalid = 'Sıra 0–999 arasında bir tam sayı olmalı.';
+  static const adminNewPhraseHint = 'Yeni örnek soru';
+
+  static const kulCategoryChat = 'Sohbet';
+  static const kulCategoryApp = 'Uygulama';
+  static const kulCategoryFraud = 'Dolandırıcılık';
+  static const kulMoodCalm = 'Sakin';
+  static const kulMoodScan = 'İnceliyor';
+  static const kulMoodAlert = 'Şüpheli';
+  static const kulMoodAlarm = 'Alarm';
+  static const kulMoodHappy = 'Mutlu';
+  static const kulMoodSleepy = 'Uykulu';
+  static String kulTryMatch(String title, int percent) =>
+      '"$title" · %$percent';
+  static String kulTryUnsure(String title, int percent) =>
+      'Emin değil. En yakın: "$title" · %$percent';
+  static const kulTryNoMatch = 'Eşleşme yok.';
+
+  static const auditTableKulAnswers = 'Kül cevabı';
+  static const auditFieldTitle = 'Başlık';
+  static const auditFieldMood = 'İfade';
+  static const auditFieldAction = 'Düğme';
+  static const auditFieldRoles = 'Kimler görsün';
+  static const auditFieldSortOrder = 'Sıra';
+  static const auditFieldExamples = 'Örnek sorular';
+  static const auditFieldAnswer = 'Cevap';
 }
