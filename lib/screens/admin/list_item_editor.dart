@@ -90,6 +90,7 @@ class _ListItemEditorState extends State<ListItemEditor> {
                     ListItemKind.keyword => AppStrings.adminNewKeywordHint,
                     ListItemKind.domain => AppStrings.adminNewDomainHint,
                     ListItemKind.tld => AppStrings.adminNewTldHint,
+                    ListItemKind.phrase => AppStrings.adminNewPhraseHint,
                   },
                   errorText: _inputError,
                 ),

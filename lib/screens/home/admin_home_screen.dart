@@ -5,6 +5,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/risk_colors.dart';
 import '../../models/risk_level.dart';
 import '../../providers/admin_provider.dart';
+import '../../providers/kul_provider.dart';
 import '../../widgets/home_nav_tile.dart';
 import '../../widgets/role_home_scaffold.dart';
 import '../admin/admin_nav_card.dart';
@@ -25,7 +26,8 @@ class AdminHomeScreen extends ConsumerWidget {
       ..invalidate(pendingSuggestionCountProvider)
       ..invalidate(adminRuleSetVersionProvider)
       ..invalidate(adminBrandsProvider)
-      ..invalidate(adminCategoriesProvider);
+      ..invalidate(adminCategoriesProvider)
+      ..invalidate(adminKulAnswersProvider);
 
     final colorScheme = Theme.of(context).colorScheme;
     final neutral = colorScheme.surfaceContainerHigh;
@@ -108,6 +110,22 @@ class AdminHomeScreen extends ConsumerWidget {
               path: '/admin/audit',
               iconBackground: neutral,
               iconForeground: colorScheme.onSurface,
+              onReturn: refreshCounts,
+            ),
+            AdminNavCard(
+              icon: Icons.chat_bubble_outline,
+              title: AppStrings.kulAdminTitle,
+              subtitle: ref
+                  .watch(adminKulAnswersProvider)
+                  .when(
+                    loading: () => '…',
+                    error: (_, _) => '',
+                    data: (answers) =>
+                        '${answers.length} ${AppStrings.kulAdminCountSuffix}',
+                  ),
+              path: '/admin/kul',
+              iconBackground: colorScheme.primaryContainer,
+              iconForeground: colorScheme.primary,
               onReturn: refreshCounts,
             ),
           ],
