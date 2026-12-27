@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/motion.dart';
 
@@ -16,12 +17,22 @@ class KulMascot extends StatefulWidget {
     this.size = 120,
     this.showHalo = true,
     this.semanticLabel,
+    this.speaking = false,
+    this.waving = false,
+    this.onWaveEnd,
   });
 
   final KulMood mood;
   final double size;
   final bool showHalo;
   final String? semanticLabel;
+
+  /// Gaga açılıp kapanır ve gövde nefes alır.
+  final bool speaking;
+
+  /// `true` olduğu anda sağ kanat iki kez sallanır.
+  final bool waving;
+  final VoidCallback? onWaveEnd;
 
   @override
   State<KulMascot> createState() => _KulMascotState();
@@ -33,7 +44,19 @@ class _KulMascotState extends State<KulMascot> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 4500),
   );
+  late final AnimationController _talk = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+  );
+  late final AnimationController _wave = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
   bool _animate = false;
+  bool _talking = false;
+
+  /// `waving` bu değere geçtiğinde sallama bir kez başlatılır.
+  bool _waved = false;
 
   @override
   void didChangeDependencies() {
@@ -51,11 +74,42 @@ class _KulMascotState extends State<KulMascot> with TickerProviderStateMixin {
   void dispose() {
     _motion.dispose();
     _blink.dispose();
+    _talk.dispose();
+    _wave.dispose();
     super.dispose();
+  }
+
+  void _syncTalkAndWave() {
+    final talk = _animate && widget.speaking;
+    if (talk && !_talking) {
+      _talk.repeat(reverse: true);
+    } else if (!talk && _talking) {
+      if (_animate) {
+        _talk.animateTo(0, duration: const Duration(milliseconds: 120));
+      } else {
+        _talk
+          ..stop()
+          ..value = 0;
+      }
+    }
+    _talking = talk;
+
+    if (!_animate) {
+      _wave
+        ..stop()
+        ..value = 0;
+    } else if (widget.waving && !_waved) {
+      // Yarıda kesilirse `then` çalışmaz.
+      _wave.forward(from: 0).then((_) {
+        if (mounted) widget.onWaveEnd?.call();
+      });
+    }
+    _waved = widget.waving;
   }
 
   void _syncAnimations() {
     _animate = Motion.loopsEnabled(context);
+    _syncTalkAndWave();
     if (!_animate) {
       _motion
         ..stop()
@@ -88,7 +142,9 @@ class _KulMascotState extends State<KulMascot> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: widget.semanticLabel ?? _defaultLabel(widget.mood),
+      label: widget.speaking
+          ? AppStrings.kulSpeakingLabel
+          : widget.semanticLabel ?? _defaultLabel(widget.mood),
       child: CustomPaint(
         size: Size.square(widget.size),
         painter: _KulPainter(
@@ -98,6 +154,10 @@ class _KulMascotState extends State<KulMascot> with TickerProviderStateMixin {
           animate: _animate,
           motion: _motion,
           blink: _blink,
+          speaking: widget.speaking,
+          waving: widget.waving,
+          talk: _talk,
+          wave: _wave,
         ),
       ),
     );
@@ -113,7 +173,30 @@ class _KulPainter extends CustomPainter {
     required this.animate,
     required this.motion,
     required this.blink,
-  }) : super(repaint: Listenable.merge([motion, blink]));
+    required this.speaking,
+    required this.waving,
+    required this.talk,
+    required this.wave,
+  }) : super(repaint: Listenable.merge([motion, blink, talk, wave]));
+
+  /// Sağ kanadın iki kez kalkıp inmesi (radyan).
+  static final _waveAngle = () {
+    const raised = -28 * math.pi / 180;
+    TweenSequenceItem<double> swing(double begin, double end) =>
+        TweenSequenceItem(
+          tween: Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 1,
+        );
+    return TweenSequence([
+      swing(0, raised),
+      swing(raised, 0),
+      swing(0, raised),
+      swing(raised, 0),
+    ]);
+  }();
 
   final KulMood mood;
   final bool showHalo;
@@ -121,6 +204,10 @@ class _KulPainter extends CustomPainter {
   final bool animate;
   final Animation<double> motion;
   final Animation<double> blink;
+  final bool speaking;
+  final bool waving;
+  final Animation<double> talk;
+  final Animation<double> wave;
 
   double get _motionValue => Curves.easeInOut.transform(motion.value);
 
@@ -137,6 +224,7 @@ class _KulPainter extends CustomPainter {
         _fill(KulPalette.halo(mood, brightness)),
       );
     }
+    if (talk.value > 0) _applyBreath(canvas);
     _paintBody(canvas);
     _paintEyes(canvas);
     _paintBrows(canvas);
@@ -156,6 +244,14 @@ class _KulPainter extends CustomPainter {
     } else {
       canvas.translate(0, -4 * _motionValue);
     }
+  }
+
+  /// Konuşurken (60, 108) çevresinde %3'e kadar büyür.
+  void _applyBreath(Canvas canvas) {
+    canvas
+      ..translate(60, 108)
+      ..scale(1 + 0.03 * talk.value)
+      ..translate(-60, -108);
   }
 
   static Paint _fill(Color color) => Paint()..color = color;
@@ -243,6 +339,11 @@ class _KulPainter extends CustomPainter {
         ..close(),
       KulPalette.wing,
     );
+    canvas
+      ..save()
+      ..translate(96, 66)
+      ..rotate(_waveAngle.transform(wave.value))
+      ..translate(-96, -66);
     _paintShape(
       canvas,
       Path()
@@ -252,6 +353,7 @@ class _KulPainter extends CustomPainter {
         ..close(),
       KulPalette.wing,
     );
+    canvas.restore();
   }
 
   void _paintEyes(Canvas canvas) {
@@ -398,15 +500,34 @@ class _KulPainter extends CustomPainter {
   }
 
   void _paintBeakAndFeet(Canvas canvas) {
-    canvas.drawPath(
-      _polygon(const [
-        Offset(60, 60),
-        Offset(54, 68),
-        Offset(60, 76),
-        Offset(66, 68),
-      ]),
-      _fill(KulPalette.beak),
-    );
+    final beak = _fill(KulPalette.beak);
+    if (talk.value > 0) {
+      // Alt yarı inip kalkar.
+      final drop = 4 * talk.value;
+      canvas
+        ..drawPath(
+          _polygon(const [Offset(54, 68), Offset(60, 60), Offset(66, 68)]),
+          beak,
+        )
+        ..drawPath(
+          _polygon([
+            Offset(54, 68 + drop),
+            Offset(60, 76 + drop),
+            Offset(66, 68 + drop),
+          ]),
+          beak,
+        );
+    } else {
+      canvas.drawPath(
+        _polygon(const [
+          Offset(60, 60),
+          Offset(54, 68),
+          Offset(60, 76),
+          Offset(66, 68),
+        ]),
+        beak,
+      );
+    }
     final foot = _stroke(KulPalette.beak, 3);
     canvas
       ..drawLine(const Offset(48, 107), const Offset(46, 113), foot)
@@ -432,5 +553,7 @@ class _KulPainter extends CustomPainter {
       mood != oldDelegate.mood ||
       showHalo != oldDelegate.showHalo ||
       brightness != oldDelegate.brightness ||
-      animate != oldDelegate.animate;
+      animate != oldDelegate.animate ||
+      speaking != oldDelegate.speaking ||
+      waving != oldDelegate.waving;
 }

@@ -87,4 +87,60 @@ void main() {
 
     expect(tester.hasRunningAnimations, isFalse);
   });
+
+  testWidgets('konuşurken gaga hareket eder ve etiket değişir', (tester) async {
+    Motion.debugDisableLoops = false;
+    addTearDown(() => Motion.debugDisableLoops = true);
+    await tester.pumpWidget(
+      _app(const KulMascot(mood: KulMood.happy, speaking: true)),
+    );
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 160));
+
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('Kül konuşuyor'), findsOneWidget);
+
+    await tester.pumpWidget(_app(const KulMascot(mood: KulMood.happy)));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('Kül mutlu'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('sallama bitince onWaveEnd çağrılır, yeniden sallayabilir', (
+    tester,
+  ) async {
+    Motion.debugDisableLoops = false;
+    addTearDown(() => Motion.debugDisableLoops = true);
+    var ended = 0;
+    Widget mascot(bool waving) => _app(
+      KulMascot(mood: KulMood.happy, waving: waving, onWaveEnd: () => ended++),
+    );
+
+    await tester.pumpWidget(mascot(true));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(ended, 0);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(ended, 1);
+
+    await tester.pumpWidget(mascot(false));
+    await tester.pumpWidget(mascot(true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 950));
+    expect(ended, 2);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('hareketler kapalıyken konuşma ve sallama duruktur', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const KulMascot(mood: KulMood.calm, speaking: true, waving: true)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 }

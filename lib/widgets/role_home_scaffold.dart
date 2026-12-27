@@ -28,7 +28,11 @@ class RoleHomeScaffold extends ConsumerWidget {
     this.children = const [],
     this.hero,
     this.bottomNavigationBar,
+    this.overlay,
   });
+
+  /// [overlay] varken listenin altında bırakılan ek boşluk.
+  static const _overlaySpace = 96.0;
 
   final String title;
 
@@ -39,6 +43,9 @@ class RoleHomeScaffold extends ConsumerWidget {
   final Widget? hero;
 
   final Widget? bottomNavigationBar;
+
+  /// İçeriğin üstünde duran katman (ana sayfadaki Kül).
+  final Widget? overlay;
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -89,25 +96,35 @@ class RoleHomeScaffold extends ConsumerWidget {
       ],
     );
 
+    final overlay = this.overlay;
+    final content = SafeArea(
+      bottom: !hasNav,
+      child: profile.when(
+        skipLoadingOnRefresh: false,
+        loading: () => withSignOut(const LoadingView()),
+        error: (error, _) => withSignOut(
+          ErrorView(
+            message: errorMessage(error),
+            onRetry: () => ref.invalidate(currentProfileProvider),
+          ),
+        ),
+        data: (data) => data == null
+            ? withSignOut(const LoadingView())
+            : _content(context, ref, data, role),
+      ),
+    );
+
     return Scaffold(
       extendBody: hasNav,
       bottomNavigationBar: bottomNavigationBar,
-      body: SafeArea(
-        bottom: !hasNav,
-        child: profile.when(
-          skipLoadingOnRefresh: false,
-          loading: () => withSignOut(const LoadingView()),
-          error: (error, _) => withSignOut(
-            ErrorView(
-              message: errorMessage(error),
-              onRetry: () => ref.invalidate(currentProfileProvider),
+      body: overlay == null
+          ? content
+          : Stack(
+              children: [
+                content,
+                Positioned.fill(child: overlay),
+              ],
             ),
-          ),
-          data: (data) => data == null
-              ? withSignOut(const LoadingView())
-              : _content(context, ref, data, role),
-        ),
-      ),
     );
   }
 
@@ -122,7 +139,10 @@ class RoleHomeScaffold extends ConsumerWidget {
         20,
         14,
         20,
-        bottomNavigationBar == null ? 24 : UserBottomNav.contentSpace(context),
+        (bottomNavigationBar == null
+                ? 24
+                : UserBottomNav.contentSpace(context)) +
+            (overlay == null ? 0 : _overlaySpace),
       ),
       children: [
         _header(context, ref, profile.fullName, role),

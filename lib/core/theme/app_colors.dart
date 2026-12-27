@@ -7,6 +7,10 @@ class AppColors {
 
   static const Color brandOrange = Color(0xFFE2551B);
 
+  /// Sesli modun tema ne olursa olsun koyu olan zemini.
+  static const Color voiceStageTop = Color(0xFF1E1D1B);
+  static const Color voiceStageBottom = Color(0xFF2B2622);
+
   static const Color lightPrimary = Color(0xFFC9470F);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
   static const Color lightPrimaryContainer = Color(0xFFFFE7D6);

@@ -10,11 +10,15 @@ class KulBubble extends StatelessWidget {
     required this.text,
     required this.mood,
     this.mascotSize = 96,
+    this.showMascot = true,
   });
 
   final String text;
   final KulMood mood;
   final double mascotSize;
+
+  /// `false` ise Kül yerine aynı genişlikte boşluk bırakılır.
+  final bool showMascot;
 
   @override
   Widget build(BuildContext context) {
@@ -23,31 +27,17 @@ class KulBubble extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        KulMascot(mood: mood, size: mascotSize, showHalo: false),
+        if (showMascot)
+          KulMascot(mood: mood, size: mascotSize, showHalo: false)
+        else
+          SizedBox(width: mascotSize),
         const SizedBox(width: 10),
         Flexible(
           child: Padding(
             padding: EdgeInsets.only(bottom: mascotSize * 0.2),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: theme.cardTheme.color,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(18),
-                  topRight: Radius.circular(18),
-                  bottomRight: Radius.circular(18),
-                  bottomLeft: Radius.circular(4),
-                ),
-                boxShadow: theme.brightness == Brightness.light
-                    ? const [
-                        BoxShadow(
-                          color: AppColors.cardShadow,
-                          blurRadius: 12,
-                          offset: Offset(0, 4),
-                        ),
-                      ]
-                    : null,
-              ),
+              decoration: kulBubbleDecoration(theme, tailLeft: true),
               child: Text(
                 text,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -60,4 +50,28 @@ class KulBubble extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Kül'ün balonunun görünümü; sivri köşe Kül'ün olduğu alt köşededir.
+BoxDecoration kulBubbleDecoration(ThemeData theme, {required bool tailLeft}) {
+  const round = Radius.circular(18);
+  const tail = Radius.circular(4);
+  return BoxDecoration(
+    color: theme.cardTheme.color,
+    borderRadius: BorderRadius.only(
+      topLeft: round,
+      topRight: round,
+      bottomRight: tailLeft ? round : tail,
+      bottomLeft: tailLeft ? tail : round,
+    ),
+    boxShadow: theme.brightness == Brightness.light
+        ? const [
+            BoxShadow(
+              color: AppColors.cardShadow,
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ]
+        : null,
+  );
 }
