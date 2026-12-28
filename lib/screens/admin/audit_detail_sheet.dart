@@ -11,10 +11,14 @@ class AuditDetailSheet extends StatelessWidget {
     super.key,
     required this.entry,
     required this.roleNames,
+    required this.brandNames,
+    required this.categoryNames,
   });
 
   final AuditEntry entry;
   final Map<int, String> roleNames;
+  final Map<int, String> brandNames;
+  final Map<int, String> categoryNames;
 
   /// Liste öğesi ve ayrıntı aynı başlığı kullanır.
   static String titleOf(AuditEntry entry) =>
@@ -28,7 +32,12 @@ class AuditDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final changes = auditChanges(entry, roleNames: roleNames);
+    final changes = auditChanges(
+      entry,
+      roleNames: roleNames,
+      brandNames: brandNames,
+      categoryNames: categoryNames,
+    );
     final targetId = entry.targetId;
 
     return SafeArea(

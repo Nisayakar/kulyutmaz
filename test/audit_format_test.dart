@@ -78,4 +78,25 @@ void main() {
   test('details boşsa liste boş', () {
     expect(auditChanges(_entry('update', {})), isEmpty);
   });
+
+  test('oyun adresi tablosu ve alanları Türkçe etiketlenir', () {
+    const table = 'game_fake_domains';
+    expect(auditTableLabel(table), 'Oyun adresi');
+    expect(auditFieldLabel('domain', table: table), 'Adres');
+    expect(auditFieldLabel('trick', table: table), 'Hileli kısım');
+    expect(auditFieldLabel('reason', table: table), 'Açıklama');
+    expect(auditFieldLabel('brand_id', table: table), 'Marka');
+    expect(auditFieldLabel('is_active', table: table), 'Etkin');
+    expect(auditFieldLabel('domain', table: 'brand_domains'), 'Alan adı');
+  });
+
+  test('marka ve kategori adla, bulunamazsa sayıyla gösterilir', () {
+    expect(formatAuditValue('brand_id', 2, brandNames: {2: 'PTT'}), 'PTT');
+    expect(formatAuditValue('brand_id', 9, brandNames: {2: 'PTT'}), '9');
+    expect(
+      formatAuditValue('category_id', 1, categoryNames: {1: 'Kargo'}),
+      'Kargo',
+    );
+    expect(formatAuditValue('category_id', 3), '3');
+  });
 }

@@ -5,6 +5,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/risk_colors.dart';
 import '../../models/risk_level.dart';
 import '../../providers/admin_provider.dart';
+import '../../providers/game_provider.dart';
 import '../../providers/kul_provider.dart';
 import '../../widgets/home_nav_tile.dart';
 import '../../widgets/role_home_scaffold.dart';
@@ -27,7 +28,8 @@ class AdminHomeScreen extends ConsumerWidget {
       ..invalidate(adminRuleSetVersionProvider)
       ..invalidate(adminBrandsProvider)
       ..invalidate(adminCategoriesProvider)
-      ..invalidate(adminKulAnswersProvider);
+      ..invalidate(adminKulAnswersProvider)
+      ..invalidate(adminGameFakesProvider);
 
     final colorScheme = Theme.of(context).colorScheme;
     final neutral = colorScheme.surfaceContainerHigh;
@@ -124,6 +126,22 @@ class AdminHomeScreen extends ConsumerWidget {
                         '${answers.length} ${AppStrings.kulAdminCountSuffix}',
                   ),
               path: '/admin/kul',
+              iconBackground: colorScheme.primaryContainer,
+              iconForeground: colorScheme.primary,
+              onReturn: refreshCounts,
+            ),
+            AdminNavCard(
+              icon: Icons.nights_stay_outlined,
+              title: AppStrings.gameAdminTitle,
+              subtitle: ref
+                  .watch(adminGameFakesProvider)
+                  .when(
+                    loading: () => '…',
+                    error: (_, _) => '',
+                    data: (fakes) =>
+                        '${fakes.length} ${AppStrings.gameAdminCountSuffix}',
+                  ),
+              path: '/admin/oyun',
               iconBackground: colorScheme.primaryContainer,
               iconForeground: colorScheme.primary,
               onReturn: refreshCounts,

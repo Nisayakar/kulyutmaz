@@ -28,6 +28,15 @@ class AdminAuditScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(adminAuditTableProvider);
     final roleNames = ref.watch(adminRoleNamesProvider).value ?? const {};
+    final brandNames = <int, String>{
+      for (final brand in ref.watch(adminBrandsProvider).value ?? const [])
+        brand.id: brand.name,
+    };
+    final categoryNames = <int, String>{
+      for (final category
+          in ref.watch(adminCategoriesProvider).value ?? const [])
+        category.id: category.name,
+    };
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.adminAuditTitle)),
@@ -66,7 +75,13 @@ class AdminAuditScreen extends ConsumerWidget {
                         onRefresh: onRefresh,
                         children: [
                           for (final entry in entries)
-                            _card(context, entry, roleNames),
+                            _card(
+                              context,
+                              entry,
+                              roleNames,
+                              brandNames,
+                              categoryNames,
+                            ),
                           if (entries.length >= _entryLimit)
                             Text(
                               AppStrings.auditLimitNote,
@@ -87,6 +102,8 @@ class AdminAuditScreen extends ConsumerWidget {
     BuildContext context,
     AuditEntry entry,
     Map<int, String> roleNames,
+    Map<int, String> brandNames,
+    Map<int, String> categoryNames,
   ) {
     return Card(
       child: ListTile(
@@ -101,7 +118,12 @@ class AdminAuditScreen extends ConsumerWidget {
           context: context,
           isScrollControlled: true,
           showDragHandle: true,
-          builder: (_) => AuditDetailSheet(entry: entry, roleNames: roleNames),
+          builder: (_) => AuditDetailSheet(
+            entry: entry,
+            roleNames: roleNames,
+            brandNames: brandNames,
+            categoryNames: categoryNames,
+          ),
         ),
       ),
     );

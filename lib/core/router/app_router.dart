@@ -11,6 +11,8 @@ import '../../screens/admin/admin_audit_screen.dart';
 import '../../screens/admin/admin_brand_edit_screen.dart';
 import '../../screens/admin/admin_brands_screen.dart';
 import '../../screens/admin/admin_categories_screen.dart';
+import '../../screens/admin/admin_game_fake_edit_screen.dart';
+import '../../screens/admin/admin_game_fakes_screen.dart';
 import '../../screens/admin/admin_kul_answer_edit_screen.dart';
 import '../../screens/admin/admin_kul_answers_screen.dart';
 import '../../screens/admin/admin_rule_edit_screen.dart';
@@ -40,6 +42,7 @@ import '../../screens/family/join_family_screen.dart';
 import '../../screens/family/sent_family_alerts_screen.dart';
 import '../../screens/feed/feed_detail_screen.dart';
 import '../../screens/feed/feed_screen.dart';
+import '../../screens/game/game_screen.dart';
 import '../../screens/home/admin_home_screen.dart';
 import '../../screens/home/analyst_home_screen.dart';
 import '../../screens/home/family_home_screen.dart';
@@ -160,6 +163,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             const KulVoiceModeScreen(basePath: '/home'),
       ),
       GoRoute(
+        path: '/home/oyun',
+        builder: (context, state) => const GameScreen(basePath: '/home'),
+      ),
+      GoRoute(
         path: '/analyst',
         builder: (context, state) => const AnalystHomeScreen(),
       ),
@@ -238,6 +245,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AdminKulAnswerEditScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/admin/oyun',
+        builder: (context, state) => const AdminGameFakesScreen(),
+      ),
+      GoRoute(
+        path: '/admin/oyun/:id',
+        builder: (context, state) =>
+            AdminGameFakeEditScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/family',
         builder: (context, state) => const FamilyHomeScreen(),
       ),
@@ -268,6 +284,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/family/kul/sesli',
         builder: (context, state) =>
             const KulVoiceModeScreen(basePath: '/family'),
+      ),
+      GoRoute(
+        path: '/family/oyun',
+        builder: (context, state) => const GameScreen(basePath: '/family'),
       ),
       for (final base in ['/home', '/analyst', '/admin', '/family']) ...[
         GoRoute(

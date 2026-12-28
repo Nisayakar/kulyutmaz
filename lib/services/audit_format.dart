@@ -40,6 +40,7 @@ String auditTableLabel(String table) => switch (table) {
   'categories' => AppStrings.auditTableCategories,
   'trusted_domain_suggestions' => AppStrings.auditTableSuggestions,
   'kul_answers' => AppStrings.auditTableKulAnswers,
+  'game_fake_domains' => AppStrings.auditTableGameFakes,
   _ => table,
 };
 
@@ -50,7 +51,10 @@ String auditActionLabel(String action) => switch (action) {
   _ => action,
 };
 
-String auditFieldLabel(String field) => switch (field) {
+String auditFieldLabel(String field, {String? table}) => switch (field) {
+  'domain' when table == 'game_fake_domains' => AppStrings.auditFieldGameDomain,
+  'trick' => AppStrings.auditFieldTrick,
+  'reason' => AppStrings.auditFieldReason,
   'name' => AppStrings.auditFieldName,
   'description' => AppStrings.auditFieldDescription,
   'weight' => AppStrings.auditFieldWeight,
@@ -78,12 +82,16 @@ String formatAuditValue(
   String field,
   Object? value, {
   Map<int, String> roleNames = const {},
+  Map<int, String> brandNames = const {},
+  Map<int, String> categoryNames = const {},
 }) => switch (value) {
   null => '–',
   bool() => value ? AppStrings.auditYes : AppStrings.auditNo,
   List() => value.join(', '),
   Map() => jsonEncode(value),
   int() when field == 'role_id' => roleNames[value] ?? '$value',
+  int() when field == 'brand_id' => brandNames[value] ?? '$value',
+  int() when field == 'category_id' => categoryNames[value] ?? '$value',
   _ => value.toString(),
 };
 
@@ -91,13 +99,20 @@ String formatAuditValue(
 List<AuditChange> auditChanges(
   AuditEntry entry, {
   Map<int, String> roleNames = const {},
+  Map<int, String> brandNames = const {},
+  Map<int, String> categoryNames = const {},
 }) {
   final before = entry.details['old'] as Map? ?? const {};
   final after = entry.details['new'] as Map? ?? const {};
   final source = entry.action == 'delete' ? before : after;
 
-  String format(String field, Object? value) =>
-      formatAuditValue(field, value, roleNames: roleNames);
+  String format(String field, Object? value) => formatAuditValue(
+    field,
+    value,
+    roleNames: roleNames,
+    brandNames: brandNames,
+    categoryNames: categoryNames,
+  );
 
   final changes = <AuditChange>[];
   for (final field in source.keys.cast<String>()) {
@@ -108,7 +123,7 @@ List<AuditChange> auditChanges(
     if (!changed) continue;
     changes.add(
       AuditChange(
-        field: auditFieldLabel(field),
+        field: auditFieldLabel(field, table: entry.targetTable),
         oldValue: entry.action == 'insert'
             ? null
             : format(field, before[field]),
