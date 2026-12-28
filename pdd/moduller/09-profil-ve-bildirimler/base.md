@@ -18,7 +18,7 @@ Bu modülde yapılacaklar:
 
 ## 3. Kapsam Dışı
 
-- Uygulama tamamen kapalıyken (Android süreci sonlandırdığında) bildirim gelmesi. Bunun için Firebase Cloud Messaging gibi bir push servisi gerekir; `pdd/base.md` Bölüm 7'de kapsam dışıdır. Uygulama açıkken veya arka plandayken bildirim gelir; kapalıyken oluşan bildirimler açılışta zil düğmesinin sayısında ve Bildirimler ekranında görünür.
+- Uygulama tamamen kapalıyken (Android süreci sonlandırdığında) bildirim gelmesi. Bu modülde uygulama açıkken veya arka plandayken bildirim gelir; kapalıyken gelmesi sonradan Ek 1'de (`ek-1-push-bildirimleri.md`, Firebase Cloud Messaging) eklenmiştir.
 - Telefon bildirimine dokununca belirli bir ekranın açılması. Dokunmak uygulamayı açar; bildirimler zil düğmesinden açılır.
 - Bildirim silme. Bildirimler yalnızca okundu işaretlenir (`notifications` tablosunda yalnızca `is_read` güncellenebilir).
 - E-posta adresinin değiştirilmesi ve hesabın silinmesi. Bu işlemler Supabase panelinden yapılır.

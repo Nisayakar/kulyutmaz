@@ -58,6 +58,8 @@ Projede yalnızca aşağıdaki paketler kullanılır. `pubspec.yaml` dosyasına 
 | `share_plus` | 13.3.1 | Aile davet metninin WhatsApp gibi uygulamalarla paylaşılması (Modül 08) |
 | `speech_to_text` | 7.4.0 | Kül'e sesli soru sorulması, telefonun ses tanıma servisiyle (Modül 10) |
 | `flutter_tts` | 4.2.5 | Kül'ün cevabının telefonun konuşma servisiyle sesli okunması (Modül 10) |
+| `firebase_core` | 5.1.0 | Firebase'in başlatılması (Modül 09 Ek 1) |
+| `firebase_messaging` | 17.0.1 | Uygulama kapalıyken hesap bildirimlerinin alınması (Modül 09 Ek 1) |
 
 Flutter'ın yeni projeye varsayılan olarak eklediği paketler olduğu gibi bırakılır: `cupertino_icons` (1.0.8), geliştirme bağımlılığı olarak `flutter_test` ve `flutter_lints` (6.0.0). Bunların dışında paket eklenmez.
 
@@ -122,8 +124,7 @@ Aşağıdakiler bu projede **yapılmaz**:
 - iOS, web ve masaüstü desteği
 - Yapay zeka veya makine öğrenmesi tabanlı tespit (mesajların risk puanı yalnızca kural tabanlı motordan gelir)
 - Kullanıcılar arasında uygulama içi mesajlaşma veya sohbet
-- Firebase Cloud Messaging gibi push bildirim servisleri (cihaz üzerindeki yerel bildirimler ve uygulama içi bildirim listesi kullanılır)
-- Ücretli API'ler ve Google Gemini (ücretsiz katman, yalnızca Kül'e sor, Modül 10 Ek 2) dışındaki harici API'ler (alan adı yaşı sorgulama vb.)
+- Ücretli API'ler ve Google Gemini (ücretsiz katman, yalnızca Kül'e sor, Modül 10 Ek 2) ile Firebase Cloud Messaging (ücretsiz, yalnızca hesap bildirimlerinin iletilmesi, Modül 09 Ek 1) dışındaki harici API'ler (alan adı yaşı sorgulama vb.)
 - Telefon araması dolandırıcılığı tespiti
 - Google Play Store'a yükleme (teslim, imzalı release APK ile yapılır)
 
