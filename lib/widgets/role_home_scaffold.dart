@@ -7,6 +7,7 @@ import '../core/theme/app_colors.dart';
 import '../core/utils/date_formatter.dart';
 import '../core/utils/error_message.dart';
 import '../core/utils/name_utils.dart';
+import '../core/utils/network_error.dart';
 import '../core/utils/snack_bar_helper.dart';
 import '../models/app_role.dart';
 import '../models/user_profile.dart';
@@ -97,21 +98,26 @@ class RoleHomeScaffold extends ConsumerWidget {
     );
 
     final overlay = this.overlay;
+    // İnternet yoksa ana sayfa gizlenmez. Arka plandaki yeniden okumada hata
+    // korunduğu için sayfa yükleniyor görünümüne dönmez.
+    final offline = profile.hasError && isNetworkError(profile.error!);
     final content = SafeArea(
       bottom: !hasNav,
-      child: profile.when(
-        skipLoadingOnRefresh: false,
-        loading: () => withSignOut(const LoadingView()),
-        error: (error, _) => withSignOut(
-          ErrorView(
-            message: errorMessage(error),
-            onRetry: () => ref.invalidate(currentProfileProvider),
-          ),
-        ),
-        data: (data) => data == null
-            ? withSignOut(const LoadingView())
-            : _content(context, ref, data, role),
-      ),
+      child: offline
+          ? _content(context, ref, profile.value, role, offline: true)
+          : profile.when(
+              skipLoadingOnRefresh: false,
+              loading: () => withSignOut(const LoadingView()),
+              error: (error, _) => withSignOut(
+                ErrorView(
+                  message: errorMessage(error),
+                  onRetry: () => ref.invalidate(currentProfileProvider),
+                ),
+              ),
+              data: (data) => data == null
+                  ? withSignOut(const LoadingView())
+                  : _content(context, ref, data, role),
+            ),
     );
 
     return Scaffold(
@@ -131,9 +137,10 @@ class RoleHomeScaffold extends ConsumerWidget {
   Widget _content(
     BuildContext context,
     WidgetRef ref,
-    UserProfile profile,
-    AppRole? role,
-  ) {
+    UserProfile? profile,
+    AppRole? role, {
+    bool offline = false,
+  }) {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -145,9 +152,13 @@ class RoleHomeScaffold extends ConsumerWidget {
             (overlay == null ? 0 : _overlaySpace),
       ),
       children: [
-        _header(context, ref, profile.fullName, role),
+        _header(context, ref, profile?.fullName, role),
         const SizedBox(height: 16),
-        hero ?? _roleHero(context, profile, role),
+        if (offline) ...[
+          _offlineNotice(context, ref),
+          const SizedBox(height: 12),
+        ],
+        hero ?? _roleHero(context, profile?.cityName, role),
         for (final (index, child) in children.indexed) ...[
           const SizedBox(height: 12),
           FadeSlideIn(index: index + 1, child: child),
@@ -169,11 +180,13 @@ class RoleHomeScaffold extends ConsumerWidget {
   Widget _header(
     BuildContext context,
     WidgetRef ref,
-    String fullName,
+    String? fullName,
     AppRole? role,
   ) {
     final theme = Theme.of(context);
-    final greeting = AppStrings.homeGreeting(firstNameOf(fullName));
+    final greeting = fullName == null
+        ? AppStrings.homeGreetingNoName
+        : AppStrings.homeGreeting(firstNameOf(fullName));
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
@@ -218,15 +231,17 @@ class RoleHomeScaffold extends ConsumerWidget {
                 backgroundColor: KulPalette.iris,
                 fixedSize: const Size.square(48),
               ),
-              icon: Text(
-                initialsOf(fullName),
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: KulPalette.pupil,
-                ),
-              ),
+              icon: fullName == null
+                  ? const Icon(Icons.person_outline, color: KulPalette.pupil)
+                  : Text(
+                      initialsOf(fullName),
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: KulPalette.pupil,
+                      ),
+                    ),
               onPressed: () => context.push('${role.homePath}/profile'),
             ),
             const SizedBox(width: 8),
@@ -237,14 +252,32 @@ class RoleHomeScaffold extends ConsumerWidget {
     );
   }
 
+  Widget _offlineNotice(BuildContext context, WidgetRef ref) => Card(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(
+        children: [
+          const Icon(Icons.wifi_off_rounded),
+          const SizedBox(width: 12),
+          const Expanded(child: Text(AppStrings.offlineHomeNotice)),
+          TextButton(
+            onPressed: () => ref
+              ..invalidate(currentProfileProvider)
+              ..invalidate(roleStateProvider),
+            child: const Text(AppStrings.retry),
+          ),
+        ],
+      ),
+    ),
+  );
+
   Widget _signOutButton(BuildContext context, WidgetRef ref) => RoundIconButton(
     icon: Icons.logout,
     tooltip: 'Çıkış yap',
     onPressed: () => _confirmSignOut(context, ref),
   );
 
-  Widget _roleHero(BuildContext context, UserProfile profile, AppRole? role) {
-    final cityName = profile.cityName;
+  Widget _roleHero(BuildContext context, String? cityName, AppRole? role) {
     final detailColor = Colors.white.withValues(alpha: 0.9);
 
     return HeroCard(

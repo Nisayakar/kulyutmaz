@@ -713,6 +713,10 @@ class AppStrings {
   static const navFeed = 'Akış';
 
   static String homeGreeting(String firstName) => 'Merhaba $firstName';
+  static const homeGreetingNoName = 'Merhaba!';
+  static const offlineHomeNotice =
+      'Bağlantı yok ya da çok yavaş. Bazı bilgiler bağlantı düzelince '
+      'yüklenecek.';
   static const recentChecksTitle = 'Son kontroller';
   static const seeAll = 'Tümü';
   static const recentChecksEmpty =
