@@ -15,6 +15,7 @@ class FakeAuthRepository extends Fake implements AuthRepository {
   Object? signOutError;
   Duration? roleDelay;
   Duration? profileDelay;
+  void Function()? onSignOut;
 
   /// Çıkış çağrısı oturumu cihazdan siler mi?
   bool signOutRemovesSession = true;
@@ -64,6 +65,7 @@ class FakeAuthRepository extends Fake implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    onSignOut?.call();
     if (signOutRemovesSession) _signedIn = false;
     final error = signOutError;
     if (error != null) throw error;

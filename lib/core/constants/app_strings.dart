@@ -682,8 +682,8 @@ class AppStrings {
   static const themeDark = 'Koyu';
   static const phoneNotificationsTitle = 'Telefon bildirimleri';
   static const phoneNotificationsSubtitle =
-      'İhbar sonucu, itiraz, aile uyarısı ve rol değişikliği bildirimlerini '
-      'telefonun bildirim çubuğunda göster.';
+      'İhbar sonucu, itiraz, aile uyarısı ve rol değişikliği bildirimlerini, '
+      'uygulama kapalıyken de telefonun bildirim çubuğunda göster.';
   static const notificationPermissionDenied =
       'Bildirim izni verilmedi. Telefonun ayarlarından Külyutmaz\'a bildirim '
       'izni verebilirsin.';

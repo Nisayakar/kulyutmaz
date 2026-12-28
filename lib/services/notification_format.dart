@@ -16,6 +16,16 @@ String? notificationTarget(AppNotificationType? type, AppRole role) => switch ((
   _ => null,
 };
 
+/// Telefon bildiriminin numarası. Arka plan işlemi de aynı sayıyı bulmalıdır,
+/// bu yüzden `String.hashCode` yerine UUID metninden hesaplanır.
+int notificationDisplayId(String uuid) {
+  final hex = uuid.replaceAll('-', '');
+  final value = hex.length < 8
+      ? null
+      : int.tryParse(hex.substring(0, 8), radix: 16);
+  return (value ?? uuid.hashCode) & 0x7fffffff;
+}
+
 /// Zil rozetinin metni.
 String unreadBadgeLabel(int count) => count > 99 ? '99+' : '$count';
 

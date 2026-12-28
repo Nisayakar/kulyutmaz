@@ -48,6 +48,17 @@ void main() {
     expect(unreadBadgeLabel(100), '99+');
   });
 
+  test('bildirim numarası UUID metninden hesaplanır', () {
+    const first = '1f0e8a2c-5b1d-4c3e-9a7f-0123456789ab';
+    const second = 'a9c4d7e1-2222-4c3e-9a7f-0123456789ab';
+
+    expect(notificationDisplayId(first), 0x1f0e8a2c);
+    expect(notificationDisplayId(first), notificationDisplayId(first));
+    expect(notificationDisplayId(second), 0xa9c4d7e1 & 0x7fffffff);
+    expect(notificationDisplayId('abc'), isNonNegative);
+    expect(notificationDisplayId('bozuk-metin-değeri'), isNonNegative);
+  });
+
   test('eşik metni', () {
     expect(thresholdLabel(40), 'Orta ve yüksek risk (40+)');
     expect(thresholdLabel(60), 'Önerilen (60+)');

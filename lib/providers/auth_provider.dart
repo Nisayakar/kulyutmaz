@@ -10,12 +10,16 @@ import '../repositories/auth_repository.dart';
 import '../services/role_cache_store.dart';
 import 'analysis_provider.dart';
 import 'kul_provider.dart';
+import 'push_provider.dart';
 import 'settings_provider.dart';
 import 'sms_protection_provider.dart';
 import 'supabase_provider.dart';
 
 /// Cihazda gösterilecek bir şey varken sunucu en fazla bu kadar beklenir.
 const _readTimeout = Duration(seconds: 3);
+
+/// Çıkış, push sunucularını en fazla bu kadar bekler.
+const _pushTimeout = Duration(seconds: 3);
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(supabaseClientProvider)),
@@ -139,6 +143,8 @@ class AuthController extends AsyncNotifier<void> {
   /// İnternet yokken de oturum cihazdan silinir; sunucuya haber verilememesi
   /// çıkışı başarısız saydırmaz.
   Future<bool> signOut() async {
+    state = const AsyncLoading();
+    await _unregisterPushToken();
     var ok = await _run(_repository.signOut);
     if (_repository.currentUser != null) return ok;
     if (!ok && isNetworkError(state.error!)) {
@@ -147,6 +153,20 @@ class AuthController extends AsyncNotifier<void> {
     }
     await _clearDeviceData();
     return ok;
+  }
+
+  /// Oturum kapanmadan yapılmalıdır. Başarısız olursa da çıkış sürer.
+  Future<void> _unregisterPushToken() async {
+    try {
+      final token = await ref.read(pushStoreProvider).token();
+      if (token == null) return;
+      await ref
+          .read(pushRepositoryProvider)
+          .unregister(token)
+          .timeout(_pushTimeout);
+    } catch (_) {
+      // Token silinemese de telefonda eski hesabın bildirimi gösterilmez.
+    }
   }
 
   /// Telefonu başka biri kullanabileceği için cihazdaki veriler silinir.
@@ -172,6 +192,12 @@ class AuthController extends AsyncNotifier<void> {
       // Temizlik hatası çıkışın sonucunu değiştirmez.
     }
     await ref.read(roleCacheStoreProvider).clear();
+    await ref.read(pushStoreProvider).clear();
+    try {
+      await ref.read(pushServiceProvider)?.deleteToken().timeout(_pushTimeout);
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
     ref.invalidate(analysisHistoryProvider);
     ref.invalidate(smsProtectionProvider);
   }

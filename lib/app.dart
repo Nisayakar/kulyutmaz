@@ -30,7 +30,9 @@ class _KulyutmazAppState extends ConsumerState<KulyutmazApp> {
       onResume: () => ref
         ..invalidate(analysisHistoryProvider)
         ..invalidate(notificationsProvider)
-        ..invalidate(unreadNotificationCountProvider),
+        ..invalidate(unreadNotificationCountProvider)
+        // İnternetsizken yapılamayan token kaydı yeniden denenir.
+        ..invalidate(pushRegistrationProvider),
     );
     _listenNotificationTaps();
     _listenSharedText();
@@ -73,6 +75,7 @@ class _KulyutmazAppState extends ConsumerState<KulyutmazApp> {
   @override
   Widget build(BuildContext context) {
     ref.watch(notificationRealtimeProvider);
+    ref.watch(pushRegistrationProvider);
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
