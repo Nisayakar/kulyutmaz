@@ -90,7 +90,7 @@ E-posta adresleri gönderilmeden önce `trim()` ve `toLowerCase()` uygulanır.
 | `supabase_provider.dart` | `supabaseClientProvider` | `Provider<SupabaseClient>` | `Supabase.instance.client` |
 | `auth_provider.dart` | `authRepositoryProvider` | `Provider<AuthRepository>` | |
 | | `authStateProvider` | `StreamProvider<AuthState>` | Oturum değişikliklerini dinler |
-| | `roleStateProvider` | `FutureProvider<RoleState?>` | `authStateProvider` değiştiğinde yeniden çalışır. Oturum yoksa `null`, varsa `fetchRoleState()` sonucunu döndürür |
+| | `roleStateProvider` | `FutureProvider<RoleState?>` | `authStateProvider` değiştiğinde yeniden çalışır. Oturum yoksa `null`, varsa `fetchRoleState()` sonucunu döndürür. İnternet yokken kayıtlı rolü kullanır (`ek-1-internetsiz-acilis.md` Bölüm 5) |
 | | `currentProfileProvider` | `FutureProvider<UserProfile?>` | Oturum yoksa `null`, varsa `fetchProfile()` |
 | | `authControllerProvider` | `AsyncNotifierProvider<AuthController, void>` | `signIn`, `signUp`, `verifySignupCode`, `resendSignupCode`, `signOut`, `sendPasswordResetCode`, `resetPassword` işlemlerini yürütür; ekranlar yükleniyor ve hata durumunu buradan okur |
 | `city_provider.dart` | `cityRepositoryProvider` | `Provider<CityRepository>` | |
@@ -143,7 +143,7 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 1. Uygulama `/` (açılış ekranı) ile başlar.
 2. Oturum yoksa `/login`'e gidilir.
 3. Oturum varsa rol okunur; kural tablosuna göre rolün ana sayfasına veya `/suspended`'a gidilir.
-4. Rol okunurken hata olursa açılış ekranında `ErrorView` ve "Tekrar dene" gösterilir; "Tekrar dene" `roleStateProvider`'ı yeniler.
+4. Rol okunurken hata olursa açılış ekranında `ErrorView` ve "Tekrar dene" gösterilir; "Tekrar dene" `roleStateProvider`'ı yeniler. İstisna: hata internet hatasıysa ve aynı kullanıcının kayıtlı rolü varsa kullanıcı o rolle ana sayfasına gider (`ek-1-internetsiz-acilis.md`).
 
 ### 7.2 Giriş
 1. Form doğrulanır.

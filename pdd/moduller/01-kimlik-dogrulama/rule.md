@@ -56,4 +56,4 @@ Supabase kimlik doğrulama hataları (`AuthException`) `code` alanına göre aş
 ## 5. Oturum Kuralları
 
 - Oturum Supabase tarafından cihazda saklanır. Uygulama kapatılıp açıldığında kullanıcı yeniden giriş yapmak zorunda kalmaz.
-- Kullanıcının rolü her açılışta ve her girişte veritabanından okunur. Rol bilgisi cihazda saklanmaz.
+- Kullanıcının rolü her açılışta ve her girişte veritabanından okunur. Son okunan rol yalnızca internetsiz açılış için cihazda saklanır ve veriye erişimi belirlemez (`ek-1-internetsiz-acilis.md`).
