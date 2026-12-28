@@ -9,6 +9,7 @@ import 'package:kulyutmaz/models/analysis_source.dart';
 import 'package:kulyutmaz/models/risk_level.dart';
 import 'package:kulyutmaz/providers/analysis_provider.dart';
 import 'package:kulyutmaz/screens/analysis/recent_analyses_section.dart';
+import 'package:kulyutmaz/widgets/kul_bubble.dart';
 
 AnalysisRecord _record(int index) => AnalysisRecord(
   id: '$index',
@@ -42,16 +43,16 @@ Future<void> _pump(WidgetTester tester, List<AnalysisRecord> records) async {
 void main() {
   setUpAll(() => initializeDateFormatting('tr_TR'));
 
-  testWidgets('kayıt yokken Kül\'ün balonu görünür', (tester) async {
+  testWidgets('kayıt yokken Kül balonu yerine ipucu kartı', (tester) async {
     await _pump(tester, []);
 
     expect(
-      find.text(
-        'Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı bana göster.',
-      ),
+      find.text('Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı göster.'),
       findsOneWidget,
     );
     expect(find.text('Henüz analiz yok'), findsOneWidget);
+    expect(find.byType(KulBubble), findsNothing);
+    expect(find.byIcon(Icons.manage_search_rounded), findsOneWidget);
   });
 
   testWidgets('5 kayıtta yalnızca 3 satır ve toplam sayı görünür', (

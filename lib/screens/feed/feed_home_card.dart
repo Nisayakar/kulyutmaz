@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/theme/risk_colors.dart';
+import '../../models/risk_level.dart';
 import '../../providers/feed_provider.dart';
-import '../../widgets/icon_badge.dart';
+import '../../widgets/home_nav_tile.dart';
 import 'feed_messages.dart';
 
 class FeedHomeCard extends ConsumerWidget {
@@ -17,21 +19,18 @@ class FeedHomeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(recentVerifiedCountProvider).value;
 
-    return Card(
-      child: ListTile(
-        leading: const IconBadge(icon: Icons.gpp_bad_outlined),
-        title: const Text(AppStrings.feedTitle),
-        subtitle: Text(
-          count == null
-              ? AppStrings.feedHomeSubtitleDefault
-              : recentVerifiedSubtitle(count),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () async {
-          await context.push('$basePath/feed');
-          if (context.mounted) ref.invalidate(recentVerifiedCountProvider);
-        },
-      ),
+    return HomeNavTile(
+      icon: Icons.gpp_bad_outlined,
+      title: AppStrings.feedTitle,
+      subtitle: count == null
+          ? AppStrings.feedHomeSubtitleDefault
+          : recentVerifiedSubtitle(count),
+      iconBackground: riskLevelContainerColor(context, RiskLevel.high),
+      iconForeground: riskLevelColor(context, RiskLevel.high),
+      onTap: () async {
+        await context.push('$basePath/feed');
+        if (context.mounted) ref.invalidate(recentVerifiedCountProvider);
+      },
     );
   }
 }

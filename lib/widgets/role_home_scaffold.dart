@@ -30,6 +30,7 @@ class RoleHomeScaffold extends ConsumerWidget {
     this.hero,
     this.bottomNavigationBar,
     this.overlay,
+    this.showHowItWorks = true,
   });
 
   /// [overlay] varken listenin altında bırakılan ek boşluk.
@@ -47,6 +48,9 @@ class RoleHomeScaffold extends ConsumerWidget {
 
   /// İçeriğin üstünde duran katman (ana sayfadaki Kül).
   final Widget? overlay;
+
+  /// Listenin sonuna "Tespit nasıl çalışır?" kartı eklenir.
+  final bool showHowItWorks;
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -163,16 +167,18 @@ class RoleHomeScaffold extends ConsumerWidget {
           const SizedBox(height: 12),
           FadeSlideIn(index: index + 1, child: child),
         ],
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const IconBadge(icon: Icons.fact_check_outlined),
-            title: const Text(AppStrings.howItWorksTitle),
-            subtitle: const Text(AppStrings.howItWorksSubtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/how-it-works'),
+        if (showHowItWorks) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const IconBadge(icon: Icons.fact_check_outlined),
+              title: const Text(AppStrings.howItWorksTitle),
+              subtitle: const Text(AppStrings.howItWorksSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/how-it-works'),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

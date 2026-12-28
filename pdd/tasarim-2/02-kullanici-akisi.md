@@ -116,6 +116,8 @@ Sınıf ve dosya adı, `smsProtectionProvider` kullanımı, `enable()`/`disable(
 
 ### 4.2 Kartlar (`children`)
 
+> **T2.4 ile değişti:** kart sırası ve görünümü `04-ana-sayfa-duzeni.md` dosyasındadır.
+
 1. **Son kontroller** (`lib/screens/analysis/recent_analyses_section.dart`, `RecentAnalysesSection`, `ConsumerWidget`) — eski "Son analizler" kartının yerine:
    - Başlık satırı: `"Son kontroller"` ve altında `analysisHistoryProvider` verisiyle `{n} analiz` ya da `Henüz analiz yok` (`bodySmall`); sağda `TextButton` `"Tümü"` → `context.push('/home/history')`.
    - 8 piksel, veri doluysa en yeni 3 kayıt tek `Card` içinde: her satır `ListTile` (`leading` 40×40 `IconBadge(icon: Icons.sms_outlined, background: surfaceContainerHigh, foreground: onSurfaceVariant)`, `title` mesaj tek satır `…`, `subtitle` `'${source.label} · ${formatDateTime(analyzedAt)}'`, `trailing` `ScoreBadge`) → `context.push('/home/result/$id')`.

@@ -7,8 +7,6 @@ import '../../core/utils/date_formatter.dart';
 import '../../models/analysis_record.dart';
 import '../../providers/analysis_provider.dart';
 import '../../widgets/icon_badge.dart';
-import '../../widgets/kul_bubble.dart';
-import '../../widgets/kul_mascot.dart';
 import '../../widgets/score_badge.dart';
 
 /// Ana sayfadaki en yeni üç analiz.
@@ -64,14 +62,44 @@ class RecentAnalysesSection extends ConsumerWidget {
           loading: () => _skeleton(context),
           error: (_, _) => const SizedBox.shrink(),
           data: (items) => items.isEmpty
-              ? const KulBubble(
-                  mood: KulMood.sleepy,
-                  mascotSize: 64,
-                  text: AppStrings.recentChecksEmpty,
-                )
+              ? _emptyHint(context)
               : _card(context, items.take(_visibleCount).toList()),
         ),
       ],
+    );
+  }
+
+  Widget _emptyHint(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return Card(
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: () => context.push('/home/analyze'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  const IconBadge(icon: Icons.manage_search_rounded, size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      AppStrings.recentChecksEmpty,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: muted),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

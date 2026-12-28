@@ -95,7 +95,7 @@ Ana sayfalardaki kare kart. Parametreler: `IconData icon`, `String title`, `Stri
 
 Bu iki ekranı kullananlar çoğunlukla yaşça büyük yakınlardır. Bu yüzden ikisinin de gövdesi `MediaQuery.withClampedTextScaling(minScaleFactor: 1.15, child: ...)` içine alınır: telefonun yazı boyutu küçük olsa bile yazılar en az %15 büyük çizilir.
 
-**`FamilyHomeScreen`:** `RoleHomeScaffold(title: 'Aile Ekranı', hero: FamilyAlertsHomeCard(), children: [FeedHomeCard(basePath: '/family'), FamilyLinksCard()])`.
+**`FamilyHomeScreen`:** `RoleHomeScaffold(title: 'Aile Ekranı', hero: FamilyAlertsHomeCard(), children: [FeedHomeCard(basePath: '/family'), FamilyLinksCard()])`. (**T2.4 ile değişti:** `children` `04-ana-sayfa-duzeni.md` Bölüm 5'tedir.)
 
 `FamilyAlertsHomeCard` görünümü karşılama kartı olur (veri, alt yazı ve yol aynı; iki durumda da kartın tamamı dokunulabilir):
 - `unreadFamilyAlertCountProvider` > 0 iken: kart rengi zemin, 3 piksel `riskLevelColor(high)` kenarlık, köşe 30, iç boşluk 20, kırmızımsı gölge (`riskLevelColor(high)` `alpha: 0.18`, bulanıklık 30, aşağı 14). İçerik: `Row` (`PulseDot(riskLevelColor(high), 12)`, 10 piksel, `Yakınlarından gelen uyarılar` 16 punto `w800` `riskLevelColor(high)`); 12 piksel; `Row` (`KulMascot(alarm, 84, showHalo: false)`, 12 piksel, `Expanded` `familyAlertsSubtitle(n)` 20 punto `w800`); 14 piksel; tam genişlikte, 60 piksel yüksekliğinde `FilledButton` `"Uyarıları gör"` (zemin `onSurface`, yazı `surface`, 18 punto) → aynı yol.

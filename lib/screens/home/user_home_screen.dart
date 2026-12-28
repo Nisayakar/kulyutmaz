@@ -7,15 +7,18 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/analysis_source.dart';
 import '../../providers/analysis_provider.dart';
-import '../../widgets/icon_badge.dart';
+import '../../widgets/home_nav_tile.dart';
 import '../../widgets/role_home_scaffold.dart';
 import '../../widgets/sms_protection_card.dart';
 import '../../widgets/user_bottom_nav.dart';
 import '../analysis/analysis_actions.dart';
 import '../analysis/recent_analyses_section.dart';
+import '../detection/how_it_works_home_tile.dart';
 import '../family/family_home_card.dart';
 import '../feed/feed_home_card.dart';
+import '../game/game_home_card.dart';
 import '../kul/kul_buddy.dart';
+import '../report/my_reports_home_tile.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
   const UserHomeScreen({super.key});
@@ -77,19 +80,18 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
       hero: const SmsProtectionCard(),
       bottomNavigationBar: const UserBottomNav(current: UserTab.home),
       overlay: const KulBuddy(basePath: '/home'),
-      children: [
-        const RecentAnalysesSection(),
-        Card(
-          child: ListTile(
-            leading: const IconBadge(icon: Icons.flag_outlined),
-            title: const Text(AppStrings.myReportsTitle),
-            subtitle: const Text(AppStrings.myReportsSubtitleWithAppeals),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/home/reports'),
-          ),
+      showHowItWorks: false,
+      children: const [
+        RecentAnalysesSection(),
+        HomeNavGrid(
+          tiles: [
+            MyReportsHomeTile(),
+            FeedHomeCard(basePath: '/home'),
+            FamilyHomeCard(),
+            HowItWorksHomeTile(),
+          ],
         ),
-        const FeedHomeCard(basePath: '/home'),
-        const FamilyHomeCard(),
+        GameHomeCard(basePath: '/home'),
       ],
     );
   }

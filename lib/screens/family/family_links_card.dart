@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/theme/risk_colors.dart';
+import '../../models/risk_level.dart';
 import '../../providers/family_provider.dart';
 import '../../services/family_format.dart';
-import '../../widgets/icon_badge.dart';
+import '../../widgets/home_nav_tile.dart';
 
 class FamilyLinksCard extends ConsumerWidget {
   const FamilyLinksCard({super.key});
@@ -15,23 +17,16 @@ class FamilyLinksCard extends ConsumerWidget {
     final links = ref.watch(familyMembersProvider);
     final people = links.hasError ? null : links.value;
 
-    return Card(
-      child: ListTile(
-        leading: const IconBadge(icon: Icons.family_restroom),
-        title: const Text(AppStrings.familyLinksCardTitle),
-        subtitle: people == null
-            ? null
-            : Text(
-                familyLinksSubtitle(people),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () async {
-          await context.push('/family/join');
-          if (context.mounted) ref.invalidate(familyMembersProvider);
-        },
-      ),
+    return HomeNavTile(
+      icon: Icons.family_restroom,
+      title: AppStrings.familyLinksCardTitle,
+      subtitle: people == null ? null : familyLinksSubtitle(people),
+      iconBackground: riskLevelContainerColor(context, RiskLevel.low),
+      iconForeground: riskLevelColor(context, RiskLevel.low),
+      onTap: () async {
+        await context.push('/family/join');
+        if (context.mounted) ref.invalidate(familyMembersProvider);
+      },
     );
   }
 }
