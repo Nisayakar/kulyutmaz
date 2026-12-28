@@ -100,6 +100,7 @@ Uygulama aşağıdaki modüllerden oluşur ve modüller **numara sırasıyla** g
 | 08 | `08-aile` | Davet kodu, aile üyesi kaydı, aileye uyarı gönderme ve görüntüleme |
 | 09 | `09-profil-ve-bildirimler` | Uygulama içi bildirimler, profil, ayarlar (tema seçimi: sistem / açık / koyu, bildirim eşiği, "Korumayı güçlendir": pil kısıtlamasından muafiyet ve Xiaomi gibi telefonlarda otomatik başlatma yönlendirmesi) |
 | 10 | `10-kule-sor` | Kül'e sor: hazır cevaplarla ve gerektiğinde yapay zekâyla yazılı ve sesli sohbet, cihaz üzerinde soru eşleştirme, adminin cevapları yönetmesi, ana sayfada duran Kül (Ek 1, Ek 2) |
+| 11 | `11-gece-nobeti` | Kül'ün Gece Nöbeti: sahte web adreslerini yakalama oyunu, ana sayfa kartı, adminin sahte adresleri yönetmesi |
 
 ---
 
@@ -148,6 +149,7 @@ Arayüzde Türkçe terimler kullanılır. Kodda ve veritabanında parantez için
 | Maskeleme | Kişisel verilerin sunucuya gönderilmeden önce gizlenmesi |
 | Bildirim (notification) | Uygulama içi bildirimler ekranında listelenen kayıt (ör. "İtirazın sonuçlandı"). Kodda ve veritabanında `notification` / `notifications` adıyla geçer. "İhbar" ile karıştırılmamalıdır |
 | Kül'e sor | Kül'e yazılı veya sesli soru sorulan sohbet paneli. Önce `kul_answers` tablosundaki hazır cevaplar telefonda eşleştirilir; karşılığı yoksa soru, kişisel bilgiler gizlenerek `kul-ask` Edge Function üzerinden yapay zekâya sorulur (Modül 10) |
+| Gece Nöbeti | Kül'ün oyunu: düşen web adreslerinden sahte olanlar yakalanır, gerçekler geçirilir; gerçek adresler `brand_domains`, sahteler `game_fake_domains` tablosundan gelir (Modül 11) |
 | Yerel bildirim (local notification) | Riskli bir SMS geldiğinde telefonun bildirim çubuğunda gösterilen uyarı. Sunucuya bağlı değildir |
 
 ---

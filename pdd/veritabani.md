@@ -45,8 +45,9 @@
 | 21 | `kul_answers` | Kül'e sor ekranının hazır cevapları, örnek soruları ve anahtar kelimeleri (Modül 10) | Admin |
 | 22 | `kul_ai_usage` | Kül'ün yapay zekâ cevapları için kişi başına günlük soru sayısı; soru ve cevap saklanmaz (Modül 10 Ek 2) | Sistem (fonksiyon) |
 | 23 | `device_tokens` | Telefonların FCM adresleri (token); uygulama kapalıyken bildirim iletmek için (Modül 09 Ek 1) | Sistem (fonksiyon) |
+| 24 | `game_fake_domains` | Gece Nöbeti oyununun sahte adresleri, hileli kısımları ve açıklamaları (Modül 11) | Admin |
 
-`kul_answers` tablosu Adım 0'daki `001_schema.sql` içinde değil, Modül 10'un `010_kul.sql` dosyasında oluşturulur; tam tanımı `pdd/moduller/10-kule-sor/logic.md` Bölüm 1'dedir. Başka hiçbir tabloya bağlı değildir. `kul_ai_usage` tablosu ve `kul_ai_take_quota()` fonksiyonu `011_kul_ai.sql` dosyasındadır (`pdd/moduller/10-kule-sor/ek-2-yapay-zeka.md` Bölüm 2); tablo `auth.users`'a bağlıdır. `device_tokens` tablosu, `register_device_token()`, `unregister_device_token()` fonksiyonları ve `notifications_push` tetikleyicisi `012_push.sql` dosyasındadır (`pdd/moduller/09-profil-ve-bildirimler/ek-1-push-bildirimleri.md` Bölüm 3); tablo `auth.users`'a bağlıdır, RLS açıktır ve hiçbir politikası yoktur (yalnızca bu fonksiyonlar ve `send-push` erişir).
+`kul_answers` tablosu Adım 0'daki `001_schema.sql` içinde değil, Modül 10'un `010_kul.sql` dosyasında oluşturulur; tam tanımı `pdd/moduller/10-kule-sor/logic.md` Bölüm 1'dedir. Başka hiçbir tabloya bağlı değildir. `kul_ai_usage` tablosu ve `kul_ai_take_quota()` fonksiyonu `011_kul_ai.sql` dosyasındadır (`pdd/moduller/10-kule-sor/ek-2-yapay-zeka.md` Bölüm 2); tablo `auth.users`'a bağlıdır. `device_tokens` tablosu, `register_device_token()`, `unregister_device_token()` fonksiyonları ve `notifications_push` tetikleyicisi `012_push.sql` dosyasındadır (`pdd/moduller/09-profil-ve-bildirimler/ek-1-push-bildirimleri.md` Bölüm 3); tablo `auth.users`'a bağlıdır, RLS açıktır ve hiçbir politikası yoktur (yalnızca bu fonksiyonlar ve `send-push` erişir). `game_fake_domains` tablosu `013_game.sql` dosyasındadır (`pdd/moduller/11-gece-nobeti/logic.md` Bölüm 1); `brands` tablosuna bağlıdır (marka silinince `brand_id` boşalır). Oyunun gerçek adresleri mevcut `brand_domains` tablosundan gelir.
 
 ---
 
@@ -106,6 +107,7 @@ Kısaltmalar: **O** = okuma, **E** = ekleme, **G** = güncelleme, **S** = silme.
 | `kul_answers` | O (etkin + kendi rolüne açık) | O (etkin + kendi rolüne açık) | – | O, E, G, S |
 | `kul_ai_usage` | O (kendi); artırma yalnızca `kul_ai_take_quota()` | O (kendi); aynı | – | – |
 | `device_tokens` | Doğrudan erişim yok; kendi token'ını `register_device_token()` / `unregister_device_token()` ile ekler ve siler | Aynı | Aynı | Aynı |
+| `game_fake_domains` | O (etkin) | O (etkin) | – | O, E, G, S |
 
 - Hesabı askıya alınmış (`user_roles.is_active = false`) bir kullanıcının rolü yok sayılır ve hiçbir tabloya erişemez.
 - `profiles`, `notifications` ve `family_alerts` tablolarında kullanıcılar yalnızca belirli kolonları güncelleyebilir (Bölüm 5'te `grant update (...)` satırları).
