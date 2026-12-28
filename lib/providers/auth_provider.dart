@@ -9,6 +9,7 @@ import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
 import '../services/role_cache_store.dart';
 import 'analysis_provider.dart';
+import 'game_provider.dart';
 import 'kul_provider.dart';
 import 'push_provider.dart';
 import 'settings_provider.dart';
@@ -183,6 +184,16 @@ class AuthController extends AsyncNotifier<void> {
     }
     try {
       await ref.read(kulAnswerCacheProvider).clear();
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    try {
+      await ref.read(gameFakesCacheProvider).clear();
+    } catch (_) {
+      // Temizlik hatası çıkışın sonucunu değiştirmez.
+    }
+    try {
+      await ref.read(gameScoreStoreProvider).clear();
     } catch (_) {
       // Temizlik hatası çıkışın sonucunu değiştirmez.
     }

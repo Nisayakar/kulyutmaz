@@ -720,7 +720,7 @@ class AppStrings {
   static const recentChecksTitle = 'Son kontroller';
   static const seeAll = 'Tümü';
   static const recentChecksEmpty =
-      'Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı bana göster.';
+      'Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı göster.';
 
   static const loginWelcome = 'Tekrar hoş geldin';
   static const loginWelcomeBody = 'Kül nöbette. Kaldığın yerden devam et.';
@@ -897,4 +897,87 @@ class AppStrings {
   static const auditFieldSortOrder = 'Sıra';
   static const auditFieldExamples = 'Örnek sorular';
   static const auditFieldAnswer = 'Cevap';
+
+  static const gameTitle = "Kül'ün gece nöbeti";
+  static const gamePlay = 'Oyna';
+  static String gameCardLabel(int best) =>
+      "Kül'ün gece nöbeti. Sahte adresleri yakala. Oyna."
+      '${best > 0 ? ' En iyi puan $best.' : ''}';
+  static const gameIntro =
+      'Gece boyunca telefona adresler düşüyor. Sahtelere dokun, gerçekleri '
+      'geçir. Zorlanırsan büyüteci kullan.';
+  static const gameStart = 'Nöbete başla';
+  static const gameContinue = 'Nöbete devam';
+  static const gameSeeResult = 'Sonucu gör';
+  static const gameUnplayable =
+      'Kül nöbete hazırlanıyor. Biraz sonra tekrar dene.';
+  static const gameBack = 'Geri';
+  static const gameGreeting = 'Sahte adresleri yakala!';
+  static const gameCaught = 'Yakaladım! Bu sahteydi.';
+  static const gameMagnifierSpeech = 'Büyüteç! İpuçlarına bak.';
+  static String gameNewNightSpeech(int night) =>
+      'Gece $night! Bir büyüteç kazandın.';
+  static String gameNight(int night) => 'Gece $night';
+  static String gameLives(int lives) => '$lives can';
+  static String gameScore(int score) => '$score puan';
+  static String gameMagnifierLabel(int count) =>
+      'Büyüteç, $count tane. Zamanı yavaşlatır ve ipuçlarını gösterir.';
+  static String gameBest(int score) => 'En iyi: $score';
+  static const gameRealTitle = 'Bu adres gerçekti';
+  static const gameEscapedTitle = 'Bir sahte adres kaçtı';
+  static String gameRealExplanation(String brand) =>
+      'Bu adres $brand adına kayıtlı resmi adres. Gerçek adreslere dokunma, '
+      'geçmelerine izin ver.';
+  static const gameRealExplanationUnknown =
+      'Bu, bir kurumun resmi adresi. Gerçek adreslere dokunma, geçmelerine '
+      'izin ver.';
+  static const gamePauseTitle = 'Nöbete ara mı?';
+  static const gamePauseMessage = 'İstersen kaldığın yerden devam edebilirsin.';
+  static const gameResume = 'Devam et';
+  static const gameExit = 'Ana sayfaya dön';
+  static const gameNewRecord = 'Yeni rekor!';
+  static const gameOverTitle = 'Nöbet bitti';
+  static const gameProudComment =
+      'Kül seninle gurur duyuyor. Sahte adresleri çok iyi ayırt ettin!';
+  static const gameRetryComment =
+      'Sahte adresler sinsidir. Bir nöbet daha tutalım mı?';
+  static const gameMissedTitle = 'Kaçırdıkların';
+  static const gameReplay = 'Tekrar oyna';
+
+  static const gameAdminTitle = 'Gece nöbeti adresleri';
+  static const gameAdminCountSuffix = 'sahte adres';
+  static const gameAdminNew = 'Yeni adres';
+  static const gameAdminEmpty = 'Henüz sahte adres yok.';
+  static const gameAdminInfo =
+      'Gerçek adresler Markalar ekranındaki resmi alan adlarından gelir. '
+      'Burada yalnızca oyunda düşecek sahte adresler ve açıklamaları var.';
+  static const gameAdminNoBrand = 'Marka yok';
+  static const gameAdminInactive = 'Kapalı';
+  static const gameAdminAddTitle = 'Yeni sahte adres';
+  static const gameAdminEditTitle = 'Sahte adresi düzenle';
+  static const gameAdminNotFound = 'Adres bulunamadı.';
+  static const gameDomainLabel = 'Adres';
+  static const gameTrickLabel = 'Hileli kısım';
+  static const gameTrickHelper = 'Büyüteç bu kısmı kırmızıyla gösterir.';
+  static const gameReasonLabel = 'Açıklama';
+  static const gameReasonHelper = 'Kül, adres kaçınca bunu söyler.';
+  static const gameBrandLabel = 'Taklit edilen marka';
+  static const gameNoBrandOption = 'Yok';
+  static const gamePreviewTitle = 'Oyunda böyle görünür';
+  static const gameAdminSaved = 'Adres kaydedildi.';
+  static const gameAdminDeleted = 'Adres silindi.';
+  static const gameAdminDeleteTitle = 'Adresi sil';
+  static String gameAdminDeleteMessage(String domain) =>
+      '$domain oyundan silinsin mi?';
+  static const gameDomainInvalid = 'Geçerli bir adres yaz (ör. ptt-kargo.com).';
+  static const gameDomainOfficial =
+      'Bu, resmi bir adres; sahte adres olarak eklenemez.';
+  static const gameTrickInvalid = 'Hileli kısım adresin içinde geçmeli.';
+  static const gameReasonInvalid = 'Açıklama 10–160 karakter olmalı.';
+  static const gameDomainExists = 'Bu adres zaten listede.';
+
+  static const auditTableGameFakes = 'Oyun adresi';
+  static const auditFieldGameDomain = 'Adres';
+  static const auditFieldTrick = 'Hileli kısım';
+  static const auditFieldReason = 'Açıklama';
 }

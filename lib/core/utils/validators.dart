@@ -136,6 +136,37 @@ class Validators {
     return null;
   }
 
+  static final _gameDomainPattern = RegExp(r'^[a-z0-9][a-z0-9.-]*[a-z0-9]$');
+
+  static String normalizeGameDomain(String value) => value.trim().toLowerCase();
+
+  static String? gameDomain(
+    String? value, {
+    required Set<String> officialDomains,
+  }) {
+    final text = normalizeGameDomain(value ?? '');
+    if (text.length < 4 ||
+        text.length > 80 ||
+        !_gameDomainPattern.hasMatch(text)) {
+      return AppStrings.gameDomainInvalid;
+    }
+    if (officialDomains.contains(text)) return AppStrings.gameDomainOfficial;
+    return null;
+  }
+
+  static String? gameTrick(String? value, String domain) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty ||
+        text.length > 40 ||
+        !normalizeGameDomain(domain).contains(text)) {
+      return AppStrings.gameTrickInvalid;
+    }
+    return null;
+  }
+
+  static String? gameReason(String? value) =>
+      _length(value, 10, 160, AppStrings.gameReasonInvalid);
+
   static String? _length(String? value, int min, int max, String error) {
     final length = value?.trim().length ?? 0;
     return length < min || length > max ? error : null;
