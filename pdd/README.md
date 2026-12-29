@@ -52,6 +52,7 @@ Adımlar tablodaki **sırasıyla** uygulanır (Adım T, Adım 2 ile Adım 3 aras
 | 11 | `pdd/base.md, pdd/rule.md, pdd/veritabani.md, pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını ve pdd/moduller/11-gece-nobeti/ klasöründeki tüm dosyaları oku ve bu modülü uygula.` | Sonra: `013_game.sql` dosyasını SQL Editor'de çalıştır, uygulamayı yeniden derle. |
 | 11.1 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/01-tema-ve-maskot.md dosyalarını ve pdd/moduller/11-gece-nobeti/ klasöründeki tüm dosyaları oku; bu adımda pdd/moduller/11-gece-nobeti/ek-1-kart-ve-hiz.md dosyasını uygula.` | Sonra: uygulamayı yeniden derle. |
 | T2.4 | `pdd/base.md, pdd/rule.md, pdd/tasarim-2/ klasöründeki tüm dosyaları ve pdd/moduller/11-gece-nobeti/ek-1-kart-ve-hiz.md dosyasını oku; bu adımda pdd/tasarim-2/04-ana-sayfa-duzeni.md dosyasını uygula.` | Sonra: uygulamayı yeniden derle. |
+| 11.2 | `pdd/base.md, pdd/rule.md ve pdd/moduller/11-gece-nobeti/ klasöründeki tüm dosyaları oku; bu adımda pdd/moduller/11-gece-nobeti/ek-2-hiz.md dosyasını uygula.` | Sonra: uygulamayı yeniden derle. |
 
 Adım 2–9'daki prompt, Adım 1'deki ile aynı kalıptadır; yalnızca modül klasörünün adı değişir. Adım T2.1–T2.3 Modül 09'dan sonra, sırayla ve ayrı günlerde uygulanır. Modül 10, yeni tasarımın (T2) üstüne kurulur.
 
