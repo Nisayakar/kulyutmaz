@@ -20,7 +20,7 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 
 ## 2. Hız
 
-> **Ek 1 ile değişti:** değerler `ek-1-kart-ve-hiz.md` Bölüm 2'dedir (34 px/s başlangıç, 75 en yüksek, 0,3 s ilk adres, 2,2 → 1,4 s aralık).
+> **Ek 2 ile değişti:** değerler `ek-2-hiz.md` Bölüm 1'dedir (60 px/s başlangıç, +1,5 artış, 120 en yüksek, 0,3 s ilk adres, 1,6 → 0,9 s aralık, 40 ms kısalma).
 
 - Düşme hızı saniyede **20 mantıksal pikselle** başlar, her yeni adreste **+0,9** artar, en fazla **60**'tır.
 - İki adres arasındaki süre **2,8 saniyeyle** başlar, her yeni adreste **50 ms** kısalır, en az **1,7 saniyedir**.

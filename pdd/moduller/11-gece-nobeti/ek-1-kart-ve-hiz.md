@@ -59,6 +59,8 @@ Bu ek, telefonda yapılan ilk denemeden sonra üç şeyi değiştirir. Modülün
 
 ## 2. Hız (`rule.md` Bölüm 2 değişir)
 
+> **Ek 2 ile değişti:** güncel hızlar `ek-2-hiz.md` Bölüm 1'dedir.
+
 | Değer | Eski | Yeni |
 |---|---|---|
 | Başlangıç düşme hızı | 20 px/s | **34 px/s** |
