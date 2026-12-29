@@ -65,11 +65,15 @@ void _run(GameController game, Duration duration) {
 }
 
 /// Koşul sağlanana kadar kare ilerletir; geçen süreyi döner.
-Duration _until(GameController game, bool Function() done) {
+Duration _until(
+  GameController game,
+  bool Function() done, {
+  Duration step = _step,
+}) {
   var passed = Duration.zero;
   while (!done()) {
-    game.tick(_step);
-    passed += _step;
+    game.tick(step);
+    passed += step;
     if (passed > const Duration(minutes: 5)) fail('Koşul sağlanmadı');
   }
   return passed;
@@ -100,35 +104,40 @@ void main() {
     expect(_state.items.single.y, 0);
   });
 
-  test('aralık 2,2 saniyeden 50 ms kısalır, 1,4 saniyenin altına inmez', () {
+  test('aralık 1,6 saniyeden 40 ms kısalır, 0,9 saniyenin altına inmez', () {
     final game = _start(random: _FixedKind(fake: true));
     _spawnAndClear(game);
-    // 2150 ms → 100 ms'lik karelerle 2200.
+    // 40 ms'lik kısalma görülsün diye 10 ms'lik kareler.
+    const frame = Duration(milliseconds: 10);
     expect(
-      _until(game, () => _state.spawned == 2),
-      const Duration(milliseconds: 2200),
+      _until(game, () => _state.spawned == 2, step: frame),
+      const Duration(milliseconds: 1560),
     );
     game.tap(_state.items.single.key);
-    // 2100 ms.
     expect(
-      _until(game, () => _state.spawned == 3),
-      const Duration(milliseconds: 2100),
+      _until(game, () => _state.spawned == 3, step: frame),
+      const Duration(milliseconds: 1520),
     );
     for (var i = 0; i < 30; i++) {
       _spawnAndClear(game);
     }
     expect(
-      _until(game, () => _state.spawned == 34),
-      const Duration(milliseconds: 1400),
+      _until(game, () => _state.spawned == 34, step: frame),
+      const Duration(milliseconds: 900),
     );
   });
 
-  test('hız 34 ile başlar, 75 pikseli geçmez', () {
+  test('hız 60 ile başlar, her adreste 1,5 artar, 120 pikseli geçmez', () {
     final game = _start(random: _FixedKind(fake: true));
     _until(game, () => _state.items.isNotEmpty);
     var y = _state.items.single.y;
     game.tick(_step);
-    expect(_state.items.single.y - y, closeTo(3.5, 0.001));
+    expect(_state.items.single.y - y, closeTo(6.15, 0.001));
+    game.tap(_state.items.single.key);
+    _until(game, () => _state.items.isNotEmpty);
+    y = _state.items.single.y;
+    game.tick(_step);
+    expect(_state.items.single.y - y, closeTo(6.3, 0.001));
     game.tap(_state.items.single.key);
     for (var i = 0; i < 60; i++) {
       _spawnAndClear(game);
@@ -136,7 +145,7 @@ void main() {
     _until(game, () => _state.items.isNotEmpty);
     y = _state.items.single.y;
     game.tick(_step);
-    expect(_state.items.single.y - y, closeTo(7.5, 0.001));
+    expect(_state.items.single.y - y, closeTo(12, 0.001));
   });
 
   test('ekranda en fazla 3 adres olur', () {
@@ -235,7 +244,7 @@ void main() {
     game.useMagnifier();
     expect(_state.magnifiers, 0);
     game.tick(_step);
-    expect(_state.items.single.y - y, closeTo(3.5 * 0.35, 0.001));
+    expect(_state.items.single.y - y, closeTo(6.15 * 0.35, 0.001));
     _run(game, const Duration(milliseconds: 4800));
     expect(_state.isMagnifierOn, isTrue);
     game.tick(_step);

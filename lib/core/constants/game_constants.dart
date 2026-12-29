@@ -12,13 +12,13 @@ abstract final class GameConstants {
   static const magnifierSlowFactor = 0.35;
 
   /// Mantıksal piksel / saniye.
-  static const startSpeed = 34.0;
-  static const speedStep = 1.0;
-  static const maxSpeed = 75.0;
+  static const startSpeed = 60.0;
+  static const speedStep = 1.5;
+  static const maxSpeed = 120.0;
 
-  static const startInterval = Duration(milliseconds: 2200);
-  static const intervalStep = Duration(milliseconds: 50);
-  static const minInterval = Duration(milliseconds: 1400);
+  static const startInterval = Duration(milliseconds: 1600);
+  static const intervalStep = Duration(milliseconds: 40);
+  static const minInterval = Duration(milliseconds: 900);
   static const firstSpawnDelay = Duration(milliseconds: 300);
 
   /// Takılmada adresler sıçramasın diye tek karede sayılan en uzun süre.
