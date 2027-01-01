@@ -139,7 +139,9 @@ Tespit motoru, maskeleme, şablon eşleştirme, oyun motoru, provider'lar ve ekr
 
 ## Release APK
 
-İmzalı APK'nın oluşturulması: [`pdd/yayin.md`](pdd/yayin.md).
+İmzalı APK'nın oluşturulması ve kurulum notları: [`pdd/yayin.md`](pdd/yayin.md).
+
+Uygulama SMS okuma izni istediği için Play Store dışından (WhatsApp, tarayıcı, dosya yöneticisi) açılan APK'yı Google Play Protect engeller. Kurulum USB ile yapılır (`flutter install --release`) ya da Play Protect taraması kurulum süresince kapatılır. Xiaomi gibi telefonlarda arka planda SMS alımı için pil kısıtlamasının kaldırılması ve otomatik başlatmanın açılması gerekir (uygulamada Ayarlar → Korumayı güçlendir).
 
 ```powershell
 flutter build apk --release

@@ -101,6 +101,13 @@ Telefonda:
    - Kül'e sor (hazır cevap ve yapay zekâ)
    - Gece Nöbeti
 
+### 4.1 Kurulumda karşılaşılanlar (1 Ocak 2027, Xiaomi / HyperOS)
+
+- **Play Protect engeli:** APK WhatsApp ya da dosya yöneticisinden açılınca Play Protect "Uygulama, cihazınızı korumak için engellendi" der. Neden: uygulama SMS okuma izni istiyor ve Play Store dışından geliyor. Sahte SMS uygulamaları da tam bu yolla yayıldığı için Google bu kurulumları engeller. Uygulamadan aşılamaz, aşılmaya çalışılmaz. Çözüm: USB ile `flutter install --release` ya da Play Store → Play Protect → ayarlar → "Uygulamaları Play Protect ile tara" geçici olarak kapatılır, kurulumdan sonra yeniden açılır.
+- **Kısıtlanan ayarlar:** Dosyadan kurulan uygulamada SMS izni kilitli olabilir. Ayarlar → Uygulamalar → Külyutmaz → "Kısıtlanan ayarlara izin ver" açılır.
+- **Arka planda SMS alımı için:** "Kullanılmıyorsa uygulama etkinliğini duraklat" kapalı; Pil → "Kısıtlama yok"; Diğer izinler → "Servis kısa mesajları", "Kilit ekranında görüntüle", "Arka planda çalışırken yeni pencereler açın" izinli; Güvenlik → Otomatik başlatma açık. Uygulama yeniden kurulunca bu ayarlar sıfırlanır.
+- Bu ayarlardan sonra gelen SMS uyarısı ekran kapalıyken ve şarj kablosu takılı değilken de geldi.
+
 ## 5. Teslim
 
 APK dosyası repoya eklenmez. GitHub'da **Releases → Draft a new release** ile `v1.0.0` etiketiyle yüklenir ya da hocanın istediği yolla teslim edilir.
