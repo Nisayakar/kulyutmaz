@@ -20,11 +20,10 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
 
 ## 2. Hız
 
-> **Ek 2 ile değişti:** değerler `ek-2-hiz.md` Bölüm 1'dedir (60 px/s başlangıç, +1,5 artış, 120 en yüksek, 0,3 s ilk adres, 1,6 → 0,9 s aralık, 40 ms kısalma).
-
-- Düşme hızı saniyede **20 mantıksal pikselle** başlar, her yeni adreste **+0,9** artar, en fazla **60**'tır.
-- İki adres arasındaki süre **2,8 saniyeyle** başlar, her yeni adreste **50 ms** kısalır, en az **1,7 saniyedir**.
-- Oyun başlarken ilk adres 0,6 saniye sonra gelir.
+- Düşme hızı saniyede **60 mantıksal pikselle** başlar, her yeni adreste **+1,5** artar, en fazla **120**'dir. Büyüteç açıkken bu hız 0,35 katına iner.
+- İki adres arasındaki süre **1,6 saniyeyle** başlar, her yeni adreste **40 ms** kısalır, en az **0,9 saniyedir**.
+- Oyun başlarken ilk adres 0,3 saniye sonra gelir.
+- Sayılar `lib/core/constants/game_constants.dart` içindedir: `startSpeed = 60.0`, `speedStep = 1.5`, `maxSpeed = 120.0`, `startInterval = 1600 ms`, `intervalStep = 40 ms`, `minInterval = 900 ms`, `firstSpawnDelay = 300 ms`.
 - Hızlar telefonun kare hızından bağımsızdır: her karede geçen süreyle (`dt`) çarpılır. Tek karede `dt` en fazla 100 ms sayılır (takılmada adresler sıçramasın).
 
 ## 3. Adres Seçimi

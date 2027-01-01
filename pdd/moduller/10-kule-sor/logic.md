@@ -205,9 +205,12 @@ Modül 02'deki `RuleSetCache` ile aynı yapı: anahtar `kul_answers_cache`, `loa
 | `adminKulAnswerProvider` | `FutureProvider.autoDispose.family<KulAnswer?, int>` | `fetchById` |
 | `kulChatProvider` | `NotifierProvider.autoDispose<KulChatController, KulChatState>` | Bölüm 6 |
 | `kulVoiceProvider` | `Provider<KulVoice>` | Bölüm 7; testlerde sahte sınıfla değiştirilir |
-| `kulVoiceEnabledProvider` | `AsyncNotifierProvider<…, bool>` | Sesli cevap ayarı (Bölüm 6.3) |
+| `kulVoiceSettingsProvider` | `AsyncNotifierProvider<KulVoiceSettingsNotifier, KulVoiceSettings>` | Seçilen ses ve ton (Bölüm 6.3) |
+| `kulAiProvider` | `Provider<KulAi>` | `SupabaseKulAi` (Bölüm 10.3); testlerde `FakeKulAi` |
+| `kulAiEnabledProvider` | `AsyncNotifierProvider<KulAiEnabledNotifier, bool>` | Akıllı cevaplar ayarı (Bölüm 6.3) |
+| `kulVoiceModeProvider` | `NotifierProvider.autoDispose<KulVoiceModeController, KulVoiceModeState>` | Sesli mod döngüsü (Bölüm 11), `lib/providers/kul_voice_mode_controller.dart` |
 
-`kulAnswersProvider` her sohbet açılışında yeniden yüklenir; admin'in eklediği cevap böylece bir sonraki açılışta görünür.
+`kulAnswersProvider`'ı ana sayfadaki Kül (`KulBuddy`) izler; ana sayfa açılınca cevaplar indirilip önbelleğe yazılır ve ana sayfa açıkken provider ayakta kalır. Yazışma paneli açılınca provider arka planda yenilenir (`screen.md` Bölüm 1.7); admin'in eklediği cevap böylece hemen kullanılır.
 
 ## 6. Sohbet
 
@@ -221,51 +224,71 @@ class KulChatMessage {
   final KulMood? mood;                // yalnızca Kül'ün mesajında
   final KulAction? action;            // yalnızca kullanıcının rolünde yolu varsa
   final List<KulAnswer> choices;      // "Bunu mu sormak istedin?" çipleri
+  final bool fromAi;                  // yapay zekâ cevabı mı (ekranda gösterilmez)
+  final int maskedCount;              // gizlenen kişisel bilgi sayısı (ekranda gösterilmez)
+  final int? remaining;               // günlük kalan soru (ekranda gösterilmez)
 }
 
 class KulChatState {
   final List<KulChatMessage> messages;
   final bool isTyping;
+  final bool isThinking;              // yapay zekâ bekleniyor; bu sırada isTyping de true
   final List<KulAnswer> suggestions;  // giriş alanının üstündeki çipler (rule.md Bölüm 3)
-  final KulMood mood;                 // ekranın üstündeki Kül'ün ifadesi (son Kül mesajının ifadesi)
-  final bool ttsUnavailable;          // Türkçe ses yok uyarısı gösterilmeli mi (bir kez true olur)
+  final KulMood mood;                 // üstteki Kül'ün ifadesi
 }
 ```
-
-Ekran, SnackBar'ı gösterdikten sonra `acknowledgeTtsWarning()` çağırır; bayrak `false` olur ve bir daha `true` olmaz.
 
 ### 6.2 `KulChatController` (`lib/providers/kul_chat_controller.dart`)
 
 | Metot | Görevi |
 |---|---|
-| `void start({required List<KulAnswer> answers, required String? firstName, required AppRole role})` | Bir kez çalışır. Cevapları **role göre yeniden süzerek** (`is_active` ve `roles`) saklar; önbellekte başka role ait cevap kalmış olabilir (ör. aileye katıldıktan sonra internetsiz açılış). Ardından karşılama mesajını ekler (`rule.md` Bölüm 1, madde 1–3), ilk öneri çiplerini kurar |
-| `Future<void> ask(String text)` | `rule.md` Bölüm 1 madde 4–7 ve Bölüm 2. Eşleştirme `kulMatcherProvider` ile, cevaplar `start`'ta verilen listeden yapılır |
+| `void start({required List<KulAnswer> answers, required String? firstName, required AppRole role})` | Bir kez çalışır. Cevapları **role göre yeniden süzerek** (`is_active` ve `roles`) saklar; önbellekte başka role ait cevap kalmış olabilir (ör. aileye katıldıktan sonra internetsiz açılış). Karşılama mesajını ekler (`rule.md` Bölüm 1, madde 1–3), ilk öneri çiplerini kurar |
+| `void updateAnswers(List<KulAnswer> answers)` | Yeni listeyi aynı biçimde süzer ve sıralar; eşleştirme bundan sonra yeni listeyle yapılır. Yazışmada yalnızca karşılama mesajı varsa öneri çipleri de yeniden kurulur |
+| `void setAiEnabled(bool value)` | Akıllı cevaplar ayarının o anki değeri. Ekran bunu çağırana kadar yapay zekâya hiçbir şey gönderilmez |
+| `Future<void> ask(String text, {bool voice = false})` | `rule.md` Bölüm 1 madde 4–7 ve Bölüm 2. Eşleştirme `kulMatcherProvider` ile yapılır. Yapay zekâ gerekiyorsa çağrı ile `typingDelay` beklemesi birlikte başlar; ikisi de bitince cevap eklenir. `voice: true` ise bekleme 0'dır ve yapay zekâya `voice: true` gönderilir |
 | `Future<void> choose(KulAnswer answer)` | Çipe dokunma: kullanıcının balonu olarak `answer.title`, ardından yazıyor göstergesi ve doğrudan bu cevap |
-| `void acknowledgeTtsWarning()` | `ttsUnavailable` bayrağını `false` yapar |
-| `void setVoiceEnabled(bool value)` | Sesli cevabın o anki durumu (ekran `kulVoiceEnabledProvider` değişince çağırır); `false` olunca `stopSpeaking()` |
+| `Future<void> get idle` | Süren cevabın bittiği an (testler ve sesli mod için) |
 
-- Bekleme `Timer` ile yapılır; `ref.onDispose` içinde iptal edilir. Bekleme süresi constructor'a verilebilen `typingDelay` (varsayılan 600 ms; ekran `Motion.enabled` yanlışsa `Duration.zero` verir).
-- Kül'ün her mesajı eklendiğinde, sesli cevap açıksa `kulVoiceProvider.speak(text)` çağrılır (`rule.md` Bölüm 4.2). `speak` `false` dönerse durumdaki `ttsUnavailable` bayrağı bir kez `true` olur; ekran bunu görünce bir kez SnackBar gösterir.
+- Bekleme `Timer` ile yapılır; `ref.onDispose` içinde iptal edilir. Bekleme süresi constructor'a verilebilen `typingDelay` (varsayılan 600 ms; ekran `Motion.enabled` yanlışsa `Duration.zero` verir). Denetleyici kapanırsa (`ref.mounted` yanlış) gelen yapay zekâ cevabı atılır.
+- **Yapay zekâ cevabında:** metin `kulFillTemplate` ile doldurulur (`{ad}`); ifade `reply.mood ?? (action == analyze ? scan : calm)`; `action` kullanıcının rolünde yolu yoksa `null`; `fromAi: true`, `maskedCount` (`kulAiMaskedCount(question, firstName:)`, kullanıcının kendi adı sayılmaz), `remaining`. Öneri çipleri yapay zekâ cevabından sonra değişmez.
+- Denetleyici mesajları **okumaz**; okuma yalnızca sesli moddadır (Bölüm 11).
 - Mesaj listesi değiştirilemez (`List.unmodifiable`) olarak yeni durum içinde verilir.
 
-### 6.3 Sesli cevap ayarı
+### 6.3 Cihaz ayarları (`AppSettingsStore`)
 
-`AppSettingsStore`'a `kulVoiceEnabled()` / `setKulVoiceEnabled(bool)` eklenir (anahtar `kul_voice_enabled`, varsayılan `true`). `kulVoiceEnabledProvider` bunu okur ve yazar.
+| Metot | Anahtar | Varsayılan | Not |
+|---|---|---|---|
+| `kulAiEnabled()` / `setKulAiEnabled(bool)` | `kul_ai_enabled` | `true` | Çıkışta silinmez |
+| `kulVoiceName()` / `setKulVoiceName(String?)` | `kul_voice_name` | `null` (telefonun varsayılan sesi) | |
+| `kulVoicePitch()` / `setKulVoicePitch(double)` | `kul_voice_pitch` | `0.95` | 0,7–1,3 arasına kırpılır |
+| `kulBuddyPosition()` / `setKulBuddyPosition(...)` | `kul_buddy_position` | ilk konum | JSON; bozuksa ilk konum. Çıkışta silinir |
+
+`kulVoiceSettingsProvider` ses ve tonu birlikte okur ve yazar; `kulAiEnabledProvider` akıllı cevaplar ayarını.
 
 ## 7. Ses (`lib/services/kul_voice.dart`)
 
 ```dart
 enum KulMicStatus { ready, denied, permanentlyDenied, unavailable }
 
+class KulVoiceOption {
+  final String name;        // Android ses adı, ör. 'tr-tr-x-...-local'
+  final String locale;      // 'tr-TR'
+  final bool needsNetwork;  // adında 'network' geçiyorsa true
+}
+
 abstract class KulVoice {
   Future<KulMicStatus> prepareMic();          // izin + ses tanımanın başlatılması
   Future<void> listen({
     required void Function(String words, bool isFinal) onResult,
     required VoidCallback onDone,
+    void Function(double level)? onSoundLevel,
   });
   Future<void> stopListening();
   Future<bool> speak(String text);            // Türkçe ses yoksa false
   Future<void> stopSpeaking();
+  Future<List<KulVoiceOption>> turkishVoices();
+  Future<void> applyVoice({String? name, required double pitch});
+  ValueListenable<bool> get isSpeaking;
 }
 
 class DeviceKulVoice implements KulVoice { … }  // speech_to_text + flutter_tts
@@ -273,10 +296,13 @@ class DeviceKulVoice implements KulVoice { … }  // speech_to_text + flutter_tt
 
 **`DeviceKulVoice` ayrıntıları:**
 
-- `prepareMic()`: `PermissionService.requestMicrophone()` (yeni; `Permission.microphone.request()`). Reddedildiyse `denied`, kalıcı reddedildiyse `permanentlyDenied`. İzin varsa `SpeechToText.initialize()` (bir kez; sonucu saklanır); `false` ise `unavailable`.
-- `listen`: Türkçe yerel ayar `locales()` içinde `tr` ile başlayan ilk `localeId`, yoksa `null` (telefonun varsayılanı). `listenFor: 20 s`, `pauseFor: 3 s`, kısmi sonuçlar açık, dinleme modu `confirmation`. `onResult` her sonuçta (`recognizedWords`, `finalResult`) çağrılır. Durum `done` veya `notListening` olduğunda ya da hata geldiğinde `onDone` bir kez çağrılır. Eklenti "bitti" durumunu son sonuçtan önce gönderebildiği için, son sonuç (`finalResult`) henüz gelmediyse `onDone` en fazla **2,5 saniye** bekletilir; böylece cümlenin sonu kesilmez.
-- `speak`: ilk çağrıda `setLanguage('tr-TR')`, `setSpeechRate(0.5)`, `setPitch(1.05)`; `isLanguageAvailable('tr-TR')` `false` ise `false` döner ve konuşmaz. Her `speak` önce `stop()` çağırır.
-- Hiçbir metot fırlatmaz; plugin hataları yakalanır (`speak` `false`, `listen` → `onDone`).
+- `prepareMic()`: `PermissionService.requestMicrophone()` (`Permission.microphone.request()`). Reddedildiyse `denied`, kalıcı reddedildiyse `permanentlyDenied`. İzin varsa `SpeechToText.initialize()` (bir kez; sonucu saklanır); `false` ise `unavailable`.
+- `listen`: Türkçe yerel ayar `locales()` içinde `tr` ile başlayan ilk `localeId`, yoksa `null` (telefonun varsayılanı). `listenFor: 20 s`, `pauseFor: 3 s`, kısmi sonuçlar açık, dinleme modu `confirmation`. `onResult` her sonuçta (`recognizedWords`, `finalResult`) çağrılır; `onSoundLevel` `onSoundLevelChange` değerini iletir (Android'de yaklaşık −2 ile 10 arası). Durum `done` veya `notListening` olduğunda ya da hata geldiğinde `onDone` bir kez çağrılır. Eklenti "bitti" durumunu son sonuçtan önce gönderebildiği için, son sonuç (`finalResult`) henüz gelmediyse `onDone` en fazla **2,5 saniye** bekletilir.
+- `speak`: `setLanguage('tr-TR')`, `setSpeechRate(0.5)`, kayıtlı ses ve ton; `isLanguageAvailable('tr-TR')` `false` ise `false` döner ve konuşmaz. Her `speak` önce `stop()` çağırır.
+- `isSpeaking`: `flutter_tts` `setStartHandler`, `setCompletionHandler`, `setCancelHandler`, `setErrorHandler` ile güncellenir.
+- `turkishVoices()`: `getVoices` içinden locale'i `tr` ile başlayanlar, ada göre sıralı.
+- `applyVoice`: `name` doluysa `setVoice({'name': name, 'locale': locale})`; listede yoksa yok sayılır ve telefonun varsayılan Türkçe sesi kullanılır. `setPitch(pitch)`. Uygulama ve sesli mod ilk açıldığında ayar bir kez uygulanır.
+- Hiçbir metot fırlatmaz; plugin hataları yakalanır (`speak` `false`, `listen` → `onDone`, `turkishVoices` boş liste).
 
 **Android (`AndroidManifest.xml`):**
 
@@ -288,7 +314,7 @@ class DeviceKulVoice implements KulVoice { … }  // speech_to_text + flutter_tt
   ```
 - Birleşen manifestte (`build/app/intermediates/merged_manifests/...`) `BLUETOOTH`, `BLUETOOTH_ADMIN` veya `BLUETOOTH_CONNECT` izni görünürse Modül 03'teki konum izni gibi `tools:node="remove"` ile kaldırılır; uygulama Bluetooth kullanmaz.
 
-`PermissionService`'e `requestMicrophone()` ve `openSettings()` (zaten var) kullanılır.
+`PermissionService`'in `requestMicrophone()` ve `openSettings()` metotları kullanılır.
 
 ## 8. Admin Yardımcıları
 
@@ -298,12 +324,147 @@ class DeviceKulVoice implements KulVoice { … }  // speech_to_text + flutter_tt
 
 ## 9. Test Senaryoları
 
+Testler Supabase'e, Gemini'ye ve telefonun ses servislerine bağlanmaz; `FakeKulVoice` (`test/helpers/fake_kul_voice.dart`: `spoken` listesi, `completeSpeaking()`, `emitSoundLevel(double)`) ve `FakeKulAi` (`test/helpers/fake_kul_ai.dart`) kullanılır. Test cevapları `test/helpers/test_kul_answers.dart` dosyasındadır (37 satır).
+
 | Dosya | Senaryolar |
 |---|---|
-| `test/kul_matcher_test.dart` | Test içinde tanımlanan 8–10 cevaplık bir liste ile: `kulTokens` durak kelimeleri ve noktalamayı atar, Türkçe harfleri sadeleştirir; `kulWordSimilarity`: eşit 1,0; `aileme`/`ailemi` 0,9; `merhba`/`merhaba` 0,8; `hava`/`kod` 0; `kulPhraseSimilarity` Bölüm 3.3'teki örnekte 0,75; `match`: "selam" → Merhaba; "merhba" → Merhaba; "Merhaba Kül nasılsın" → Nasılsın (eşitlikte sıra); "anneme davet nasıl gönderirim" ve "aileme kod yollamak istiyorum" → Ailemi nasıl eklerim; "yarın hava nasıl olacak" → `best` null ve `suggestions` boş; 0,35–0,60 arasındaki bir soruda `best` null ve en fazla 3 öneri; boş metin; aynı soru iki kez aynı sonucu verir |
-| `test/kul_template_test.dart` | `kulGreeting` dört saat aralığı ve sınırlar (04:59, 05:00, 10:59, 11:00, 16:59, 17:00, 21:59, 22:00); `kulFillTemplate` ad ile, ad null iken (`Merhaba!`), `{selam}` ile |
-| `test/kul_answer_test.dart` | `fromJson`/`toJson` gidiş-dönüş; bilinmeyen `action` → null; bilinmeyen rol atılır; `kulActionPath` tablodaki her satır ve `null` durumlar |
-| `test/kul_chat_controller_test.dart` | Sahte `KulVoice` ve `typingDelay: Duration.zero` ile: `start` karşılama mesajını adla ekler; `ask` kullanıcı ve Kül balonunu ekler, eşleşen cevabın ifadesi duruma geçer; öneri bölgesinde `choices` dolar; bilinmeyen soruda 3 çip gelir; `choose` doğrudan cevap verir; 61. mesajda en eski silinir; boş soru eklenmez; sesli cevap açıkken `speak` çağrılır, kapalıyken çağrılmaz; `speak` `false` dönünce `ttsUnavailable` bir kez `true` olur; aile üyesinde `analyze` eylemli bir cevabın düğmesi çıkmaz |
-| `test/kul_answer_cache_test.dart` | `RuleSetCache` testiyle aynı üç senaryo |
-| `test/admin_input_test.dart` (güncellenir) | `phrase`: `'  Ailemi   nasıl eklerim '` → `'Ailemi nasıl eklerim'`; 2 karakter hata; 121 karakter hata; `Merhaba` varken `merhaba` eklenemez |
-| `test/kul_chat_screen_test.dart` | Sahte provider'larla: karşılama mesajı ve öneri çipleri görünür; çipe dokununca cevap ve eylem düğmesi çıkar; gönder düğmesi boş alanda devre dışı; hoparlör düğmesi ipucu açık/kapalı durumda doğru |
+| `kul_matcher_test.dart` | Test içinde tanımlanan 8–10 cevaplık bir liste ile: `kulTokens` durak kelimeleri ve noktalamayı atar, Türkçe harfleri sadeleştirir; `kulWordSimilarity`: eşit 1,0; `aileme`/`ailemi` 0,9; `merhba`/`merhaba` 0,8; `hava`/`kod` 0; `kulPhraseSimilarity` Bölüm 3.3'teki örnekte 0,75; `match`: "selam" → Merhaba; "merhba" → Merhaba; "Merhaba Kül nasılsın" → Nasılsın (eşitlikte sıra); "anneme davet nasıl gönderirim" ve "aileme kod yollamak istiyorum" → Ailemi nasıl eklerim; "yarın hava nasıl olacak" → `best` null ve `suggestions` boş; 0,35–0,60 arasındaki bir soruda `best` null ve en fazla 3 öneri; boş metin; aynı soru iki kez aynı sonucu verir |
+| `kul_template_test.dart` | `kulGreeting` dört saat aralığı ve sınırlar (04:59, 05:00, 10:59, 11:00, 16:59, 17:00, 21:59, 22:00); `kulFillTemplate` ad ile, ad null iken (`Merhaba!`), `{selam}` ile |
+| `kul_answer_test.dart` | `fromJson`/`toJson` gidiş-dönüş; bilinmeyen `action` → null; bilinmeyen rol atılır; `kulActionPath` tablodaki her satır ve `null` durumlar |
+| `kul_answer_cache_test.dart` | `RuleSetCache` testiyle aynı üç senaryo |
+| `admin_input_test.dart` (güncellenir) | `phrase`: `'  Ailemi   nasıl eklerim '` → `'Ailemi nasıl eklerim'`; 2 karakter hata; 121 karakter hata; `Merhaba` varken `merhaba` eklenemez |
+| `kul_answers_provider_test.dart` | Önce başarılı indirme, sonra `fetchActive()` `AppException(noInternet)` fırlatır → önbellekteki liste döner; önbellek yokken hata fırlatılır; gerçek `KulAnswerCache` ile 37 satır gidip gelir |
+| `kul_chat_controller_test.dart` | `typingDelay: Duration.zero` ile: `start` karşılama mesajını adla ekler; güçlü eşleşmede hazır cevap gelir, ifadesi duruma geçer, yapay zekâ çağrılmaz; zayıf eşleşmede yapay zekâ çağrılır, giden soru maskelenmiş ve ad yok; cevap `fromAi` ile eklenir; yapay zekâ `mood` verdiyse mesajın ifadesi odur, vermediyse `analyze` → `scan`, değilse `calm`; 0,35–0,59 bölgesindeki hazır cevaplar seçenek olur; `quota` → `kulAiQuota` (`sleepy`) ve seçenekler; `offline` ve `unavailable` → "emin değilim"/"bilmiyorum"; akıllı cevaplar kapalıyken ve `setAiEnabled` çağrılmadan yapay zekâ çağrılmaz; beklerken `isThinking` ve `isTyping` true, yeni soru alınmaz; `ask(voice: true)` yapay zekâya `voice: true` gönderir; `choose` doğrudan cevap verir; 61. mesajda en eski silinir; boş soru eklenmez; denetleyici hiçbir mesajı okumaz; aile üyesinde `analyze` eylemli cevabın düğmesi çıkmaz; `updateAnswers` sonrası yeni eklenen soru hazır cevapla eşleşir |
+| `kul_ai_payload_test.dart` | Ad `{ad}` olur (büyük-küçük harf, tam kelime: "Elif" ve "elif" değişir, "Elifnur" değişmez); telefon ve IBAN gizlenir, sayı doğru; geçmiş son 6 mesajla sınırlı, eskiden yeniye, 600 karaktere kırpılmış |
+| `kul_ai_service_test.dart` | `kulAiFailureFor`: 429 → `quota`, `SocketException` ve `TimeoutException` → `offline`, 500 → `unavailable`; `KulAiReply.fromJson`: eylem kodu ve `mood` çözülür, bilinmeyen kod `null`, boş cevap hata |
+| `kul_buddy_test.dart` | Kül ana sayfada görünür; ilk açılışta balon çıkar ve 6 saniye sonra kaybolur, ikinci açılışta çıkmaz; dokununca `/home/kul` açılır; sürükleyip bırakınca en yakın kenara yapışır ve konum saklanır; kayıtlı konumla açılınca o kenarda durur; bozuk kayıtta ilk konum; koruma kapalıyken `sleepy` |
+| `kul_chat_panel_test.dart` | Panel açılınca üstte 96 piksellik Kül; karşılama mesajı ve öneri çipleri görünür, ilk mesaj gizlilik notunun hemen altındadır; çipe dokununca cevap ve eylem düğmesi çıkar; hoparlör ve ayar düğmesi yoktur; alan boşken `Sesli konuş`, metin yazınca `Gönder`; `Sesli konuş` `/home/kul/sesli`'yi açar; Kül'ün cevabı okunmaz (`FakeKulVoice.spoken` boş); yapay zekâ cevabında etiket görünmez; düşünürken durum satırı `düşünüyor…`; ayar kapalıyken gizlilik notu `kulPrivacyNoteOffline`; aşağı oku paneli kapatır; art arda iki Kül mesajında yalnızca sonuncusunda küçük Kül |
+| `kul_voice_mode_test.dart` | Açılışta selam okunur ve `Seni dinliyorum…`; konuşma bitince `Düşünüyorum…`, cevap gelince `Konuşuyorum…` ve cevap okunur; okuma bitince yeniden dinler; konuşulan soru ve cevap yazışmaya eklenir; iki boş dinlemede `Konuşmak için mikrofona dokun`; mikrofon düğmesi duraklatır ve sürdürür; konuşurken dokununca okuma kesilir; izin yokken `İzin ver`, kalıcı retteyse `Ayarlara git`; ses tanıma yoksa uyarı; Türkçe ses yoksa cevap altyazıda ve SnackBar bir kez; ✕ ve `Yazışmaya dön` ekranı kapatır, dinleme ve okuma durur; eylemli cevapta düğme ve dokununca yol açılır; aile üyesinde analiz düğmesi çıkmaz; ses düzeyi halkaları büyütür; hareketler kapalıyken animasyon çalışmaz |
+| `kul_voice_sheet_test.dart` | Sahte seslerle `Telefonun varsayılan sesi`, `Ses 1`, `Ses 2` listelenir; seçim kaydedilir; `Dinle` örnek cümleyi o sesle okur; liste boşken uyarı metni; `Varsayılana dön` |
+| `kul_mascot_test.dart` | `speaking` ve `waving` ile hatasız çizilir; `waving` bitince `onWaveEnd` çağrılır; hareketler kapalıyken (`Motion.debugDisableLoops`) duruk çizilir |
+| `settings_screen_test.dart` | Kullanıcı ve aile üyesinde `Kül` bölümü ve `Akıllı cevaplar` anahtarı vardır, admin ve analistte yoktur; anahtar kaydedilir |
+| `app_settings_store_test.dart` | `kul_ai_enabled`, `kul_voice_name`, `kul_voice_pitch`, `kul_buddy_position`: varsayılanlar, kaydet-oku, ton kırpma, bozuk konum kaydı |
+
+## 10. Akıllı Cevaplar (Yapay Zekâ)
+
+### 10.1 Veritabanı (`supabase/migrations/011_kul_ai.sql`)
+
+Dosya **hazır gelir**; uygulama adımında değiştirilmez.
+
+- **`kul_ai_usage`** (22. tablo): `user_id` (`auth.users`, silinince silinir), `day` (date), `count` (smallint, 0–1000). Birincil anahtar (`user_id`, `day`). RLS açık; herkes yalnızca **kendi** satırını okuyabilir, yazma politikası yoktur.
+- **`kul_ai_take_quota()`** (`security definer`): giriş yapmamışsa `not_authenticated`, rolü `user` veya `family_viewer` değilse `not_allowed` hatası verir. Kullanıcının o günkü (Türkiye saati) sayacını 1 artırır ve **kalan hakkı** döndürür; günlük sınır **30**'dur ve doluysa sayaç artmaz, **-1** döner. Önceki günlerin satırları silinir. Yalnızca `authenticated` çalıştırabilir.
+- İki hazır cevabın metni güncellenir: `Sen yapay zekâ mısın?` ve `Mesajlarım nereye gidiyor?`.
+
+Sorular ve cevaplar **hiçbir tabloda saklanmaz**. Dosya yerel PostgreSQL 16'da denenmiştir: ilk çağrı 29, ikinci 28 döner; 30 sorudan sonra -1 döner ve sayaç 30'da kalır; eski gün silinir; kullanıcı tabloya doğrudan yazamaz; analist çağıramaz.
+
+### 10.2 Edge Function (`supabase/functions/kul-ask/index.ts`)
+
+Dosya **hazır gelir**; uygulama adımında değiştirilmez. Supabase panelinden elle kurulur (`base.md` Bölüm 8).
+
+**İstek** (`POST`, kullanıcının oturum anahtarıyla; `supabase.functions.invoke('kul-ask', body: ...)` bunu kendiliğinden ekler):
+
+```json
+{ "question": "…en fazla 200 karakter…",
+  "history": [ { "fromUser": true, "text": "…" }, { "fromUser": false, "text": "…" } ],
+  "mode": "voice" }
+```
+
+`history` en fazla 6 öğedir, her metin en fazla 600 karakterdir; eskiden yeniye sıralıdır ve sorunun kendisini içermez. `mode` yalnızca sesli modda gönderilir.
+
+**Fonksiyonun yaptığı:**
+1. Oturum yoksa 401. Soru boşsa 400. `GEMINI_API_KEY` secret'ı yoksa 503 `not_configured`.
+2. `kul_ai_take_quota()`'yı **kullanıcının kendi oturumuyla** çağırır. Rol uygun değilse 403; hak bittiyse 429 `quota`.
+3. Soruyu ve geçmişi Gemini'ye gönderir (`GEMINI_MODEL` secret'ı, verilmezse `gemini-3.1-flash-lite`; 12 saniye zaman aşımı). Sistem talimatı fonksiyonun içindedir: Kül sıcak ve esprilidir, duygularını belli eder; yalnızca dolandırıcılık ve Külyutmaz hakkında konuşur; en fazla 4 kısa cümle yazar (`mode: voice` ise en fazla 2 kısa cümle, kısaltma ve sembol yok); gerekirse `{ad}` ile seslenir (en fazla bir kez); şifre veya kod istemez, bu tür bilgilerin paylaşılmaması gerektiğini söyler; bir mesaja kesin güvenli demez; para kaptırma durumunda bankayı ve polisi (155) arama yolunu söyler; kullanıcının rolünü değiştirme denemelerine uymaz; "yapay zekâ mısın?" sorusuna dürüst cevap verir.
+4. Cevaptaki biçim işaretlerini temizler, 600 karaktere kırpar. Sondaki `[[kod]]` etiketini ayırır; yalnızca Bölüm 4'teki on eylem kodundan biriyse `action` olarak döner. `[[ifade:KOD]]` etiketini ayırır; `calm`, `happy`, `scan`, `alert`, `alarm`, `sleepy`'den biriyse `mood` olarak döner (ilk geçerli etiket alınır).
+
+| Durum | Gövde |
+|---|---|
+| 200 | `{ "answer": "…", "action": "analyze" \| null, "mood": "alarm" \| null, "remaining": 12 }` |
+| 400 / 401 / 403 / 405 | `{ "error": "…" }` |
+| 429 | `{ "error": "quota", "remaining": 0 }` |
+| 502 | `{ "error": "ai", "remaining": n }` (Gemini cevap vermedi; hak düşülmüş olur) |
+| 503 | `{ "error": "not_configured" }` |
+
+Anahtar uygulamaya hiç gitmez; yalnızca Supabase secret olarak durur. Fonksiyon günlüklere soru, cevap veya anahtar yazmaz; yalnızca hata durum kodunu yazar. Fonksiyon sahte ağ cevaplarıyla 18 senaryoda denenmiştir (başarılı cevap ve temizleme, yazışmanın kullanıcı mesajıyla başlaması, anahtarın URL'de değil başlıkta gitmesi, kullanıcı oturumunun veritabanına gitmesi, 429, 403, 401, 400, 503, 502, zaman aşımı, 405, uzun cevabın kırpılması, bilinmeyen eylem etiketinin atılması, ifade etiketinin okunması, ilk geçerli ifadenin alınması, bilinmeyen ifadenin atılması, sesli mod notunun yalnızca `mode: voice`'ta eklenmesi).
+
+### 10.3 Uygulama tarafı
+
+`lib/services/kul_ai_service.dart`:
+
+```dart
+class KulAiTurn { final bool fromUser; final String text; }
+
+class KulAiReply {
+  final String answer;
+  final KulAction? action;   // KulAction.fromCode
+  final KulMood? mood;       // KulMood.values.asNameMap(); bilinmeyen null
+  final int remaining;
+}
+
+enum KulAiFailure { quota, offline, unavailable }
+
+class KulAiException implements Exception { final KulAiFailure failure; }
+
+abstract class KulAi {
+  /// Başarısızlıkta yalnızca [KulAiException] fırlatır.
+  Future<KulAiReply> ask({required String question, required List<KulAiTurn> history, bool voice = false});
+}
+
+KulAiFailure kulAiFailureFor(Object error);
+```
+
+- `SupabaseKulAi implements KulAi` **`lib/repositories/kul_ai_repository.dart`** dosyasındadır (Supabase'e yalnızca repository katmanı erişir, `pdd/rule.md`). `functions.invoke('kul-ask', body: {...})`, **15 saniye** zaman aşımı (`.timeout`). 200 gövdesi `KulAiReply.fromJson` ile okunur; `answer` boşsa veya biçim bozuksa `unavailable`.
+- `kulAiFailureFor`: `FunctionException` durum 429 → `quota`; `SocketException`, `TimeoutException` veya metninde `ClientException`, `SocketException`, `Failed host lookup` geçen hata → `offline` (ayrı paket eklememek için `ClientException` metinden tanınır); diğer her şey → `unavailable`.
+- Yalnızca `kDebugMode` iken hata yakalanınca `debugPrint('Kül yapay zekâ: ${failure.name} (${status ?? '-'})')` yazılır (`status`: `FunctionException.status`). Soru, cevap, anahtar veya oturum bilgisi yazılmaz.
+
+### 10.4 Gönderilen metin (`lib/services/kul_ai_payload.dart`)
+
+Saf fonksiyonlar `String kulAiQuestion(...)`, `List<KulAiTurn> kulAiHistory(...)` ve `int kulAiMaskedCount(String question, {String? firstName})`. Her metin gönderilmeden önce şu sırayla hazırlanır:
+
+1. Kullanıcının adı (`firstName`, büyük-küçük harf duyarsız, tam kelime) metinde geçiyorsa `{ad}` ile değiştirilir. Böylece Kül'ün "İyi günler Elif!" gibi kendi mesajlarında da ad gitmez.
+2. `maskPersonalData(text).text` (Modül 04, `personal_data_masker.dart`): IBAN, kart, TC kimlik no, telefon ve hitaptan sonraki ad gizlenir.
+3. Geçmiş: sorudan önceki **son 6** mesaj (kullanıcı ve Kül), eskiden yeniye; her biri 600 karaktere kırpılır. Seçenekler ve düğmeler gönderilmez, yalnızca metin.
+
+### 10.5 Gizlilik ve güvenlik özeti
+
+| Konu | Kural |
+|---|---|
+| Ne gönderilir | Yalnızca hazır cevabı olmayan bir soru sorulduğunda: o soru ve ondan önceki son 6 mesaj, ad ve kişisel bilgiler gizlenmiş olarak. Hazır cevapla karşılanmış eski sorular da bu 6 mesajın içinde olabilir |
+| Ne gönderilmez | Hazır cevapla karşılanan soru kendi başına hiçbir zaman gönderilmez. Çipler, ses kaydı, kullanıcının adı, e-postası ve hesap kimliği de gönderilmez (oturum anahtarı yalnızca Supabase'de doğrulanır, Gemini'ye gitmez) |
+| Maskelemenin sınırı | E-posta adresi, şifre, doğrulama kodu ve hitapsız yazılmış başka adlar gizlenmez; bu yüzden Kül'ün talimatında bu tür bilgileri istememesi ve paylaşılmaması gerektiğini söylemesi yer alır |
+| Nerede saklanır | Hiçbir yerde. Yalnızca günlük soru sayısı (`kul_ai_usage`) |
+| Anahtar | Yalnızca Supabase secret (`GEMINI_API_KEY`). `.env`'e, koda ve repoya yazılmaz |
+| Kötüye kullanım | Kişi başına günde 30 soru; soru 200 karakter; yalnızca `user` ve `family_viewer` |
+| Ücretsiz katman | Google, ücretsiz katmanda gönderilen metinleri ürün geliştirmek için kullanabilir. Bu yüzden metinler maskelenir, kullanıcıya gizlilik notunda söylenir ve kullanıcı akıllı cevapları Ayarlar'dan kapatabilir |
+
+## 11. Sesli Mod Döngüsü (`KulVoiceModeController`)
+
+`lib/providers/kul_voice_mode_controller.dart`; durum `lib/models/kul_voice_mode.dart`:
+
+```dart
+enum KulVoicePhase { starting, listening, thinking, speaking, paused, noPermission, unavailable }
+
+class KulVoiceModeState {
+  final KulVoicePhase phase;
+  final String heardText;        // kullanıcının son söylediği
+  final String replyText;        // Kül'ün son cevabı
+  final KulAction? replyAction;
+  final KulMood mood;
+  final double soundLevel;       // 0–1
+  final bool permissionBlocked;  // kalıcı ret: 'Ayarlara git'
+  final bool ttsMissing;         // Türkçe ses yok uyarısı bir kez
+}
+```
+
+Döngü (`rule.md` Bölüm 4):
+
+1. Açılışta `prepareMic()`. `denied` → `noPermission`; `permanentlyDenied` → `noPermission` + `permissionBlocked`; `unavailable` → `unavailable`.
+2. `starting`: `kulVoiceGreeting` okunur (yazışmaya eklenmez). Okuma bitince (`isSpeaking` false) veya `speak` `false` dönerse hemen `listening`.
+3. `listening`: `listen(onResult, onDone, onSoundLevel)`. `onResult` `heardText`'i günceller; `onSoundLevel` değeri `((level + 2) / 12).clamp(0, 1)` ile `soundLevel` olur. Her dinlemeye bir oturum numarası verilir; önceki dinlemeden geç gelen `onDone` yeni dinlemeyi kapatmaz.
+4. `onDone`: metin boş değilse `thinking` ve `kulChatProvider.notifier.ask(text, voice: true)`. Boşsa art arda ikinci boş dinlemede `paused`, ilkinde yeniden `listening`.
+5. Yazışmaya yeni Kül mesajı eklenince (`messages` son öğesi, `fromUser: false`) `speaking`: `replyText`, `replyAction`, `mood` güncellenir ve mesaj okunur. Okuma bitince `listening`. `speak` `false` dönerse `ttsMissing` bir kez `true` olur ve hemen `listening`.
+6. `open({firstName})`: ekran ilk çizildiğinde bir kez çağırır; adım 1–2'yi başlatır.
+7. `toggleMic()`: `listening` → dinleme durur, `paused`; `starting`, `thinking`, `speaking`, `paused` veya `noPermission` → okuma kesilir ve izin hazırlanıp yeniden dinlemeye geçilir (izin yoksa yeniden istenir); `unavailable` → bir şey yapmaz.
+8. `pause()`: dinleme ve okuma durur, `paused` olur; kendiliğinden yeniden başlamaz. Kül'ün sesi paneli açılırken ve uygulama arka plana geçince çağrılır; panel kapanınca ekran `toggleMic()` ile dinlemeyi sürdürür.
+9. `leave()`: ekrandan çıkarken (ve `dispose` içinden) dinleme ve okuma durdurulur, durum değişmez.
+10. `openSettings()`: `PermissionService.openSettings()` (kalıcı retteki `Ayarlara git`).

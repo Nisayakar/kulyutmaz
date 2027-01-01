@@ -33,6 +33,7 @@ Bu dosyadaki kurallar `pdd/rule.md` dosyasına ek olarak bu modülde geçerlidir
   2. Tür `role_changed` ise kullanıcının rolü yeniden okunur; yönlendirici kullanıcıyı yeni rolün ana sayfasına götürür.
   3. Tür `family_alert` ise aile uyarıları ve okunmamış uyarı sayısı da yenilenir (Modül 08).
   4. **Telefon bildirimleri** ayarı açıksa, bildirimin başlığı ve metniyle telefonun bildirim çubuğunda yerel bildirim gösterilir (kanal `Hesap bildirimleri`). Uygulama ön planda olsa da gösterilir.
+- Uygulama tamamen kapalıyken aynı bildirim Firebase Cloud Messaging ile gelir ve uygulama tarafından gösterilir; yalnızca bu telefonda giriş yapmış hesaba aitse ve **Telefon bildirimleri** açıksa. Realtime ve FCM aynı bildirimi getirirse telefonda tek bildirim görünür (`logic.md` Bölüm 12).
 - Telefon bildirimine dokununca uygulama açılır; belirli bir ekran açılmaz.
 - Telefon bildirimleri ayarı varsayılan olarak **açıktır**.
 - Android 13 ve sonrasında bildirim izni gerekir. Telefon bildirimleri açıkken izin daha önce hiç sorulmamışsa, giriş yapıldıktan sonra **bir kez** sorulur. Reddedilirse bir daha otomatik sorulmaz; kullanıcı Ayarlar ekranında telefon bildirimlerini kapatıp açarak izni yeniden isteyebilir.

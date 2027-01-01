@@ -185,10 +185,23 @@ Veri yükleyen her ekran üç durumu gösterir. Bunun için `lib/widgets/` altı
 - Saf iş mantığı içeren sınıflar (tespit motoru, maskeleme, şablon çıkarma) için `test/` klasöründe birim testleri yazılır.
 - Her modülün `logic.md` dosyası o modülün test senaryolarını listeler. Bu senaryoların her biri için en az bir test yazılır.
 - Testler `flutter test` komutuyla hatasız çalışır.
+- Testler Flutter'ın kendi `flutter_test` paketiyle yazılır; birim testleri `test()`, ekran testleri `testWidgets()` kullanır. Testler Supabase'e, internete ya da gerçek cihaz servislerine bağlanmaz: repository'ler ve servisler sahte sınıflarla ya da provider geçersiz kılınarak (`overrideWith`, `overrideWithValue`) değiştirilir; `SharedPreferences.setMockInitialValues` kullanılır.
+- Test adları Türkçe yazılır ve denenen davranışı söyler (ör. `'gerçek adrese dokunmak can götürür ve açıklama açar'`).
 
 ---
 
-## 11. Yasaklar
+## 11. Kod Kalitesi
+
+- Statik analiz `flutter_lints` 6.0.0 ile yapılır (`analysis_options.yaml`: `include: package:flutter_lints/flutter.yaml`). Her adımın sonunda `flutter analyze` **hiç hata ve uyarı vermez**; uyarıyı susturmak için `// ignore` yazılmaz (paketin kendi API değişikliği gibi gerekçesi dokümanda yazılı istisnalar dışında).
+- Kod `dart format` biçimindedir.
+- Bir metot tek bir iş yapar. Uzayan `build` metotları, ekranın bölümlerini çizen özel metotlara (`_header()`, `_content()` gibi) ya da ayrı widget sınıflarına bölünür; iş mantığı ekran dosyasında değil, provider, servis ya da repository'dedir (Bölüm 2.1).
+- Sabit değerler (süreler, sınırlar, puanlar) kodun içine dağıtılmaz; `lib/core/constants/` altındaki sabit sınıflarında tutulur. Kullanıcıya görünen metinler `AppStrings`'tedir.
+- Değişmeyen widget'lar `const` ile oluşturulur.
+- `AnimationController`, `Timer`, `StreamSubscription`, `TextEditingController` gibi kaynaklar `dispose` içinde kapatılır.
+
+---
+
+## 12. Yasaklar
 
 - `pdd/base.md` dosyasında listelenmeyen paket eklenmez.
 - Uygulamada sahte (mock) veya sabit kodlanmış veri gösterilmez. Tüm veriler Supabase'den veya cihazdan gelir. Demo verisi yalnızca veritabanına eklenir.

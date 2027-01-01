@@ -15,10 +15,10 @@ Bu modülde yapılacaklar:
 5. **Şifre değiştir** ekranı (tüm roller): mevcut şifre doğrulanarak yeni şifre belirlenir.
 6. **Ayarlar** ekranı (tüm roller): tema (sistem / açık / koyu), telefon bildirimleri açık/kapalı, SMS uyarı eşiği (yalnızca `user`), **Korumayı güçlendir** (yalnızca `user` ve `family_viewer`).
 7. `009_notifications.sql`: `notifications` tablosunun Realtime yayınına eklenmesi (`logic.md` Bölüm 1).
+8. **Uygulama kapalıyken bildirim:** Firebase Cloud Messaging ile hesap bildirimleri uygulama tamamen kapalıyken de gelir; `012_push.sql` (`device_tokens` tablosu) ve `send-push` Edge Function'ı (`logic.md` Bölüm 12).
 
 ## 3. Kapsam Dışı
 
-- Uygulama tamamen kapalıyken (Android süreci sonlandırdığında) bildirim gelmesi. Bu modülde uygulama açıkken veya arka plandayken bildirim gelir; kapalıyken gelmesi sonradan Ek 1'de (`ek-1-push-bildirimleri.md`, Firebase Cloud Messaging) eklenmiştir.
 - Telefon bildirimine dokununca belirli bir ekranın açılması. Dokunmak uygulamayı açar; bildirimler zil düğmesinden açılır.
 - Bildirim silme. Bildirimler yalnızca okundu işaretlenir (`notifications` tablosunda yalnızca `is_read` güncellenebilir).
 - E-posta adresinin değiştirilmesi ve hesabın silinmesi. Bu işlemler Supabase panelinden yapılır.
@@ -33,7 +33,7 @@ Bu modülde yapılacaklar:
 | Supabase Auth | E-posta adresi; mevcut şifrenin doğrulanması ve yeni şifre |
 | `SharedPreferences` (cihaz) | Tema, telefon bildirimleri ayarı, SMS uyarı eşiği, bildirim izninin bir kez sorulduğu bilgisi |
 
-Yeni tablo, kolon veya RLS politikası **eklenmez**. Yeni veritabanı fonksiyonu yoktur; bildirimler doğrudan tabloya RLS ile okunur ve güncellenir.
+Bildirimler doğrudan tabloya RLS ile okunur ve güncellenir. Push için `012_push.sql` tek yeni tabloyu (`device_tokens`) ve iki fonksiyonu (`register_device_token`, `unregister_device_token`) ekler (`logic.md` Bölüm 12.3).
 
 ## 5. Bu Modülde Oluşan Ekranlar
 
@@ -82,7 +82,7 @@ from public.profiles where full_name = 'Huri Kavurga';
 - **Üst çubuk:** Dört rolün ana sayfasında çıkış düğmesinin solunda zil ve profil düğmeleri görünür. Okunmamış bildirim varsa zilin üstünde sayı görünür (99'dan fazlaysa `99+`); yoksa sayı görünmez.
 - **Bildirimler:** Elif Kavurga ile zile basınca önceki modüllerde oluşan bildirimler (ör. `İhbarın doğrulandı`, `İtirazın kabul edildi`) en yeniden eskiye listelenir. Okunmamışlar kalın ve noktalıdır. `İhbarın doğrulandı` bildirimine dokununca bildirim okundu olur ve **İhbarlarım** açılır; `İtirazın kabul edildi`'ye dokununca **İtirazlar** sekmesi açılır. **Tümünü okundu yap** sonrası `Tüm bildirimler okundu olarak işaretlendi.` görünür ve zilin sayısı kalkar.
 - **Diğer roller:** Analist hesabında `Alan adı önerin onaylandı` bildirimine dokununca **Önerilerim** açılır. Huri Kavurga hesabında aile uyarısı bildirimine dokununca **Gelen uyarılar** açılır. Kullanıcı2 hesabında `Rolün değişti` bildirimi okundu olur, başka ekran açılmaz.
-- **Gerçek zamanlı:** Huri Kavurga ile uygulama açıkken Elif başka bir cihazdan uyarı gönderdiğinde (veya `base.md` Bölüm 7'deki SQL çalıştırıldığında) birkaç saniye içinde telefonun bildirim çubuğunda bildirim çıkar ve zilin sayısı artar. Uygulama arka plandayken de bildirim çıkar. **Ayarlar**'da telefon bildirimleri kapatılınca bildirim çubuğunda bildirim çıkmaz ama zilin sayısı yine artar.
+- **Gerçek zamanlı:** Huri Kavurga ile uygulama açıkken Elif başka bir cihazdan uyarı gönderdiğinde (veya `base.md` Bölüm 7'deki SQL çalıştırıldığında) birkaç saniye içinde telefonun bildirim çubuğunda bildirim çıkar ve zilin sayısı artar. Uygulama arka plandayken ve tamamen kapalıyken de bildirim çıkar (`logic.md` Bölüm 12.10). **Ayarlar**'da telefon bildirimleri kapatılınca bildirim çubuğunda bildirim çıkmaz ama zilin sayısı yine artar.
 - **Rol değişikliği:** Kullanıcı2 uygulamada açıkken admin onu `Analist` yapınca, uygulama yeniden açılmadan birkaç saniye içinde Analist Paneli'ne geçer.
 - **Bildirim izni:** Daha önce bildirim izni istenmemiş bir hesapla (ör. Huri) girişte bildirim izni bir kez sorulur; reddedilirse bir daha sorulmaz.
 - **Profil:** Profil ekranında ad, e-posta, rol ve şehir görünür. Ad `Huri Kavurga` → `Huri Ana Kavurga` yapılıp kaydedilince `Profil kaydedildi.` görünür ve ana sayfanın karşılama kartında yeni ad yazar. Ad 1 karakter yapılırsa form hatası gösterir.

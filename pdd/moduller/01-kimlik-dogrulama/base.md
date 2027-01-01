@@ -57,3 +57,21 @@ Adım 0'daki geçici başlangıç ekranı bu modülde kaldırılır:
 - `lib/repositories/health_repository.dart` silinir.
 - `lib/providers/connection_provider.dart` silinir. İçindeki `supabaseClientProvider`, `lib/providers/supabase_provider.dart` dosyasına taşınır.
 - `AppStrings` içindeki `checkingConnection` ve `connectionOk` sabitleri silinir.
+
+## 7. Güvenlik Kararları
+
+Bu kararlar Supabase Auth'un davranışıdır; uygulama kodu bunları yeniden yazmaz, yalnızca bunlara uyar.
+
+| Konu | Karar |
+|---|---|
+| Kimlik doğrulama sağlayıcısı | Supabase Auth (`supabase_flutter` 2.18.5 içindeki `gotrue`). Kendi giriş sunucumuz ya da şifre tablomuz yoktur |
+| Giriş yöntemi | E-posta ve şifre. Sosyal hesap, telefon ve iki adımlı doğrulama (MFA) yoktur (Bölüm 3); hesabın sahibi kayıtta e-postaya giden 6 haneli kodla doğrulanır |
+| Neden iki adımlı doğrulama yok | Supabase ikinci adım olarak yalnızca doğrulayıcı uygulama (TOTP) ve SMS kodunu destekler; SMS ücretli bir sağlayıcı ister. Uygulamanın hedef kitlesi (ve aile üyesi olarak yaşça büyük yakınlar) için ayrı bir doğrulayıcı uygulama kurmak girişi zorlaştırır. Hesapta para ya da ödeme bilgisi yoktur; SMS içerikleri sunucuya yalnızca maskelenerek ve kullanıcı istediğinde gider. Admin ve analist gibi yetkili hesaplar için TOTP ile iki adımlı doğrulama, `pdd/degisiklikler/` sürecindeki ilk geliştirme adayıdır (`supabase_flutter` `auth.mfa` metotları yeni paket gerektirmez) |
+| Şifrenin saklanması | Şifre uygulamada, cihazda ve `public` şemasındaki hiçbir tabloda tutulmaz. Supabase, şifreyi `auth.users` tablosunda **bcrypt** özeti (hash) olarak saklar |
+| Şifre kuralı | En az 8 karakter, en az bir harf ve bir rakam (`rule.md` Bölüm 1) |
+| Oturum | Girişte Supabase bir **JWT erişim anahtarı** (varsayılan ömrü 1 saat) ve bir **yenileme anahtarı** verir. `supabase_flutter` oturumu cihazda saklar ve erişim anahtarını kendiliğinden yeniler; uygulama token'ı elle okumaz ya da saklamaz |
+| Veritabanında kimlik | Her istek bu JWT ile gider; RLS politikaları kullanıcıyı `auth.uid()` ile tanır (`pdd/veritabani.md` Bölüm 4–5) |
+| Anahtarlar | Uygulamada yalnızca `anon` anahtarı bulunur (`.env`); `service_role` hiçbir dosyada yer almaz (`pdd/rule.md` Bölüm 8) |
+| Kod gelmezse | Doğrulama ve şifre sıfırlama ekranlarında 60 saniye sonra açılan **Kodu tekrar gönder** düğmesi ve spam klasörü uyarısı (`screen.md`); çok fazla istekte Türkçe hız sınırı mesajı (`rule.md` Bölüm 2) |
+| Çıkış | Oturumla birlikte cihazdaki kişisel veriler de silinir, internet yokken de (`logic.md` Bölüm 9.11) |
+

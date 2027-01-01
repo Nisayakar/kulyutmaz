@@ -102,7 +102,29 @@ Yeni parametreler: `Widget? hero`, `Widget? bottomNavigationBar`. `title` ve `ch
 
 ## 4. Kullanıcı Ana Sayfası (`UserHomeScreen`)
 
-`RoleHomeScaffold(title: 'Külyutmaz', hero: SmsProtectionCard(), bottomNavigationBar: UserBottomNav(current: UserTab.home), children: [...])`. Bekleyen işlerin karşılanması (Modül 03 Bölüm 1.3) aynen kalır.
+```
+RoleHomeScaffold(
+  title: 'Külyutmaz',
+  hero: SmsProtectionCard(),
+  bottomNavigationBar: UserBottomNav(current: UserTab.home),
+  overlay: KulBuddy(basePath: '/home'),     // Modül 10 screen.md Bölüm 2
+  showHowItWorks: false,                    // Tespit nasıl çalışır? ızgaradadır
+  children: [
+    RecentAnalysesSection(),
+    HomeNavGrid(tiles: [
+      MyReportsHomeTile(),                  // İhbarlarım
+      FeedHomeCard(basePath: '/home'),      // Doğrulanmış dolandırıcılıklar
+      FamilyHomeCard(),                     // Ailem
+      HowItWorksHomeTile(),                 // Tespit nasıl çalışır?
+    ]),
+    GameHomeCard(basePath: '/home'),        // Modül 11 screen.md Bölüm 2
+  ],
+)
+```
+
+Bekleyen işlerin karşılanması (Modül 03 Bölüm 1.3) aynen kalır. `overlay: KulBuddy(...)` satırı Modül 10'da, `GameHomeCard` satırı Modül 11'de eklenir; bu adımda yazılmaz.
+
+Ekranda **üç Kül** vardır ve her birinin bir görevi vardır: koruma kartında (korumanın durumu), oyun kartında (büyüteçli, sol altta), köşede (`KulBuddy`, `Kül'e sor`; varsayılan yeri sağ alt olduğu için oyun kartındaki Kül'le çakışmaz). Başka yerde Kül kullanılmaz; örneğin **Son kontroller**'in boş hâli Kül yerine ipucu kartıdır.
 
 ### 4.1 `SmsProtectionCard` → karşılama kartı
 
@@ -116,18 +138,27 @@ Sınıf ve dosya adı, `smsProtectionProvider` kullanımı, `enable()`/`disable(
 
 ### 4.2 Kartlar (`children`)
 
-> **T2.4 ile değişti:** kart sırası ve görünümü `04-ana-sayfa-duzeni.md` dosyasındadır.
-
-1. **Son kontroller** (`lib/screens/analysis/recent_analyses_section.dart`, `RecentAnalysesSection`, `ConsumerWidget`) — eski "Son analizler" kartının yerine:
+1. **Son kontroller** (`lib/screens/analysis/recent_analyses_section.dart`, `RecentAnalysesSection`, `ConsumerWidget`):
    - Başlık satırı: `"Son kontroller"` ve altında `analysisHistoryProvider` verisiyle `{n} analiz` ya da `Henüz analiz yok` (`bodySmall`); sağda `TextButton` `"Tümü"` → `context.push('/home/history')`.
    - 8 piksel, veri doluysa en yeni 3 kayıt tek `Card` içinde: her satır `ListTile` (`leading` 40×40 `IconBadge(icon: Icons.sms_outlined, background: surfaceContainerHigh, foreground: onSurfaceVariant)`, `title` mesaj tek satır `…`, `subtitle` `'${source.label} · ${formatDateTime(analyzedAt)}'`, `trailing` `ScoreBadge`) → `context.push('/home/result/$id')`.
-   - Liste boşsa kart yerine `KulBubble(mood: KulMood.sleepy, mascotSize: 64, text: "Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı bana göster.")`.
    - Yüklenirken 3 satırlık gri iskelet (`surfaceContainerHigh`, 64 piksel yükseklik, köşe 16); hatada başlık satırı kalır, liste gösterilmez.
-2. **İhbarlarım** kartı (Modül 04/05) — aynı.
-3. **Doğrulanmış dolandırıcılıklar** kartı (`FeedHomeCard`) — aynı.
-4. **Ailem** kartı (`FamilyHomeCard`) — kart zemini `primaryContainer`, `IconBadge` zemini kart rengi.
+   - **Boş hâl:** `Card` içinde `InkWell` → `context.push('/home/analyze')`; iç boşluk yatay 16, dikey 12.
+     - `Row`: `IconBadge(icon: Icons.manage_search_rounded)` (40×40), 12 piksel, `Expanded` metin `Henüz bir mesaja bakmadık. Şüphelendiğin ilk mesajı göster.` (`bodyMedium`, `onSurfaceVariant`, en fazla 2 satır), `Icons.chevron_right` (`onSurfaceVariant`).
+     - Metin `AppStrings.recentChecksEmpty`; `Semantics(button: true)`.
+2. **Kısayol ızgarası** (`HomeNavGrid`, iki sütun):
 
-Kartlarda `ListTile` yapısı ve yolları aynıdır; görünüm temadan gelir.
+Dört kutu da `HomeNavTile`'dır (`tasarim-2/03-diger-ekranlar.md` Bölüm 1.2) ve `HomeNavGrid` içinde iki sütun hâlinde durur. Gidilen yollar, dönüşte geçersiz kılınan provider'lar ve yükleniyor ya da hata durumundaki alt yazılar ilgili modüllerdeki gibidir.
+
+| Kutu | Sınıf / dosya | İkon | İkon zemini / rengi | Başlık | Alt yazı |
+|---|---|---|---|---|---|
+| İhbarlarım | `MyReportsHomeTile` (`lib/screens/report/my_reports_home_tile.dart`) | `Icons.flag_outlined` | `primaryContainer` / `primary` | `İhbarlarım` | `İhbarların, itirazların ve durumları` |
+| Doğrulanmış dolandırıcılıklar | `FeedHomeCard` | `Icons.gpp_bad_outlined` | `riskLevelContainerColor(high)` / `riskLevelColor(high)` | `Doğrulanmış dolandırıcılıklar` | Modül 06'daki gibi (`recentVerifiedSubtitle`) |
+| Ailem | `FamilyHomeCard` | `Icons.family_restroom` | `riskLevelContainerColor(low)` / `riskLevelColor(low)` | `Ailem` | Modül 08'deki gibi (`familyHomeSubtitle`) |
+| Tespit nasıl çalışır? | `HowItWorksHomeTile` (`lib/screens/detection/how_it_works_home_tile.dart`) | `Icons.fact_check_outlined` | `surfaceContainerHigh` / `onSurface` | `Tespit nasıl çalışır?` | `Kuralları ve risk seviyelerini incele` |
+
+`RoleHomeScaffold`'un `bool showHowItWorks = true` parametresi `true` iken listenin sonuna **Tespit nasıl çalışır?** kartı eklenir (analist ve admin ana sayfaları); kullanıcı ve aile üyesi ana sayfaları `false` verir.
+
+3. **Oyun kartı** (`GameHomeCard`, son çocuk): görünümü ve davranışı `moduller/11-gece-nobeti/screen.md` Bölüm 2'dedir.
 
 ## 5. Mesaj Analizi (`AnalyzeScreen`)
 
@@ -180,7 +211,8 @@ Sekmeler (`TabBar`) hap biçimli segment görünümüne geçer: `TabBar` `indica
 | `test/home_date_test.dart` | `formatHomeDate(DateTime(2026, 12, 26))` → `Cumartesi, 26 Aralık`; Pazartesi ve Ocak için birer örnek |
 | `test/name_utils_test.dart` | `initialsOf('Elif Kavurga')` → `EK`; `initialsOf('ilknur su ışık')` → `İI`; `initialsOf('Huri')` → `H`; boş metin → `?` |
 | `test/user_bottom_nav_test.dart` | Beş dokunma hedefi vardır; `current` öğesi seçili olarak işaretlidir; orta düğmenin anlam etiketi `Mesaj analiz et`'tir |
-| `test/recent_analyses_section_test.dart` | Kayıt yokken boş balon metni görünür; 5 kayıt varken yalnızca 3 satır ve `5 analiz` yazısı görünür |
+| `test/recent_analyses_section_test.dart` | Kayıt yokken Kül balonu yerine ipucu kartı görünür, dokununca `/home/analyze`; 5 kayıt varken yalnızca 3 satır ve `5 analiz` yazısı görünür |
+| `test/user_home_layout_test.dart` | `HomeNavGrid` içinde 4 `HomeNavTile` (İhbarlarım, Doğrulanmış dolandırıcılıklar, Ailem, Tespit nasıl çalışır?); ızgaranın dışında ayrı bir "Tespit nasıl çalışır?" kartı yok; oyun kartı son çocuk; her kutu doğru yola gider; `RoleHomeScaffold` varsayılan hâlinde "Tespit nasıl çalışır?" kartı hâlâ görünür (analist ve admin için) |
 
 Var olan testler geçmeye devam eder (bulucu uyarlaması `base.md` Bölüm 2'deki kurala göre).
 

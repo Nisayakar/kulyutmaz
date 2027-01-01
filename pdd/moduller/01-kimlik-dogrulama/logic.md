@@ -89,9 +89,9 @@ E-posta adresleri gönderilmeden önce `trim()` ve `toLowerCase()` uygulanır.
 |---|---|---|---|
 | `supabase_provider.dart` | `supabaseClientProvider` | `Provider<SupabaseClient>` | `Supabase.instance.client` |
 | `auth_provider.dart` | `authRepositoryProvider` | `Provider<AuthRepository>` | |
-| | `authStateProvider` | `StreamProvider<AuthState>` | Oturum değişikliklerini dinler |
-| | `roleStateProvider` | `FutureProvider<RoleState?>` | `authStateProvider` değiştiğinde yeniden çalışır. Oturum yoksa `null`, varsa `fetchRoleState()` sonucunu döndürür. İnternet yokken kayıtlı rolü kullanır (`ek-1-internetsiz-acilis.md` Bölüm 5) |
-| | `currentProfileProvider` | `FutureProvider<UserProfile?>` | Oturum yoksa `null`, varsa `fetchProfile()` |
+| | `authStateProvider` | `StreamProvider<AuthState>` | Oturum değişikliklerini dinler; akıştaki internet hatalarını yok sayar (Bölüm 9.7) |
+| | `roleStateProvider` | `FutureProvider<RoleState?>` | `authStateProvider` değiştiğinde yeniden çalışır. Oturum yoksa `null`, varsa `fetchRoleState()` sonucunu döndürür. İnternet yokken kayıtlı rolü kullanır (Bölüm 9.6) |
+| | `currentProfileProvider` | `FutureProvider<UserProfile?>` | Oturum yoksa `null`, varsa `fetchProfile()`; 3 saniyelik zaman sınırı ve internet hatasında 30 saniyede bir yeniden okuma (Bölüm 9.8, 9.9) |
 | | `authControllerProvider` | `AsyncNotifierProvider<AuthController, void>` | `signIn`, `signUp`, `verifySignupCode`, `resendSignupCode`, `signOut`, `sendPasswordResetCode`, `resetPassword` işlemlerini yürütür; ekranlar yükleniyor ve hata durumunu buradan okur |
 | `city_provider.dart` | `cityRepositoryProvider` | `Provider<CityRepository>` | |
 | | `citiesProvider` | `FutureProvider<List<City>>` | Kayıt ekranındaki şehir listesi |
@@ -143,7 +143,7 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 1. Uygulama `/` (açılış ekranı) ile başlar.
 2. Oturum yoksa `/login`'e gidilir.
 3. Oturum varsa rol okunur; kural tablosuna göre rolün ana sayfasına veya `/suspended`'a gidilir.
-4. Rol okunurken hata olursa açılış ekranında `ErrorView` ve "Tekrar dene" gösterilir; "Tekrar dene" `roleStateProvider`'ı yeniler. İstisna: hata internet hatasıysa ve aynı kullanıcının kayıtlı rolü varsa kullanıcı o rolle ana sayfasına gider (`ek-1-internetsiz-acilis.md`).
+4. Rol okunurken hata olursa açılış ekranında `ErrorView` ve "Tekrar dene" gösterilir; "Tekrar dene" `roleStateProvider`'ı yeniler. İstisna: hata internet hatasıysa ve aynı kullanıcının kayıtlı rolü varsa kullanıcı o rolle ana sayfasına gider (Bölüm 9).
 
 ### 7.2 Giriş
 1. Form doğrulanır.
@@ -174,7 +174,7 @@ Rollerin izin verilen yolları: her rol için kendi `homePath` değeri ve bu yol
 ### 7.5 Çıkış
 1. Kullanıcı ana sayfadaki çıkış ikonuna basar.
 2. Onay penceresi: başlık `Çıkış yap`, metin `Hesabından çıkmak istediğine emin misin?`, butonlar `Vazgeç` ve `Çıkış yap`.
-3. Onaylanırsa `signOut` çağrılır ve kullanıcı `/login`'e yönlendirilir.
+3. Onaylanırsa `signOut` çağrılır ve kullanıcı `/login`'e yönlendirilir. Cihazdaki veriler internet yokken de silinir (Bölüm 9.11).
 
 ## 8. Test Senaryoları
 
@@ -187,5 +187,155 @@ Testler `test/` klasöründe yazılır ve Supabase'e bağlanmaz.
 | `auth_error_mapper_test.dart` | `rule.md` Bölüm 2'deki her hata kodu doğru mesaja çevrilir; bilinmeyen kod `genericError` döner |
 | `redirect_rules_test.dart` | Bölüm 6'daki 8 kuralın (0–7) her biri için en az bir senaryo; ayrıca `user` rolündeki kullanıcının `/admin` yoluna gitmek istediğinde `/home`'a yönlendirilmesi; oturumu olmayan kullanıcı `/verify-email`'e erişir, oturumu olan kullanıcı `/verify-email`'den ana sayfasına yönlendirilir |
 | `auth_error_mapper_test.dart` (ek) | `email_not_confirmed` kodu Bölüm 2'deki mesaja çevrilir |
+| `role_cache_store_test.dart` | `save` sonrası `load` aynı rolü ve aktiflik bilgisini döner; başka kullanıcı kimliğiyle `load` `null` döner; bilinmeyen rol kodu `null` döner; `role == null` ile `save` kaydı siler; `clear` sonrası `load` `null` döner |
+| `network_error_test.dart` | `AppException(AppStrings.noInternet)`, `SocketException`, `TimeoutException` ve metninde `Failed host lookup` geçen hata `true`; `AppException(AppStrings.genericError)` ve `PostgrestException` `false` |
+| `role_state_provider_test.dart` | Başarılı okuma rolü döndürür ve kaydeder; internet hatasında aynı kullanıcının kaydı varsa kayıtlı rol döner; internet hatasında kayıt yoksa hata fırlatılır; kayıt başka kullanıcıya aitse hata fırlatılır; internet dışı hatada kayıt olsa bile hata fırlatılır; kayıtlı rolle açıldıktan sonra 30 saniye geçince (`fakeAsync`) rol yeniden okunur ve başarılı sonuç yerine geçer; Kayıt varken `fetchRoleState()` 3 saniyeden uzun sürerse (`fakeAsync`) kayıtlı rol döner; kayıt yokken uzun süren okuma beklenir ve sonucu döner; profil okuması 3 saniyeyi aşarsa internet hatası verir |
+| `auth_controller_test.dart` | `signOut` başarılı olunca rol kaydı silinir; `signOut` internet hatası verip oturum cihazdan silinmişse sonuç `true` olur, rol kaydı ve analiz geçmişi silinir, denetleyici hata durumunda kalmaz; internet dışı hatada sonuç `false` olur |
+| `offline_session_test.dart` | Ağı kesen sahte `http` istemcisiyle gerçek `SupabaseClient`: geçerli anahtarla ve **süresi dolmuş** anahtarla internetsiz açılışta `authStateProvider` hata vermez, `roleStateProvider` kayıtlı rolü döner. İnternet dışı bir akış hatası (`AuthException`) `authStateProvider`'da hata olarak kalır |
+| `role_home_scaffold_offline_test.dart` | Profil internet hatası verince içerik, adsız selam, uyarı kartı ve kişi ikonu görünür, `ErrorView` görünmez; internet dışı hatada `ErrorView` görünür; uyarıdaki **Tekrar dene** profili yeniden okur |
 
 Kayıtlı e-postayla tekrar kayıt (`identities` boş) Supabase'e bağlı olduğu için birim testiyle değil, cihazda elle denenir.
+
+İnternetsiz açılış testleri (Bölüm 9) Supabase'e bağlanmaz: `SharedPreferences.setMockInitialValues({})` kullanılır; `AuthRepository` sahte bir sınıfla ya da provider geçersiz kılınarak değiştirilir; `offline_session_test.dart` ağı kesen sahte bir `http` istemcisiyle gerçek `SupabaseClient` kullanır.
+
+## 9. İnternetsiz Açılış ve Çıkış
+
+Daha önce giriş yapmış bir kullanıcı uygulamayı internet yokken açabilir ve cihazda çalışan özellikleri (analiz, Kül'ün hazır cevapları) kullanabilir. Bu bölüm açılış akışını (Bölüm 6 ve 7.1) ve çıkışı (Bölüm 7.5) bu duruma göre tamamlar. Ana sayfayı (`RoleHomeScaffold`) ve Modül 03, 09, 10'un cihaz verilerini kullandığı için modülün geri kalanıyla birlikte değil, o modüllerden sonra uygulanır (`pdd/README.md` Adım 1.1).
+
+### 9.1 Neden
+
+İnternetsiz açılışa özel bir kural olmasaydı, kullanıcı açılış ekranında kalıp yalnızca `ErrorView` ile **Tekrar dene** görürdü. Çünkü: oturum cihazda kayıtlı olduğu hâlde rol her açılışta veritabanından okunuyor (`rule.md` Bölüm 5) ve okunamayınca yönlendirici kullanıcıyı açılış ekranında tutar.
+
+Oysa uygulamanın ana işi internetsiz de çalışır: analiz tamamen cihazda yapılıyor, kural seti ve Kül'ün cevapları önbellekte duruyor. Kullanıcı bu özelliklere internet yokken de ulaşabilmeli.
+
+### 9.2 Özet
+
+- Rol her başarılı okumada cihaza kaydedilir. Kayıt, kullanıcının kimliğiyle (`user.id`) birlikte tutulur.
+- Açılışta rol okunamazsa ve hata **internet hatasıysa**, aynı kullanıcıya ait kayıtlı rol kullanılır. Kullanıcı rolünün ana sayfasına gider.
+- Kayıtlı rolle açıldıysa rol 30 saniyede bir arka planda yeniden okunur. İnternet gelince güncel rol yerine geçer; rol değişmişse yönlendirici kullanıcıyı yeni ana sayfasına götürür.
+- İnternet dışındaki hatalarda, kayıt yoksa veya kayıt başka kullanıcıya aitse açılış ekranında `ErrorView` ve **Tekrar dene** görünür.
+- Oturum akışı, süresi dolmuş anahtar internetsiz yenilenemediğinde gelen internet hatasını yok sayar (Bölüm 9.7).
+- Ana sayfa, profil internetsiz okunamazsa hata kutusu yerine normal içeriğini adsız bir selamla ve küçük bir internet uyarısıyla gösterir (Bölüm 9.9).
+
+### 9.3 Güvenlik
+
+Cihazdaki rol yalnızca **hangi ekranın açılacağına** karar vermek için kullanılır. Veriye erişimi belirlemez: her sorgu sunucuda RLS ile ve veritabanındaki gerçek role göre denetlenir (`pdd/veritabani.md`). Kayıt elle değiştirilse bile, örneğin `user` hesabı kaydı `admin` yapsa, admin ekranları açılır ama hiçbir admin verisi gelmez ve hiçbir işlem yapılamaz. İnternet gelince de rol sunucudan okunup kayıt düzelir.
+
+Yalnızca rol kodu ve hesabın aktif olup olmadığı saklanır. Ad, e-posta ve benzeri kişisel bilgiler bu kayda yazılmaz.
+
+### 9.4 `RoleCacheStore` (`lib/services/role_cache_store.dart`)
+
+Projedeki diğer store'lar gibi (`AnalysisHistoryStore`, `SmsSettingsStore`) `SharedPreferences` kullanır.
+
+| Anahtar | Tür | İçerik |
+|---|---|---|
+| `role_cache_user_id` | `String` | Kaydın ait olduğu kullanıcının kimliği |
+| `role_cache_code` | `String` | `roles.code` (ör. `user`, `family_viewer`) |
+| `role_cache_active` | `bool` | `user_roles.is_active` |
+
+| Metot | Ne yapar |
+|---|---|
+| `Future<void> save(String userId, RoleState state)` | `state.role` `null` ise `clear()` çağırır. Değilse üç anahtarı yazar |
+| `Future<RoleState?> load(String userId)` | Üç anahtar da varsa, `role_cache_user_id` verilen kimlikle aynıysa ve kod `AppRole.fromCode` ile bir role çevrilebiliyorsa `RoleState` döndürür; aksi hâlde `null` |
+| `Future<void> clear()` | Üç anahtarı siler |
+
+Store'un hataları yakalanır ve yok sayılır: `save` ve `clear` hata fırlatmaz, `load` hata durumunda `null` döndürür. Kayıt okunamazsa internetsiz açılış kuralı devreye girmez (açılışta `ErrorView`); başka bir şey bozulmaz.
+
+`lib/providers/auth_provider.dart` içinde `roleCacheStoreProvider` (`Provider<RoleCacheStore>`) tanımlanır. Testler bunu geçersiz kılabilir.
+
+### 9.5 İnternet Hatasını Tanıma
+
+`lib/core/utils/network_error.dart` dosyasında `bool isNetworkError(Object error)` tanımlanır. Şu durumlarda `true` döner:
+
+- `AppException` ve mesajı `AppStrings.noInternet` (`fetchRoleState` hataları bu biçimde fırlatır, Bölüm 4.1)
+- `SocketException`, `TimeoutException` veya `AuthRetryableFetchException`
+- `error.toString()` içinde `SocketException`, `Failed host lookup` veya `ClientException` geçiyorsa
+
+
+### 9.6 `roleStateProvider`
+
+Bölüm 5'teki tanım şöyle genişler (türü `FutureProvider<RoleState?>` olarak kalır, otomatik yeniden deneme yine kapalıdır):
+
+1. Oturum yoksa `null` döner.
+2. `fetchRoleState()` çağrılır.
+   - **Başarılıysa:** sonuç `roleCacheStore.save(user.id, sonuç)` ile kaydedilir ve döndürülür. Satır yoksa (`role == null`) kayıt silinir.
+   - **Hata internet hatasıysa** (`isNetworkError`): `roleCacheStore.load(user.id)` çağrılır. Kayıt varsa:
+     - 30 saniyelik bir `Timer` kurulur; süre dolunca provider kendini yeniler (`ref.invalidateSelf()`). `ref.onDispose` içinde zamanlayıcı iptal edilir.
+     - Kayıtlı `RoleState` döndürülür.
+   - **Diğer durumlarda** (internet dışı hata ya da kayıt yok) hata aynen fırlatılır.
+3. Kayıt kaydedilirken ya da okunurken oluşan hata sonucu değiştirmez (Bölüm 9.4).
+
+Arka plandaki yenileme sırasında provider'ın önceki değeri korunur. Bölüm 6'ya göre bu durumda rol "yükleniyor" sayılmaz ve kullanıcı açılış ekranına atılmaz. Yenileme yine internet hatası verirse kayıtlı rol yeniden döner ve 30 saniye sonra tekrar denenir.
+
+`RoleState` modelinde bunun için ayrı bir alan yoktur; `resolveRedirect` kayıtlı rolü de sunucudan okunmuş gibi kullanır.
+
+### 9.7 Oturum Akışında İnternet Hatası
+
+Paketin davranışı (kodu ve geçici bir testle doğrulandı `supabase_flutter` 2.18.5, `gotrue` 2.27.3):
+
+- Cihazda kayıtlı oturum internetsiz açılışta da geri yüklenir; `currentUser` dolu kalır, kullanıcı çıkışa atılmaz.
+- Oturum anahtarının süresi dolmuşsa (Supabase'de varsayılan 1 saat) paket anahtarı yenilemeye çalışır. Yenileme internet yüzünden başarısız olunca `AuthRetryableFetchException` hatasını `onAuthStateChange` akışına ekler. Bu yüzden `authStateProvider` hata durumuna geçer ve `roleStateProvider`, `fetchRoleState()` çağrısına gelmeden `ref.watch(authStateProvider.future)` satırında hata verir.
+
+Düzeltme: `authStateProvider`, `authRepository.authStateChanges()` akışını kullanırken **yalnızca internet hatalarını** (`isNetworkError`, Bölüm 9.5) yok sayar; örneğin `stream.handleError((_) {}, test: isNetworkError)`. Diğer hatalar akışta aynen kalır. Böylece provider son oturum bilgisini korur, paket arka planda yenilemeyi denemeye devam eder ve internet gelince `tokenRefreshed` olayı normal biçimde gelir.
+
+Bu süzme `AuthRepository`'de değil, yalnızca provider tanımındadır.
+
+### 9.8 Zaman Sınırı
+
+Ölçüm (ağı kesen testte): Supabase paketi başarısız sorguyu 3 kez daha dener; süresi dolmuş anahtarda her denemede anahtar yenilemesi de tekrarlanır. Zaman sınırı olmadan internetsiz açılışta açılış ekranı geçerli anahtarla yaklaşık 7, süresi dolmuş anahtarla yaklaşık 57 saniye sürüyor; ana sayfa içeriği bunun iki katı sürede geliyor.
+
+Bu yüzden iki okuma provider içinde **3 saniyelik** zaman sınırıyla yapılır (`.timeout(const Duration(seconds: 3))`, süre bir sabitte tutulur):
+
+- `roleStateProvider`: zaman sınırı **yalnızca cihazda aynı kullanıcının kaydı varsa** uygulanır. Kayıt okuması `fetchRoleState()`'ten önce yapılır. Kayıt yoksa (ör. ilk giriş) okuma eskisi gibi sınırsız beklenir; çünkü gösterilecek başka rol yoktur.
+- `currentProfileProvider`: her zaman uygulanır.
+
+`TimeoutException` internet hatası sayılır (`isNetworkError`). Böylece çok yavaş bağlantıda da kayıtlı rol ve adsız ana sayfa görünür, 30 saniyelik yeniden okumayla (Bölüm 9.6 ve 9.9) kendiliğinden düzelir. Zaman aşımına uğrayan istek arka planda bitebilir; sonucu kullanılmaz.
+
+Zaman sınırı `AuthRepository`'de değil provider'lardadır; diğer ekranların okumalarında zaman sınırı yoktur.
+
+### 9.9 Ana Sayfada Profil
+
+`RoleHomeScaffold` (`lib/widgets/role_home_scaffold.dart`) profil okunurken hata olursa gövdede yalnızca `ErrorView` gösterseydi internetsiz açılışta ana sayfanın içeriği gizlenirdi. Bu yüzden:
+
+- **Hata internet hatasıysa** (`isNetworkError`): ana sayfa normal içeriğiyle çizilir (`_content`). Ad bilinmediği için:
+  - Selam adsız olur: `AppStrings.homeGreetingNoName` = `Merhaba!` . Rol kartındaki ve diğer yerlerdeki ad gerektiren metinler de adsız biçimiyle gösterilir; adsız biçimi olmayan bir metin varsa o parça gizlenir.
+  - Profil düğmesinde baş harfler yerine `Icons.person_outline` görünür.
+  - İçeriğin en üstüne (selamın altına, `hero`'nun üstüne) küçük bir uyarı kartı eklenir: `Icons.wifi_off_rounded`, metin `AppStrings.offlineHomeNotice` = `Bağlantı yok ya da çok yavaş. Bazı bilgiler bağlantı düzelince yüklenecek.` (zaman sınırı yavaş bağlantıda da devreye girdiği için metin yalnızca "internet yok" demez) ve sağda `Tekrar dene` (`TextButton`). `Tekrar dene` `currentProfileProvider` ve `roleStateProvider`'ı yeniler.
+- **İnternet dışındaki hatalarda**: `ErrorView` ve `Tekrar dene`.
+
+`currentProfileProvider` da internet hatası verdiğinde `roleStateProvider` gibi 30 saniye sonra kendini yeniler (`Timer` + `ref.invalidateSelf()`, `ref.onDispose` ile iptal); hatayı yine fırlatır. Böylece internet gelince ad ve uyarının kalkması kendiliğinden olur.
+
+Kül'ün sohbeti ve sesli modu profil yoksa adsız karşılama yapar (`firstName == null`).
+
+### 9.10 Kaydın Silinmesi
+
+- `AuthController.signOut()`, Supabase'den çıkış başarılı olduktan sonra Modül 03'teki çıkış adımlarıyla birlikte `RoleCacheStore().clear()` (ya da `roleCacheStoreProvider` üzerinden `clear()`) çağırır. Hatası yok sayılır.
+- Rol değişince (Modül 08 aileye katılma, Modül 09 rol bildirimi) `roleStateProvider` zaten geçersiz kılınıyor. Yeni okuma başarılı olunca kayıt kendiliğinden güncellenir; ayrıca bir şey yapılmaz.
+
+### 9.11 İnternetsiz Çıkış
+
+`gotrue` çıkışta önce oturumu cihazdan siler, sonra sunucuya haber vermeye çalışır. İnternet yoksa bu ikinci adım hata verir; yalnızca bu hataya bakılsaydı cihazdaki veriler (son analizler, SMS koruması ayarı, Kül önbelleği, rol kaydı) silinmeden kullanıcı giriş ekranına giderdi. Telefonu başka biri kullanabileceği için bu kabul edilmez.
+
+Bu yüzden `AuthController.signOut()` şöyle çalışır:
+
+1. `signOut` çağrılır.
+2. Sonuç ne olursa olsun, çağrıdan sonra `authRepository.currentUser == null` ise cihazdaki veriler temizlenir (`_clearDeviceData`, rol kaydı dahil).
+3. Dönüş değeri: işlem başarılıysa ya da hata **internet hatasıysa** ve oturum cihazdan silinmişse `true`. Bu durumda `authControllerProvider` hata durumunda bırakılmaz (`AsyncData`), ekranda hata mesajı çıkmaz. Diğer hatalarda `false`.
+
+Sunucudaki oturum anahtarı kendi süresi dolunca geçersiz olur; ayrıca bir şey yapılmaz.
+
+### 9.12 Bilinen Sınırlar
+
+- İnternetsiz açılan ana sayfada sunucudan veri isteyen kartlar ve ekranlar kendi modüllerindeki internet yok durumunu gösterir (örneğin Bildirimler hata ve **Tekrar dene**). Bu bölüm onları değiştirmez.
+- Hesap internet yokken askıya alınmışsa kullanıcı kayıtlı rolle ana sayfaya girer. Sunucuya giden her işlem RLS nedeniyle başarısız olur; internet gelince rol yeniden okunur ve kullanıcı `/suspended` ekranına yönlendirilir.
+
+### 9.13 Telefonda Deneme
+
+1. İnternet açıkken `user` hesabıyla giriş yap, ana sayfayı gör.
+2. Uygulamayı son uygulamalar listesinden tamamen kapat.
+3. Uçak modunu aç, uygulamayı başlat. Birkaç saniye içinde **ana sayfa** açılmalı: adsız selam, üstte internet uyarısı ve kartlar.
+4. Asıl durum, anahtarın süresinin dolması: uygulamayı kapalı tutup **en az 1 saat** bekle, sonra uçak modunda aç. Yine ana sayfa açılmalı.
+5. Bir SMS metnini analiz et: sonuç çıkmalı. Kül'e yazılı bir soru sor: hazır cevap gelmeli.
+6. Uçak modunu kapat, yaklaşık 30 saniye bekle. Bildirimler gibi sunucu isteyen bir ekranı aç (hata görürsen **Tekrar dene**): veri gelmeli. Ana sayfada adın görünmeli, uyarı kartı kalkmalı.
+7. İnternet açıkken çıkış yap. Uçak modunu aç, uygulamayı kapatıp aç: giriş ekranı görünmeli.
+8. Tekrar giriş yap, bir mesaj analiz et. Uçak modunu aç ve **Çıkış yap**'a bas: hata mesajı çıkmadan giriş ekranına gidilmeli. İnternetle yeniden giriş yapınca **Son kontroller** boş olmalı.

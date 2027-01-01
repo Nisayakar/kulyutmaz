@@ -118,7 +118,7 @@ Otomatik yeniden deneme kapalıdır (`retry: (retryCount, error) => null`).
 | Metot | Ne yapar |
 |---|---|
 | `void prepare(GameDeck deck, int bestScore)` | Desteyi saklar, durumu `ready` yapar (can 3, puan 0, gece 1, büyüteç 1). `GameScreen`, deste ve en iyi puan ilk geldiğinde bir kez çağırır |
-| `void start()` | `ready` ya da `over` iken: durumu sıfırlar, `playing` yapar; ilk adres 0,6 s sonra gelecek şekilde üretim sayacını kurar |
+| `void start()` | `ready` ya da `over` iken: durumu sıfırlar, `playing` yapar; ilk adres 0,3 s sonra gelecek şekilde üretim sayacını kurar |
 | `void tick(Duration dt)` | Yalnızca `playing` iken çalışır (Bölüm 4.2) |
 | `void tap(int key)` | Yalnızca `playing` iken. Sahteyse: öğe kaldırılır, `score += 10`, `happyUntil` 700 ms sonrası. Gerçekse: öğe kaldırılır, can −1, `currentMistake` ve `mistakes`'e eklenir, `explaining` |
 | `void useMagnifier()` | `playing`, `magnifiers > 0` ve büyüteç kapalıyken: `magnifiers − 1`, `magnifierLeft = 5 s` |
@@ -130,9 +130,9 @@ Otomatik yeniden deneme kapalıdır (`retry: (retryCount, error) => null`).
 
 1. `dt` en fazla 100 ms sayılır. `slow = magnifierLeft > 0 ? 0.35 : 1.0`.
 2. Büyüteç açıksa `magnifierLeft -= dt` (gerçek süre; yavaşlamadan etkilenmez); sıfırın altına inerse 0.
-3. Her öğe için `y += speed × slow × dt(saniye)`. `speed = min(60, 20 + 0.9 × spawned)`.
+3. Her öğe için `y += speed × slow × dt(saniye)`. `speed = min(120, 60 + 1.5 × spawned)`.
 4. `y > fieldHeight − 200` olan öğe kaldırılır. Sahteyse: can −1, `currentMistake` (`wasFake: true`, açıklama `reason`), `explaining` ve kare biter. Gerçekse sessizce kaldırılır.
-5. Üretim sayacı `slow × dt` kadar ilerler; `interval = max(1.7 s, 2.8 s − 50 ms × spawned)` dolduysa ve ekranda 3'ten az öğe varsa yeni öğe üretilir (Bölüm 4.3) ve sayaç sıfırlanır.
+5. Üretim sayacı `slow × dt` kadar ilerler; `interval = max(0,9 s, 1,6 s − 40 ms × spawned)` dolduysa ve ekranda 3'ten az öğe varsa yeni öğe üretilir (Bölüm 4.3) ve sayaç sıfırlanır.
 6. Yeni öğe sonrası `spawned % 8 == 0` ise `night += 1`, `magnifiers = min(3, magnifiers + 1)`, `nightBannerUntil` 700 ms sonrası.
 
 Durumdaki `happyUntil` ve `nightBannerUntil` oyun içi süreyle tutulur (`elapsed`, yalnızca `playing` iken ilerler); ekran Kül'ün ifadesini ve balonu bunlardan hesaplar (`rule.md` Bölüm 5).
@@ -141,7 +141,7 @@ Durumdaki `happyUntil` ve `nightBannerUntil` oyun içi süreyle tutulur (`elapse
 
 - `isFake = random.nextDouble() < 0.55`.
 - Adres son 5 adreste yoksa seçilir (en fazla 10 deneme, sonra tekrar serbest).
-- `x = random.nextDouble()`; `y = −60`.
+- `x = random.nextDouble()`; `y = 0` (alanın en üstü; alan üst çubuğun altından başlar, `screen.md` Bölüm 1.1). Yeni öğe ilk 250 ms içinde belirir (opaklık 0 → 1).
 - Açıklama: sahteyse `reason`; gerçekse `rule.md` Bölüm 4'teki metin, marka adı `brandOfReal`'den.
 
 ## 5. Admin Yardımcıları
@@ -156,12 +156,12 @@ Testler Supabase'e bağlanmaz. Deste testlerde elle kurulur (`test/helpers/test_
 
 | Dosya | Senaryolar |
 |---|---|
-| `test/game_controller_test.dart` | `start` sonrası 0,6 s'de ilk öğe gelir; aralık 2,8 s'den her öğede 50 ms kısalır ve 1,7'nin altına inmez; hız 20'den başlayıp 60'ı geçmez; ekranda en fazla 3 öğe; sahteye dokununca +10 ve öğe kalkar; gerçeğe dokununca can −1 ve `explaining`; `explaining` iken `tick` öğeleri ilerletmez; sahte öğe alt sınırı geçince can −1 ve açıklama `reason`; gerçek öğe alt sınırı geçince ceza yok; 8 öğede gece 2 ve büyüteç +1, büyüteç 3'ü geçmez; büyüteç 5 s sürer, bu sırada öğeler 0,35 hızla düşer; büyüteç yokken `useMagnifier` bir şey yapmaz; can 0 olunca `resumeAfterExplanation` oyunu bitirir; rekor kaydedilir ve `isNewRecord` doğru; rekor değilse kaydedilmez; son 5 adres tekrar gelmez; `dt` 100 ms'de kırpılır; `pause` sırasında `tick` etkisizdir |
+| `test/game_controller_test.dart` | `start` sonrası 0,3 s'de ilk öğe alanın en üstünde (`y = 0`) doğar; aralık 1,6 s'den her öğede 40 ms kısalır ve 0,9'un altına inmez; hız 60'tan başlar, her öğede 1,5 artar ve 120'yi geçmez; ekranda en fazla 3 öğe; sahteye dokununca +10 ve öğe kalkar; gerçeğe dokununca can −1 ve `explaining`; `explaining` iken `tick` öğeleri ilerletmez; sahte öğe alt sınırı geçince can −1 ve açıklama `reason`; gerçek öğe alt sınırı geçince ceza yok; 8 öğede gece 2 ve büyüteç +1, büyüteç 3'ü geçmez; büyüteç 5 s sürer, bu sırada öğeler 0,35 hızla düşer; büyüteç yokken `useMagnifier` bir şey yapmaz; can 0 olunca `resumeAfterExplanation` oyunu bitirir; rekor kaydedilir ve `isNewRecord` doğru; rekor değilse kaydedilmez; son 5 adres tekrar gelmez; `dt` 100 ms'de kırpılır; `pause` sırasında `tick` etkisizdir |
 | `test/game_deck_test.dart` | Kural setinden gerçek adresler ve marka adları çıkarılır; kural setinde olmayan (pasif) markanın adresi desteye girmez; 3'ten az sahte ya da gerçek adreste `isPlayable` yanlış |
 | `test/game_fakes_provider_test.dart` | Başarılı indirme önbelleğe yazar; internet hatasında önbellek döner; önbellek yoksa hata |
 | `test/game_score_store_test.dart` | Küçük puan en iyiyi düşürmez; `clear` sonrası 0 |
 | `test/game_validators_test.dart` | `rule.md` Bölüm 7'deki her kural için geçerli ve geçersiz örnek; resmi adres reddedilir |
-| `test/game_screen_test.dart` | Başlangıç kartı ve **Nöbete başla**; başlayınca HUD görünür; sahte adrese dokununca puan artar; gerçek adrese dokununca açıklama kartı ve **Nöbete devam**; can bitince sonuç ekranı ve **Tekrar oyna**; deste oynanamazsa boş durum; geri tuşu duraklatma penceresini açar |
-| `test/game_home_card_test.dart` | Kart başlığı ve en iyi puan görünür; dokununca `/home/oyun` açılır |
+| `test/game_screen_test.dart` | Başlangıç kartı ve **Nöbete başla**; başlayınca HUD görünür; yeni adres üst çubuğun alt kenarının altında doğar; sahte adrese dokununca puan artar; gerçek adrese dokununca açıklama kartı ve **Nöbete devam**; can bitince sonuç ekranı ve **Tekrar oyna**; deste oynanamazsa boş durum; geri tuşu duraklatma penceresini açar |
+| `test/game_home_card_test.dart` | Açık temada kart zemini `#FFE7D6`, koyu temada `#30302E`; yükseklik 120; başlık, `Oyna` ve büyüteçli Kül (`KulMood.scan`) görünür ve Kül kartın sol yarısındadır; en iyi puan 0 iken etiket yoktur, 120 iken `120` görünür; hareketler kapalıyken tek mini adres tam opak ve sabittir; büyük yazıda kart taşmadan uzar; karta ve `Oyna`'ya dokununca `/home/oyun` açılır |
 | `test/admin_game_fake_edit_test.dart` | Boş form kaydetmez; hileli kısım adreste yoksa hata; önizlemede hileli kısım vurgulu; kaydet başarılıysa geri döner |
 | `test/audit_format_test.dart` (ek) | `game_fake_domains` tablosu ve alanları Türkçe etiketlenir; `brand_id` ve `category_id` eşlemede varsa adla, yoksa sayıyla gösterilir |

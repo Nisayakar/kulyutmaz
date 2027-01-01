@@ -95,7 +95,26 @@ Ana sayfalardaki kare kart. Parametreler: `IconData icon`, `String title`, `Stri
 
 Bu iki ekranı kullananlar çoğunlukla yaşça büyük yakınlardır. Bu yüzden ikisinin de gövdesi `MediaQuery.withClampedTextScaling(minScaleFactor: 1.15, child: ...)` içine alınır: telefonun yazı boyutu küçük olsa bile yazılar en az %15 büyük çizilir.
 
-**`FamilyHomeScreen`:** `RoleHomeScaffold(title: 'Aile Ekranı', hero: FamilyAlertsHomeCard(), children: [FeedHomeCard(basePath: '/family'), FamilyLinksCard()])`. (**T2.4 ile değişti:** `children` `04-ana-sayfa-duzeni.md` Bölüm 5'tedir.)
+**`FamilyHomeScreen`:**
+
+```
+RoleHomeScaffold(
+  title: 'Aile Ekranı',
+  hero: FamilyAlertsHomeCard(),
+  overlay: KulBuddy(basePath: '/family'),
+  showHowItWorks: false,
+  children: [
+    HomeNavGrid(tiles: [
+      FeedHomeCard(basePath: '/family'),
+      FamilyLinksCard(),          // HomeNavTile görünümünde
+      HowItWorksHomeTile(),       // tek sayıda olduğu için tam genişlikte
+    ]),
+    GameHomeCard(basePath: '/family'),   // Modül 11 screen.md Bölüm 2
+  ],
+)
+```
+
+`KulBuddy` ve `GameHomeCard` satırları Modül 10 ve 11'de eklenir. Kutuların görünümü `02-kullanici-akisi.md` Bölüm 4.2'deki gibidir. `FamilyLinksCard` kutusu: ikon `Icons.family_restroom`, zemin `riskLevelContainerColor(low)` / `riskLevelColor(low)`, başlık `Bağlı olduğun yakınların`, alt yazı Modül 08'deki gibi (`familyLinksSubtitle`, en fazla 3 satır); yol ve dönüş davranışı Modül 08'deki gibi.
 
 `FamilyAlertsHomeCard` görünümü karşılama kartı olur (veri, alt yazı ve yol aynı; iki durumda da kartın tamamı dokunulabilir):
 - `unreadFamilyAlertCountProvider` > 0 iken: kart rengi zemin, 3 piksel `riskLevelColor(high)` kenarlık, köşe 30, iç boşluk 20, kırmızımsı gölge (`riskLevelColor(high)` `alpha: 0.18`, bulanıklık 30, aşağı 14). İçerik: `Row` (`PulseDot(riskLevelColor(high), 12)`, 10 piksel, `Yakınlarından gelen uyarılar` 16 punto `w800` `riskLevelColor(high)`); 12 piksel; `Row` (`KulMascot(alarm, 84, showHalo: false)`, 12 piksel, `Expanded` `familyAlertsSubtitle(n)` 20 punto `w800`); 14 piksel; tam genişlikte, 60 piksel yüksekliğinde `FilledButton` `"Uyarıları gör"` (zemin `onSurface`, yazı `surface`, 18 punto) → aynı yol.
@@ -144,6 +163,7 @@ Kuyruk, inceleme, itiraz, öneri, kullanıcı, kural, marka, kategori ve denetim
 | `test/notification_group_test.dart` | Aynı gün → `Bugün`; dünün 23:59'u → `Dün`; 5 gün önce → `Bu hafta`; 10 gün önce → `Daha eski`; gece yarısı sınırı doğru işlenir |
 | `test/home_nav_grid_test.dart` | 6 kutu üç satırda, 3 kutu iki satırda (sonuncusu tam genişlik) dizilir; kutuya dokununca `onTap` çağrılır |
 | `test/family_alerts_home_card_test.dart` | Okunmamış sayısı 2 iken `Uyarıları gör` düğmesi ve alarm hâlindeki Kül görünür; 0 iken `Şu an yeni uyarı yok...` metni görünür; ikisinde de dokununca `/family/alerts` açılır |
+| `test/family_home_layout_test.dart` | Aile ana sayfasında 3 kutu (üçüncüsü tam genişlikte) ve oyun kartı; ayrı "Tespit nasıl çalışır?" kartı yok |
 
 Var olan testler geçmeye devam eder (bulucu uyarlaması `base.md` Bölüm 2'deki kurala göre).
 

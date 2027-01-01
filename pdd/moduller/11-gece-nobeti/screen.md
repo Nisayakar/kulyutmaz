@@ -40,7 +40,7 @@ Gölgeler bulanık değildir: kartların ve düğmelerin altına aynı biçimde,
 
 1. **Sahne** (`NightScenePainter`, `lib/screens/game/night_scene_painter.dart`): ekranın üstte kalan %80'i gökyüzü; sağ üstte ay (ekran genişliğinin %10'u yarıçap, etrafında 1,4 kat `ground` hale), altta şehir silüeti (düz dikdörtgen bloklar, birinin üstü üçgen çatı) ve 5 pencere ışığı, en altta 110 piksel `ground` zemin ve üstünde hafif kavisli `branch` dal. Sahne bir kez çizilir (`isComplex: true`, `RepaintBoundary`).
 2. **Yıldızlar:** üst %60'ta 34 nokta (1–3 piksel), konumları sabit tohumlu `Random(7)` ile. Her biri 2–5 s'de 1 ↔ 0,35 opaklıkta yanıp söner (`Motion.loopsEnabled` kapalıysa sabit).
-3. **Düşen adresler** (Ek 1 ile: alan üst çubuğun altından başlar, `ek-1-kart-ve-hiz.md` Bölüm 3): her `FallingDomain` için `GameDomainChip` (Bölüm 1.4). Yatay konum: `left = x × (alanGenişliği − kartGenişliği − 20) + 10`; kart genişliği `TextPainter` ile ölçülür.
+3. **Düşen adresler:** alanın üst kenarı, üst çubuğun alt kenarından 8 piksel aşağıdadır (`GameConstants.hudGap`); alan `ClipRect` içindedir, adresler hiçbir zaman can, gece ve puan etiketlerinin arkasından geçmez. Alan yüksekliği bu kenardan ölçülür. Her `FallingDomain` için `GameDomainChip` (Bölüm 1.4). Yatay konum: `left = x × (alanGenişliği − kartGenişliği − 20) + 10`; kart genişliği `TextPainter` ile ölçülür.
 4. **Kül** (Bölüm 1.5).
 5. **Üst çubuk (HUD):** 14 piksel kenarlardan, üç etiket (`chip` zemin, tam yuvarlak, 12 punto `w600`): solda üç kalp (`Icons.favorite_rounded`, `bad`; kaybedilenler 0,25 opak), ortada `Icons.nightlight_round` + `Gece {n}` (`magnifierIcon` rengi), sağda `Icons.star_rounded` + puan (`score`). Sol üstte etiketlerden önce 40 piksel geri düğmesi (`Icons.arrow_back_rounded`, `text`) → duraklatma (Bölüm 1.7).
 6. **Büyüteç düğmesi:** sağ altta, 14 piksel kenarlardan, 56×56, köşe 18, `magnifierBg`, ikon `Icons.manage_search_rounded` 26 (`magnifierIcon`), altında 4 piksel düz gölge. Sağ üst köşesinde 20 piksellik daire rozet (`accent` zemin, `domainText` yazı, sayı). Büyüteç yoksa 0,45 opak ve dokununca bir şey olmaz. Açıkken etrafında 5 saniyede dolan ince halka (`CircularProgressIndicator`, `accent`). `Semantics(label: 'Büyüteç, {n} tane. Zamanı yavaşlatır ve ipuçlarını gösterir.')`
@@ -116,15 +116,52 @@ Başlangıç katmanıyla aynı zemin; `SingleChildScrollView` içinde ortalanmı
 
 ## 2. Ana Sayfa Kartı (`GameHomeCard`)
 
-> **Ek 1 ile değişti:** kart artık canlı gece kartıdır (`ek-1-kart-ve-hiz.md` Bölüm 1). Aşağıdaki görünüm geçersizdir; yalnızca yeri ve `basePath` davranışı geçerlidir.
+- **Dosya:** `lib/screens/game/game_home_card.dart`, sınıf `GameHomeCard` (`ConsumerStatefulWidget`, `SingleTickerProviderStateMixin`), parametre `String basePath` (`/home` veya `/family`).
+- **Yeri:** kullanıcı ve aile üyesi ana sayfalarının en altında (`pdd/tasarim-2/02-kullanici-akisi.md` Bölüm 4.2, `03-diger-ekranlar.md` Bölüm 3.3).
+- `gameBestScoreProvider` yüklenirken veya hatada en iyi puan 0 sayılır.
 
-- **Dosya:** `lib/screens/game/game_home_card.dart`, parametre `String basePath`.
-- `UserHomeScreen`'de `FeedHomeCard`'dan önce; `FamilyHomeScreen`'de `FeedHomeCard`'dan önce eklenir.
-- Görünüm: köşe 20 `Card`, zemin her iki temada `GameColors.sky`, kenarsız; `InkWell` → `context.push('$basePath/oyun')`. İçerik `Row` (16 piksel iç boşluk):
-  - Solda 64×64 kutu: `GameColors.ground` zemin, köşe 18, içinde `KulMascot(mood: KulMood.sleepy, size: 52, showHalo: false)`; sağ üstünde küçük ay (10 piksel `moon` daire).
-  - 14 piksel; `Expanded` `Column`: `Kül'ün gece nöbeti` (`titleMedium` `w800`, `text`), `Sahte adresleri yakala, Kül'e yardım et.` (`bodySmall`, `mutedText`); en iyi puan > 0 ise 6 piksel ve `Icons.star_rounded` 14 + `En iyi: {n}` (`score`, 12 punto `w700`).
-  - Sağda `Icons.chevron_right` (`mutedText`).
-- `gameBestScoreProvider` yüklenirken veya hatada en iyi satırı görünmez.
+### 2.1 Renkler
+
+Kart temaya uyar (oyun ekranı ise her zaman gece kalır): koyu temada gece, açık temada sıcak alacakaranlık. Renkler `lib/core/theme/game_colors.dart` içinde `GameCardColors.light` ve `GameCardColors.dark` olarak tutulur ve `Theme.of(context).brightness`'a göre seçilir:
+
+| Parça | Açık tema | Koyu tema |
+|---|---|---|
+| Kart zemini | `#FFE7D6` | `#30302E` |
+| Yıldız | `#E8784B`, 3 piksel | `#F5F4EE`, 2 piksel |
+| Ay halesi / ay | `#FFD2B5` / `#FFF8F0` | `#3A2A22` / `#F4E4CF` |
+| Mini adres gölgesi | `#F0C3A5` | `#1A1917` |
+| Başlık / alt yazı | `#1E1916` / `#5E554C` | `#F5F4EE` / `#B3B0A6` |
+| Oyna düğmesi zemin / yazı / gölge | `#C9470F` / `#FFFFFF` / `#8F300A` | `#E8784B` / `#1E1916` / `#B4440F` |
+| En iyi puan etiketi zemin / yazı | `#FFFFFF` / `#7A5200` | `#3A3936` / `#F3C04F` |
+
+Mini adres kartının zemini ve yazısı iki temada da `GameColors.domainCard` / `GameColors.domainText`'tir (`#FFFFFF` / `#1E1916`).
+
+### 2.2 Yerleşim
+
+- Tam genişlikte, **120 piksel** yüksekliğinde (büyük yazı ölçeğinde içeriğe göre uzar), köşeleri 22 piksel yuvarlak; kenarlık ve gölge yoktur. `Material` + `InkWell` (köşelere kırpılmış); tüm kart dokunulabilir → `context.push('$basePath/oyun')`.
+- İçerik `Stack` (`clipBehavior: Clip.hardEdge`), alttan üste:
+  1. **Yıldızlar** (`CustomPaint`): 4 nokta, konumlar (%45, %18), (%70, %55), (%58, %80), (%86, %62); her biri 2,5 saniyede 1 ↔ 0,3 opaklıkta yanıp söner, başlangıçları 0, 0,7, 1,2 ve 0 saniye kaydırılmıştır.
+  2. **Ay:** sağ üstte, kenarlardan 14 piksel; 30 piksellik hale dairesi içinde 20 piksellik ay.
+  3. **Sağ sütun:** soldan 100, sağdan 14, üstten 14, alttan 12 piksel boşlukla `Column` (sola hizalı):
+     - **Mini adres şeridi** (22 piksel yükseklik): tek mini kart (Bölüm 2.3).
+     - 6 piksel; `Kül'ün gece nöbeti` (16 punto `w800`, satır yüksekliği 1,1, harf aralığı −0,3, başlık rengi). Tek satırdır; sığmazsa kesilmez, küçülür (`FittedBox(fit: BoxFit.scaleDown)`).
+     - 8 piksel; `Wrap` (8 piksel aralık, satırlar arası 6): **Oyna** düğmesi ve en iyi puan etiketi. Dar ekranda büyük yazıyla etiket alt satıra iner.
+       - **Oyna:** `GameButton`'ın küçük hâli (`compact: true`): en az 36 piksel yükseklik, yatay 16 piksel iç boşluk, köşe 12, 4 piksel düz gölge; içinde `Icons.play_arrow_rounded` 18 + `Oyna` (13 punto `w800`). Dokununca kartla aynı yere gider.
+       - **En iyi puan** (yalnızca > 0 ise): tam yuvarlak, yatay 9 dikey 5 piksel; `Icons.star_rounded` 14 + puan (11 punto `w700`).
+  4. **Kül:** sol altta, soldan 6 piksel, alttan −4 piksel (biraz taşar ve kırpılır); `KulMascot(mood: KulMood.scan, size: 88, showHalo: false)`. 3 saniyede 4 piksel yukarı aşağı süzülür. Ana sayfanın sağ altındaki `KulBuddy` ile çakışmasın diye soldadır.
+- Alt yazı (`Sahte adresleri yakala!`) kartta görünmez; yalnızca erişilebilirlik etiketinde geçer.
+
+### 2.3 Mini adres
+
+- Mini kart: `domainCard` zemin, köşe 10, yatay 8 dikey 4 piksel iç boşluk, 3 piksel düz gölge; yazı 11 punto `w800`, satır yüksekliği 1,2, `domainText`, tek satır, `…` ile kesilir. Süs öğesi olduğu ve şeride sığması gerektiği için telefonun yazı boyutuyla büyümez (`TextScaler.noScaling`).
+- 4 saniyelik döngüde döngünün ilk %15'inde 8 piksel yukarıdan kayarak belirir, ortada durur, son %15'inde kaybolur; her döngüde `GameConstants.cardDomains` listesindeki sonraki adrese geçer: `ptt-kargo-takip.com`, `turkiye.gov.tr`, `yurticikarqo.com`, `isbank.com.tr`. Kart veritabanına bağlı değildir; internet yokken de aynı görünür.
+- Dokunulabilir değildir (`IgnorePointer`).
+
+### 2.4 Hareket ve erişilebilirlik
+
+- Tüm döngüler tek bir `AnimationController` (`repeat`, 240 saniye: yıldız, Kül ve adres döngülerinin tam katı, sıra atlamasın diye) üzerinden yürür; kart ekrandan çıkınca durur (`TickerMode` varsayılanı).
+- `Motion.loopsEnabled(context)` kapalıysa: yıldızlar sabit (0,8 opak), mini adres ilk adresle tam opak ve sabit durur, Kül süzülmez.
+- `Semantics(button: true, label: AppStrings.gameCardLabel(best), excludeSemantics: true)`: `Kül'ün gece nöbeti. Sahte adresleri yakala. Oyna.` ve en iyi puan > 0 ise ` En iyi puan {n}.`
 
 ## 3. Yönlendirme (`app_router.dart`)
 

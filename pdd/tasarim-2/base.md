@@ -28,7 +28,7 @@ Tasarım üç adımda uygulanır. Her adım ayrı bir günde çalıştırılır,
 | Adım | Doküman | İçerik |
 |---|---|---|
 | T2.1 | `01-tema-ve-maskot.md` | Yazı tipi, renkler, tema, Kül maskotu, risk halkası, ortak widget'lar ve açılış rengi |
-| T2.2 | `02-kullanici-akisi.md` | Açılış, giriş, kayıt, şifre sıfırlama, kullanıcı ana sayfası ve alt menü, mesaj analizi, analiz sonucu, son analizler, ihbar önizleme, ihbarlarım |
+| T2.2 | `02-kullanici-akisi.md` | Açılış, giriş, kayıt, şifre sıfırlama, kullanıcı ana sayfası (kart sırası, kısayol ızgarası) ve alt menü, mesaj analizi, analiz sonucu, son analizler, ihbar önizleme, ihbarlarım |
 | T2.3 | `03-diger-ekranlar.md` | Doğrulanmış akış ve kampanya ayrıntısı, Ailem ve aile ekranları, bildirimler, profil ve ayarlar, analist ve admin ana sayfaları |
 
 T2.2 ve T2.3, T2.1'deki widget'ları kullanır; T2.1 bitmeden başlanmaz.
