@@ -43,6 +43,13 @@ insert into public.detection_rules (code, name, description, weight, parameters)
 
 Bu ekleme, `detection_rules` tablosundaki tetikleyiciler sayesinde kural seti sürümünü 1'den 2'ye çıkarır ve her kural için `audit_logs` tablosuna bir kayıt yazar (`pdd/veritabani.md` Bölüm 5.5).
 
+**Sonradan eklenen anahtar kelimeler:** Kelime listeleri admin tarafından yönetilir (Modül 07). Telefonda yapılan denemede linksiz bir sosyal mühendislik mesajı ("T. C ni atarsan sana 10000tl hesabına para atıcam") hiçbir kuralı tetiklemedi. Bu yüzden `supabase/migrations/014_rule_keywords.sql` ile iki listeye kelime eklendi (1 Ocak 2027, SQL Editor'de çalıştırıldı, kural seti sürümü 8 oldu):
+
+- `payment_or_info_request`: `tc kimlik`, `tc no`, `t.c`, `t. c`, `kimlik no`, `kimlik numara`, `hesabına`
+- `prize_bait`: `para at`, `para gönder`
+
+Aynı mesaj artık 30 puan alır (Düşük risk) ve iki kuralı gerekçe olarak gösterir. Motorun kodu ve testleri değişmez; testler kendi kural setini kullanır (`test/helpers/test_rule_set.dart`).
+
 Kuralların özeti:
 
 | Kod | Ad | Puan | Parametre |
